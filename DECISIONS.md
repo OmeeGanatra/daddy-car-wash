@@ -682,3 +682,25 @@ rejection needs a reason. `ops_set_config` refuses an unknown key rather than in
 **Reason.** Each is a mistake that is invisible at the moment it is made and expensive later: a
 customer left with a half-washed car, a dispute with no explanation on the row, a washer told "no"
 with nothing to act on, and a policy setting that looks saved and is read by nothing.
+
+### D083 — Clock reads happen behind an await — 2026-09-13
+**Decision.** `requestNow()`, `todayIst()` and `isoDaysAgo()` in `web/ops/src/lib/now.ts` are async.
+**Reason.** React 19's purity lint refuses `Date.now()` during render, and it is right: a component
+that reads the clock in three branches gets three slightly different answers. An async boundary says
+"captured once, per request" and makes the lint's point structurally rather than by suppression.
+
+### D084 — Every console query was run against the real schema before being trusted — 2026-09-13
+**Decision.** A sweep script fetches all eighteen routes and reports which ones render a query
+failure.
+**Reason.** Six pages were querying columns that do not exist — `zones.is_active` (it is
+`is_serviceable`), `coupons.coupon_type` (`type`), `refunds.processed_at` (absent),
+`washer_earnings.amount_paise` (`net_paise`) — and three more embedded a relationship PostgREST
+cannot resolve, because `washer_shifts`, `washer_earnings` and `booking_offers` all reference
+`washer_profiles` rather than `profiles` directly. TypeScript cannot catch any of this: the queries
+are strings. Only running them can.
+
+### D085 — The console's home page counts work, not achievements — 2026-09-13
+**Decision.** Six cards, each a count of things waiting on a person, each linking to the queue.
+**Reason.** A dashboard of revenue and booking totals answers "how are we doing", which nobody opens
+an operations console to ask at nine in the morning. "Two bookings need a washer in the next two
+hours" is the thing that needs someone.

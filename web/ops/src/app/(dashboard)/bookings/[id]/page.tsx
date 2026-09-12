@@ -110,7 +110,9 @@ export default async function BookingPage({
         .order("created_at", { ascending: true }),
       supabase
         .from("booking_offers")
-        .select("id, rank, status, offered_at, expires_at, responded_at, washer:profiles(full_name)")
+        .select(
+          "id, rank, status, offered_at, expires_at, responded_at, washer_profiles(profiles(full_name))",
+        )
         .eq("booking_id", id)
         .order("rank", { ascending: true }),
     ]);
@@ -185,7 +187,12 @@ export default async function BookingPage({
           <h2 className="mb-2 mt-8 text-sm font-semibold uppercase tracking-wide text-warm-600 dark:text-navy-200">
             Dispatch
           </h2>
-          {(offersResult.data ?? []).length === 0 ? (
+          {/* The error is shown rather than folded into "no offers". An ops
+              console that renders a failure as an empty list teaches its
+              users that nothing happened. */}
+          {offersResult.error ? (
+            <Failure message={offersResult.error.message} />
+          ) : (offersResult.data ?? []).length === 0 ? (
             <p className="text-sm text-warm-500">No offers were made.</p>
           ) : (
             <Table>
@@ -206,12 +213,14 @@ export default async function BookingPage({
                     status: string;
                     offered_at: string;
                     responded_at: string | null;
-                    washer: { full_name: string | null } | null;
+                    washer_profiles: {
+                      profiles: { full_name: string | null } | null;
+                    } | null;
                   };
                   return (
                     <tr key={row.id}>
                       <Td>{row.rank}</Td>
-                      <Td>{row.washer?.full_name ?? "—"}</Td>
+                      <Td>{row.washer_profiles?.profiles?.full_name ?? "—"}</Td>
                       <Td>
                         <Instant at={row.offered_at} />
                       </Td>
@@ -231,7 +240,9 @@ export default async function BookingPage({
           <h2 className="mb-2 mt-8 text-sm font-semibold uppercase tracking-wide text-warm-600 dark:text-navy-200">
             Payments
           </h2>
-          {(paymentsResult.data ?? []).length === 0 ? (
+          {paymentsResult.error ? (
+            <Failure message={paymentsResult.error.message} />
+          ) : (paymentsResult.data ?? []).length === 0 ? (
             <p className="text-sm text-warm-500">Nothing recorded.</p>
           ) : (
             <Table>
