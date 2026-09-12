@@ -27,7 +27,6 @@ Versions below are the ones this repo is developed and verified against.
 | --- | --- | --- |
 | Flutter | 3.44.7 (stable) | `fvm use` — pinned in `.fvmrc` |
 | Dart | 3.12.2 | bundled with Flutter |
-| Melos | 8.7.0 | `dart pub global activate melos` |
 | Supabase CLI | 2.117.0 | `brew install supabase/tap/supabase` |
 | Deno | 2.9.6 | `brew install deno` — Edge Functions |
 | Node | 22.x | for `web/ops` |
@@ -64,12 +63,8 @@ Every command below runs from the repository root unless stated otherwise.
 brew install deno supabase/tap/supabase && brew tap leoafarias/fvm && brew install fvm
 ```
 
-```bash
-dart pub global activate melos 8.7.0
-```
-
-Melos is pinned deliberately and is **not** a workspace dependency — its `cli_util` constraint
-conflicts with `custom_lint`'s. See D031.
+Melos is optional. It is deliberately **not** a workspace dependency — its `cli_util` constraint
+conflicts with `custom_lint`'s — and nothing in the build depends on it. See D031 and D038.
 
 ### 2. Resolve the workspace
 
@@ -129,14 +124,13 @@ and must never gain a `NEXT_PUBLIC_` prefix.
 ## Tests
 
 ```bash
-melos run verify
+./tools/verify.sh
 ```
 
-Format check, analysis and every Dart test. Then the Flutter and database suites:
+Format check, analysis, every Dart and Flutter test, and the design-system lints. CI runs this
+exact script, so a green local run is a green CI run.
 
-```bash
-melos run test-flutter && dart run custom_lint
-```
+Then the database suites, which need Supabase running:
 
 ```bash
 supabase test db && ./tools/concurrency_test.sh
