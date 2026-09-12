@@ -1,3 +1,4 @@
+import 'package:customer/features/notifications/notification_prompt.dart';
 import 'package:customer/router/routes.dart';
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/dcw_data.dart';
@@ -49,14 +50,18 @@ class BookingsScreen extends ConsumerWidget {
             onRefresh: () async => ref.invalidate(myBookingsProvider),
             child: ListView.separated(
               padding: const EdgeInsets.all(DcwSpacing.lg),
-              itemCount: list.length,
+              // One extra row for the prompt, which renders as nothing once
+              // permission has been asked for.
+              itemCount: list.length + 1,
               separatorBuilder: (_, _) => const SizedBox(height: DcwSpacing.md),
-              itemBuilder: (context, index) => _BookingCard(
-                booking: list[index],
-                onTap: () => context.push(
-                  '${Routes.bookings}/${list[index].id}',
-                ),
-              ),
+              itemBuilder: (context, index) => index == 0
+                  ? const NotificationPrompt()
+                  : _BookingCard(
+                      booking: list[index - 1],
+                      onTap: () => context.push(
+                        '${Routes.bookings}/${list[index - 1].id}',
+                      ),
+                    ),
             ),
           );
         },

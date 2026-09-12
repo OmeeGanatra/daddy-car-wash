@@ -14,6 +14,17 @@ class WasherApp extends ConsumerWidget {
     final config = ref.watch(configProvider);
     final router = ref.watch(routerProvider);
 
+    // Held here rather than in a screen: a tapped notification can arrive
+    // while any screen is on top, including none at all during a cold start,
+    // and a registrar owned by a screen would miss both.
+    ref.listen(pushRegistrarProvider, (previous, next) {
+      if (next.pendingLink == null) return;
+      final link = ref.read(pushRegistrarProvider.notifier).takePendingLink();
+      // Read-and-clear, so a rebuild does not navigate to the same
+      // notification a second time.
+      if (link != null) router.go(link);
+    });
+
     return MaterialApp.router(
       title: config.flavor.displayName,
       theme: DcwTheme.light(),

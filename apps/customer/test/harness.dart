@@ -17,7 +17,9 @@ class TestDeps {
       addresses = FakeAddressRepository(),
       vehicles = FakeVehicleRepository(),
       bookings = FakeBookingRepository(),
-      tracking = FakeTrackingRepository();
+      tracking = FakeTrackingRepository(),
+      push = NoopPushService(),
+      notifications = FakeNotificationRepository();
 
   final FakeAuthService auth;
   final FakeProfileRepository profiles;
@@ -25,6 +27,8 @@ class TestDeps {
   final FakeVehicleRepository vehicles;
   final FakeBookingRepository bookings;
   final FakeTrackingRepository tracking;
+  final NoopPushService push;
+  final FakeNotificationRepository notifications;
 
   /// Shared between the test body and the widget tree, so a test can drive a
   /// controller directly rather than clicking through the screen that
@@ -49,6 +53,9 @@ class TestDeps {
     vehicleRepositoryProvider.overrideWithValue(vehicles),
     bookingRepositoryProvider.overrideWithValue(bookings),
     trackingRepositoryProvider.overrideWithValue(tracking),
+    pushServiceProvider.overrideWithValue(push),
+    notificationRepositoryProvider.overrideWithValue(notifications),
+    PushRegistrar.appNameProvider.overrideWithValue('customer'),
   ];
 
   /// Signs in and waits for the session to reach the providers.

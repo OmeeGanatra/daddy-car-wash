@@ -66,6 +66,10 @@ Future<void> _run(DcwFlavor flavor) async {
         configProvider.overrideWithValue(config),
         supabaseClientProvider.overrideWithValue(client),
         authServiceProvider.overrideWithValue(authService),
+        // Which app this is, so a device token is filed against the right
+        // one. Both apps ship the same package; a token under the wrong
+        // name sends a customer their washer's notifications.
+        PushRegistrar.appNameProvider.overrideWithValue('washer'),
         outboxStoreProvider.overrideWith((ref) async => outboxStore),
       ],
       child: const WasherApp(),

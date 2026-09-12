@@ -640,3 +640,17 @@ confirms sharing while it works.
 **Reason.** The person harmed by a silent refusal is the customer, who is staring at a screen that
 will never update with no way of knowing why. The washer is the only one who can fix it and the only
 one who will never otherwise find out.
+
+### D077 — Permission is asked for with a card first, at a moment that makes sense — 2026-09-13
+**Decision.** Both apps show an explaining card before triggering the system dialog. The washer sees
+it as soon as they are active; the customer only once they have a booking.
+**Reason.** The platform grants exactly one prompt and a refusal is permanent, so it is worth a
+sentence before spending it. "Can we send you notifications" on first launch is a question about
+nothing, and the answer is no. "Offers last 45 seconds" and "we will tell you when your washer
+arrives" are questions about something that just happened.
+
+### D078 — The deep link from a tapped notification is handled at the app root — 2026-09-13
+**Decision.** `CustomerApp` and `WasherApp` listen to the registrar and route the pending link.
+**Reason.** A tap can arrive while any screen is on top, including none at all during a cold start.
+A handler owned by a screen misses both. Read-and-clear, so a rebuild does not navigate to the same
+notification twice.

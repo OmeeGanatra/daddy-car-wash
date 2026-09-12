@@ -26,7 +26,9 @@ class TestDeps {
       camera = FakeCameraSource(),
       outbox = InMemoryOutboxStore(),
       tracking = FakeTrackingRepository(),
-      location = FakeLocationSource();
+      location = FakeLocationSource(),
+      push = NoopPushService(),
+      notifications = FakeNotificationRepository();
 
   final FakeAuthService auth;
   final FakeProfileRepository profiles;
@@ -44,6 +46,8 @@ class TestDeps {
   final Duration? retryInterval;
 
   final FakeTrackingRepository tracking;
+  final NoopPushService push;
+  final FakeNotificationRepository notifications;
   final FakeLocationSource location;
 
   /// Shared between the test body and the widget tree, so a test can drive a
@@ -73,6 +77,9 @@ class TestDeps {
     cameraSourceProvider.overrideWithValue(camera),
     outboxStoreProvider.overrideWith((ref) async => outbox),
     trackingRepositoryProvider.overrideWithValue(tracking),
+    pushServiceProvider.overrideWithValue(push),
+    notificationRepositoryProvider.overrideWithValue(notifications),
+    PushRegistrar.appNameProvider.overrideWithValue('washer'),
     locationSourceProvider.overrideWithValue(location),
     // No background retry by default: a test that deliberately leaves work
     // queued would otherwise end with a timer pending, which the test binding
