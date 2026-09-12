@@ -1,6 +1,11 @@
 include: package:very_good_analysis/analysis_options.yaml
 
 analyzer:
+  # Design-system discipline the spec requires but no off-the-shelf rule
+  # provides: no raw colours or TextStyles outside packages/dcw_ui.
+  # Implemented in packages/dcw_lints, run in the IDE and again in CI.
+  plugins:
+    - custom_lint
   exclude:
     - "**/*.g.dart"
     - "**/*.freezed.dart"

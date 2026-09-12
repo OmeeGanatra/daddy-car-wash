@@ -259,3 +259,18 @@ pipeline earning its keep before a single feature was built.
 **Also.** `analyze` and `format` run once from the workspace root rather than fanning out per
 package — both commands already walk the whole workspace, so the fan-out was pure overhead. Only
 `test` genuinely needs to execute inside each package.
+
+### D031 — Melos is a global CLI, not a workspace dependency
+**Decision.** `melos` is installed with `dart pub global activate` and is deliberately absent from
+the root `dev_dependencies`.
+**Reason.** A pub workspace has one shared resolution. `custom_lint` pins `cli_util ^0.4.2`; Melos 8
+requires `>=0.5.0`. The two cannot coexist in one lockfile, and the design-system lint the spec
+demands matters more than having the task runner version-pinned. Melos reads its config from
+`pubspec.yaml` regardless of whether it is a dependency.
+
+### D032 — Design-system enforcement is a real analyzer plugin
+**Decision.** `packages/dcw_lints` implements `dcw_no_raw_color` and `dcw_no_raw_text_style` as
+`custom_lint` rules at ERROR severity, exempting `packages/dcw_ui`, tests and generated files.
+**Reason.** The spec requires "a lint rule to enforce it" and none exists off the shelf. A CI grep
+would have caught violations after the fact; an analyzer plugin catches them as you type, which is
+where the cost of the mistake is lowest. Runs again in CI so it cannot be ignored.

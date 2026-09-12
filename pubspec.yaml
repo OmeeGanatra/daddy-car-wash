@@ -10,9 +10,13 @@ environment:
 # package is a placeholder, and placeholders are forbidden by the spec.
 workspace:
   - packages/dcw_core
+  - packages/dcw_lints
 
 dev_dependencies:
-  melos: ^8.0.0
+  # melos is intentionally NOT a dependency. It is a global CLI, and its
+  # cli_util constraint conflicts irreconcilably with custom_lint's inside a
+  # shared workspace resolution. See DECISIONS.md D031.
+  custom_lint: ^0.8.1
   very_good_analysis: ^10.0.0
 
 # Melos 8 reads its configuration from here; standalone melos.yaml is no longer
