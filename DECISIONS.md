@@ -541,3 +541,21 @@ timer after any provider error.
 **Reason.** It is the behaviour we want on a phone with patchy signal, and turning it off to make a
 test tidy would be optimising the wrong thing. Tests that deliberately fail a provider let the retry
 succeed before they finish.
+
+### D064 — Confirmation dispatches immediately; the cron is the safety net — 2026-09-13
+**Decision.** An AFTER UPDATE trigger on `bookings` calls `app.offer_next()` when a booking becomes
+`confirmed`. `dcw-dispatch-pending` stays, every two minutes.
+**Reason.** Without the trigger a customer who has just paid waits up to two minutes before any
+washer is even asked. The trigger swallows its own failures: it fires inside the transaction that
+recorded the payment, and losing a payment to make an offer prompt would be an extraordinarily bad
+trade. AFTER rather than BEFORE, because `offer_next` reads the booking's status itself and a BEFORE
+trigger would hand it a row that still says `pending_payment`.
+
+### D065 — `booking_events` holds transitions only — 2026-09-13
+**Decision.** Dispatch notes ("chain exhausted", "immediate dispatch failed") go to `audit_log` via
+`app.note_dispatch()`. They were briefly written to `booking_events` with `from_status = to_status`.
+**Reason.** A test caught it: `02_transitions_test` asserts exactly one event per transition, and it
+is right to. `booking_events` is what a customer's timeline and an ops dispute are read from, so a
+row that is not a transition either corrupts the ordering or has to be filtered out at every read —
+and "the dispatcher could not find anybody" is not something a customer's history should carry.
+Fixed by replacing both functions in a new migration, since the originals had already run.

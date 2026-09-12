@@ -6,7 +6,7 @@
 -- to run.
 
 begin;
-select plan(25);
+select plan(31);
 
 insert into profiles (id, firebase_uid, phone, full_name, role) values
   ('d1000000-0000-4000-8000-000000000001', 'fb_disp_cust_00000000', '+919876500101', 'Asha',  'customer'),
@@ -270,6 +270,59 @@ select is(
 create temp table b3 as select pg_temp.mk('cancelled_by_customer') as id;
 select is(app.offer_next((select id from b3)), null,
   'a cancelled booking is not dispatched');
+
+-- ===========================================================================
+-- Dispatch on confirmation
+-- ===========================================================================
+
+-- A customer who has just paid should not wait on a two-minute cron.
+create temp table b4 as select pg_temp.mk('pending_payment') as id;
+
+select is(
+  (select count(*)::integer from booking_offers where booking_id = (select id from b4)),
+  0, 'an unpaid booking is not dispatched');
+
+update bookings set status = 'confirmed', payment_status = 'paid'
+ where id = (select id from b4);
+
+select is(
+  (select count(*)::integer from booking_offers
+    where booking_id = (select id from b4) and status = 'offered'),
+  1, 'confirming it offers the job immediately');
+
+-- The trigger fires inside the transaction that recorded the payment. If it
+-- could raise, a dispatch problem would roll back money that has already moved.
+create temp table b5 as select pg_temp.mk('pending_payment') as id;
+
+-- Nothing in the zone can take it, which is the closest thing to a dispatch
+-- failure that can be provoked without breaking the schema.
+update washer_profiles set status = 'blocked'
+ where user_id in ('d1000000-0000-4000-8000-000000000011',
+                   'd1000000-0000-4000-8000-000000000012',
+                   'd1000000-0000-4000-8000-000000000013');
+
+select lives_ok(
+  format($$update bookings set status = 'confirmed', payment_status = 'paid'
+            where id = %L$$, (select id from b5)),
+  'a booking nobody can take still confirms — the payment is not held hostage '
+  'to finding a washer');
+
+select is(
+  (select payment_status::text from bookings where id = (select id from b5)),
+  'paid', 'and stays paid');
+
+-- The note goes to the audit log, not the timeline. booking_events is what a
+-- customer's history and an ops dispute are read from, and every row in it
+-- must be a transition — a test in 02_transitions depends on exactly that.
+select is(
+  (select count(*)::integer from audit_log
+    where entity_id = (select id from b5) and action = 'dispatch.exhausted'),
+  1, 'an exhausted chain is recorded in the audit log');
+
+select is(
+  (select count(*)::integer from booking_events
+    where booking_id = (select id from b5) and from_status = to_status),
+  0, 'and leaves no non-transition row in the timeline');
 
 select * from finish();
 rollback;
