@@ -1,0 +1,182 @@
+# Architecture Decisions
+
+Every architectural choice, with the reason and the date it was taken.
+Append only — supersede an entry with a new one rather than editing history.
+
+---
+
+## 2026-09-12 — Foundation
+
+### D001 — Firebase owns identity; Supabase Auth is disabled
+**Decision.** Phone OTP, admin SSO and push all run on Firebase. Supabase Auth is switched off.
+**Reason.** Firebase sends OTP over Google's own SMS routes, which removes the TRAI **DLT
+registration** dependency (entity + sender-ID + template registration, multi-week lead time)
+that would otherwise have blocked M1 acceptance. It also brings Play Integrity on Android and
+reCAPTCHA on iOS for free — better abuse protection than we would have hand-rolled.
+**Superseded.** MSG91 is removed from the stack entirely.
+
+### D002 — Postgres (Supabase) remains the system of record
+**Decision.** All application data stays in Postgres. Firebase is identity + messaging only.
+**Reason.** Four things Firestore cannot do that this product requires:
+1. **Polygon containment.** `zones` are polygons and the funnel must answer "is this pin
+   serviceable?" server-side. PostGIS does it in an indexed query; Firestore has only geohash
+   proximity, which would mean shipping zone boundaries to the client and trusting it.
+2. **Declarative double-booking prevention.** `EXCLUDE USING gist` makes overlapping jobs on one
+   washer structurally impossible. Firestore offers transactions but no constraints.
+3. **The admin console.** Arbitrary filters, joins, aggregates, cohort analysis, GST reports and
+   COD reconciliation over 100k+ bookings are `GROUP BY` and `JOIN`. Firestore would require a
+   parallel BigQuery pipeline and reconciliation numbers that lag reality.
+4. **Ledgers.** Immutable snapshots, FKs, CHECK constraints and multi-table transactions.
+
+### D003 — Identity bridge: Supabase Third-Party Auth with Firebase
+**Decision.** Postgres validates the Firebase JWT directly; `auth.jwt()` works inside RLS.
+**Risk + fallback.** Unverified as of this entry — it is the day-one M0 spike. If it misbehaves,
+the fallback is a token-exchange Edge Function that verifies the Firebase ID token and mints a
+Supabase JWT. Same architecture, more moving parts, always works.
+
+### D004 — `profiles.id` stays `uuid`; Firebase UID is a separate column
+**Decision.** `profiles` keeps a `uuid` PK plus `firebase_uid text UNIQUE NOT NULL`. RLS resolves
+the caller through a `STABLE` helper, `app.current_user_id()`, mapping the JWT `sub` to the UUID.
+**Reason.** Firebase UIDs are 28-char strings. Using them as the PK would widen every foreign key
+in the schema to `text`. The helper is evaluated once per statement, every FK stays `uuid`, and
+leaving Firebase later has a blast radius of one function.
+
+### D005 — Three roles: `customer`, `washer`, `admin`
+**Decision.** The spec's separate `ops` role is dropped. One admin role sees and controls
+everything. An `admin_permissions` field defaults to full access.
+**Reason.** Owner's call. The permissions field costs nothing now and means adding a support agent
+who cannot issue refunds is a checkbox later rather than a schema change.
+
+### D006 — One phone number maps to exactly one role
+**Decision.** Enforced by a unique constraint on phone and at sign-up in both apps, with an
+explicit error rather than a silent failure.
+**Reason.** Owner's call. Simplifies auth guards and RLS predicates.
+
+### D007 — Money rounding
+**Decision.** Line items round **half-up** to whole paise. GST rounds half-up on the subtotal. The
+invoice total rounds **up** to the whole rupee with a visible "Round Off" line. Controlled by
+`app_config.invoice_rounding`.
+**Reason.** Owner asked for round-up. Banker's rounding (original spec) is not Indian invoicing
+convention. Subtotal is defined as the sum of already-rounded lines and is never re-rounded, so
+`total == sum(lines)` holds by construction rather than by luck.
+**Open.** CGST §170 prescribes rounding tax to the *nearest* rupee, not ceiling — a ≤99 paise
+per-invoice difference in the company's favour. Flagged for the CA; one config flip if they object.
+
+### D008 — Reschedule is a first-class transition
+**Decision.** Keeps `booking_code` and the immutable price snapshot, moves `slot_id` and
+`scheduled_start/end`, releases any assigned washer, returns status to `confirmed`, writes a
+`booking_events` row. One free reschedule, ≥2h before the slot, and **only into a slot with the
+same-or-lower surge multiplier**.
+**Reason.** Cancel-and-rebook loses the code, the price snapshot and the coupon. The surge clause
+closes an arbitrage hole: otherwise a customer books a cheap off-peak slot and reschedules into a
+1.5× Sunday morning for free. Second reschedule, or inside 2h, falls through to cancellation policy.
+
+### D009 — Coupon redemption released before dispatch, consumed after
+**Decision.** Released if cancelled before the washer is `en_route`, or on any ops/washer-caused
+cancellation. Consumed once `en_route`. Implemented as `voided_at` on `coupon_redemptions`.
+**Reason.** `en_route` is the point where real cost is incurred. Voiding rather than deleting keeps
+redemption analytics honest and preserves the append-only discipline.
+
+### D010 — Dual supply model: employee **and** partner washers
+**Decision.** `washer_profiles.supply_model enum('employee','partner')`. Each booking snapshots
+`supplier_of_record`, `gst_treatment`, `gst_rate_bps` and `sac_code` at creation.
+**Reason.** Owner operates both. Employee → DCW is supplier of record, 18% on full value on DCW's
+GSTIN. Partner → DCW is an e-commerce operator invoicing commission, with TCS §52 and TDS §194-O.
+Snapshotting is mandatory: a washer converting from partner to employee must not retroactively
+change prior invoices.
+**Open (CA).** Whether doorstep car washing falls under §9(5) "housekeeping". If not, partner
+washers need their own GST registration to supply through the platform at all.
+**Open (CA).** Employee washers create PF/ESI exposure above headcount thresholds.
+
+### D011 — Invoice numbering is gapless, cancellations produce credit notes
+**Decision.** Invoice numbers come from a Postgres sequence per series per financial year,
+allocated inside the issuing transaction. A cancelled booking with an issued invoice gets a
+**credit note** — never a deleted or renumbered document.
+**Reason.** CGST Rule 46 requires a consecutive serial per series per FY. Gaps are an audit finding.
+Cheap now, painful to retrofit.
+
+### D012 — OTPs live in `booking_secrets`, not on `bookings`
+**Decision.** Hashed start/complete codes plus attempt counters in a table with **zero** grants to
+`authenticated`. Customer reads via `get_my_booking_code()`; washer submits via
+`verify_booking_code()`. Both SECURITY DEFINER, both rate-limited.
+**Reason.** Postgres RLS filters rows, not columns. With the codes on `bookings`, the assigned
+washer — who has row access — could read `start_otp` from the network response and start a job
+without ever speaking to the customer. The original spec's OTP was decorative.
+
+### D013 — Washer address access goes through a view, not an RLS policy
+**Decision.** The washer app never selects from `addresses`. It reads `washer_job_v`, which
+projects redacted (landmark + pincode) or full fields depending on `bookings.status`.
+**Reason.** Same root cause as D012 — "redact the address before assignment" is not expressible
+row-level.
+
+### D014 — Location: continuous updates, not significant-change
+**Decision.** iOS — continuous updates with `allowsBackgroundLocationUpdates`,
+`showBackgroundLocationIndicator`, `pauseLocationUpdatesAutomatically: false`, `UIBackgroundModes:
+location`, under **When-In-Use**. Android — foreground service via geolocator's
+`ForegroundNotificationConfig`, `foregroundServiceType="location"`, started while visible.
+**Reason.** Significant-change fires roughly every 500m / 5 minutes and cannot deliver the 15s
+pings the tracking screen needs. When-In-Use avoids the "Always" permission and its App Store
+scrutiny; starting the FGS while visible avoids `ACCESS_BACKGROUND_LOCATION` and Play's multi-week
+background-location review. `geolocator` supports both natively — no paid plugin.
+
+### D015 — Live location rides Realtime Broadcast, not `postgres_changes`
+**Decision.** Washer broadcasts to a private per-booking channel. A downsampled track (1 point/60s)
+is persisted to `washer_locations` for dispute evidence.
+**Reason.** Logical replication on a partitioned table needs `publish_via_partition_root`, and
+`postgres_changes` evaluates RLS per change per subscriber on the highest-write table in the
+system. Broadcast cuts writes 4× and removes that path entirely.
+
+### D016 — Double-booking is prevented by a constraint, not only a lock
+**Decision.** `btree_gist` plus a generated `assignment_window tstzrange` column (scheduled window
+± a literal travel buffer, kept immutable) with
+`EXCLUDE USING gist (washer_id WITH =, assignment_window WITH &&)` over live statuses. The row
+lock stays.
+**Reason.** `SELECT ... FOR UPDATE` protects only the read-modify-write you remembered to wrap.
+The constraint makes the invariant structural. Changing the buffer requires a migration — accepted.
+
+### D017 — Offer expiry is lazy; the sweeper only advances
+**Decision.** Offers carry `expires_at`. `accept_offer()` rejects expired offers atomically. Cron
+advances the chain but correctness never depends on its punctuality.
+**Reason.** A 45-second window driven by a 60-second cron is a 105-second worst case. pg_cron 1.6
+does sub-minute intervals, but latency should be the only thing at stake, not correctness.
+
+### D018 — Certificate pinning dropped
+**Decision.** No cert pinning on the washer app. Effort goes to root/jailbreak detection and
+attestation instead.
+**Reason.** Pinning a Supabase endpoint whose certificates rotate outside our control is a
+self-inflicted outage. Revisit only behind a custom domain we control, with a backup pin and a
+remote kill switch.
+
+### D019 — Public keys in the bundle are not secrets
+**Decision.** The Supabase publishable key and the Maps key ship in the app by design; Maps is
+defended by bundle-ID/SHA and API restriction. The rule is: no `service_role`, no Razorpay
+`key_secret`, no FCM server key.
+**Reason.** The original spec's absolutism would have someone "fixing" a non-bug later.
+
+### D020 — Unsigned iOS builds on PRs
+**Decision.** PRs run `flutter build ios --no-codesign`. Signed builds run on `main` and tags only.
+**Reason.** Signed IPAs on every PR mean macOS runners (~10× minutes) and signing credentials
+exposed to fork PRs. Same green/red signal, a fraction of the cost and risk.
+
+### D021 — Riverpod 3.x
+**Decision.** Riverpod 3 over the spec's 2.x.
+**Reason.** 2.x is in maintenance. 3's offline persistence is directly useful for the washer outbox.
+
+### D022 — One Firebase project for now
+**Decision.** `daddy-car-wash-dev` created. Staging and prod deferred until M3.
+**Reason.** No reason to have production cloud resources idle for two months. One command each when
+needed; flavors are already designed for three.
+
+### D023 — Git conventions
+**Decision.** `SkyKraft/daddy-car-wash`, private. `main` protected: PR required, CI green required,
+linear history, stale approvals dismissed. Squash merge only. Conventional commits enforced by hook
+and CI. Secrets in GitHub Environments (dev/staging/prod), not repo-level, so production keys are
+unreadable from a fork PR. `gitleaks` pre-commit as a second net.
+
+### D024 — Local Docker sized defensively
+**Decision.** colima at 4 CPU / 6 GB / 15 GB disk.
+**Reason.** The host has 10 cores and 16 GB RAM but only **20 GB free disk**. Capping the VM disk
+below host headroom means a runaway container fails inside the VM instead of wedging the Mac.
+**Watch.** Total projected consumption (Supabase images ~6 GB, pub cache ~2 GB, node_modules
+~0.5 GB, build artifacts ~4 GB) is most of the remaining headroom. Freeing ~30 GB is recommended
+before M2.

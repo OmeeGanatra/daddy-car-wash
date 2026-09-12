@@ -1,0 +1,70 @@
+# ---- Secrets: never commit ----
+*.env
+.env.*
+!.env.example
+**/google-services.json
+**/GoogleService-Info.plist
+**/firebase_options*.dart
+*.keystore
+*.jks
+*.p8
+*.p12
+*.mobileprovision
+**/service-account*.json
+supabase/.env
+supabase/.temp/
+
+# ---- Dart / Flutter ----
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+pubspec.lock.bak
+*.g.dart.bak
+coverage/
+.fvm/versions
+.fvm/flutter_sdk
+
+# ---- Android ----
+**/android/.gradle/
+**/android/local.properties
+**/android/app/debug/
+**/android/app/profile/
+**/android/app/release/
+**/android/captures/
+**/android/key.properties
+
+# ---- iOS / macOS ----
+**/ios/Pods/
+**/ios/.symlinks/
+**/ios/Flutter/Flutter.framework
+**/ios/Flutter/Flutter.podspec
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/flutter_export_environment.sh
+**/ios/Runner/GeneratedPluginRegistrant.*
+**/DerivedData/
+*.xcuserstate
+xcuserdata/
+
+# ---- Node / Next.js (web/ops) ----
+node_modules/
+.next/
+out/
+.vercel
+next-env.d.ts
+*.tsbuildinfo
+
+# ---- Supabase ----
+supabase/.branches/
+supabase/logs/
+
+# ---- Tooling / OS ----
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+*.iml
+.vscode/*
+!.vscode/launch.json
+!.vscode/settings.json
