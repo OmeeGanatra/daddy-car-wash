@@ -4,6 +4,7 @@ import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 // Riverpod 3 moved Override out of the main barrel.
 import 'package:riverpod/misc.dart' show Override;
@@ -43,6 +44,27 @@ class TestDeps {
     addressRepositoryProvider.overrideWithValue(addresses),
     vehicleRepositoryProvider.overrideWithValue(vehicles),
   ];
+
+  /// Signs in and waits for the session to reach the providers.
+  ///
+  /// The explicit listen matters: without a subscriber, authStateProvider is
+  /// not kept alive between reads, and a provider that watches it evaluates
+  /// against a null session — which silently short-circuits the repository
+  /// calls a test is trying to exercise.
+  Future<void> signIn(
+    WidgetTester tester, {
+    String phone = '+919876543210',
+  }) async {
+    final challenge = (await auth.sendOtp(phone)).valueOrNull!;
+    await auth.verifyOtp(challenge, '123456');
+    container.listen(authStateProvider, (_, _) {});
+
+    // Two cycles, not one. The first lets the auth stream reach
+    // authStateProvider; the second lets every provider that watches it
+    // re-run and complete its own fetch.
+    await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
+  }
 
   void dispose() {
     container.dispose();

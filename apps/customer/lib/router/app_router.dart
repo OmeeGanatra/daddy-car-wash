@@ -3,6 +3,8 @@ import 'package:customer/features/auth/phone_screen.dart';
 import 'package:customer/features/auth/profile_screen.dart';
 import 'package:customer/features/home/home_screen.dart';
 import 'package:customer/features/onboarding/onboarding_screen.dart';
+import 'package:customer/features/vehicles/add_vehicle_screen.dart';
+import 'package:customer/features/vehicles/vehicles_screen.dart';
 import 'package:customer/router/routes.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:flutter/widgets.dart';
@@ -84,6 +86,16 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.home,
         builder: (context, state) => const HomeScreen(),
+      ),
+      GoRoute(
+        path: Routes.vehicles,
+        builder: (context, state) => const VehiclesScreen(),
+        routes: [
+          GoRoute(
+            path: 'add',
+            builder: (context, state) => const AddVehicleScreen(),
+          ),
+        ],
       ),
     ],
   );

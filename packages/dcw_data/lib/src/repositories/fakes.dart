@@ -91,7 +91,12 @@ class FakeAddressRepository implements AddressRepository {
   FakeAddressRepository({List<Address>? initial}) : _addresses = [...?initial];
 
   final List<Address> _addresses;
+
+  /// Fails exactly one call.
   DcwFailure? nextFailure;
+
+  /// Fails every call until cleared. See [FakeVehicleRepository].
+  DcwFailure? persistentFailure;
 
   /// The zone returned by [zoneFor]. Null means "we do not operate there",
   /// which is the case the funnel must handle.
@@ -103,6 +108,7 @@ class FakeAddressRepository implements AddressRepository {
   );
 
   DcwFailure? _takeFailure() {
+    if (persistentFailure != null) return persistentFailure;
     final failure = nextFailure;
     nextFailure = null;
     return failure;
@@ -159,9 +165,18 @@ class FakeVehicleRepository implements VehicleRepository {
   FakeVehicleRepository({List<Vehicle>? initial}) : _vehicles = [...?initial];
 
   final List<Vehicle> _vehicles;
+
+  /// Fails exactly one call. For testing a single failed action.
   DcwFailure? nextFailure;
 
+  /// Fails every call until cleared. For testing an error *state*, which a
+  /// one-shot failure cannot hold: any refetch — a session arriving, a
+  /// provider invalidating — would consume it and the screen would recover
+  /// before the assertion runs.
+  DcwFailure? persistentFailure;
+
   DcwFailure? _takeFailure() {
+    if (persistentFailure != null) return persistentFailure;
     final failure = nextFailure;
     nextFailure = null;
     return failure;

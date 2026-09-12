@@ -1,6 +1,8 @@
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/src/auth/auth_service.dart';
+import 'package:dcw_data/src/models/address.dart';
 import 'package:dcw_data/src/models/profile.dart';
+import 'package:dcw_data/src/models/vehicle.dart';
 import 'package:dcw_data/src/repositories/address_repository.dart';
 import 'package:dcw_data/src/repositories/profile_repository.dart';
 import 'package:dcw_data/src/repositories/vehicle_repository.dart';
@@ -101,5 +103,52 @@ final sessionStageProvider = Provider<SessionStage>((ref) {
     // While the profile is loading we hold the previous answer rather than
     // flashing the user through a screen they do not belong on.
     orElse: () => SessionStage.needsProfile,
+  );
+});
+
+// ---------------------------------------------------------------------------
+// The customer's own records
+// ---------------------------------------------------------------------------
+
+/// The caller's vehicles, default first.
+///
+/// Keyed off the session so signing out clears the list rather than leaving
+/// one user's cars visible to the next person on the device.
+final myVehiclesProvider = FutureProvider<List<Vehicle>>((ref) async {
+  // Watched so a change of session refetches, but deliberately NOT
+  // short-circuited on a null user: returning an empty list synchronously
+  // while the session resolves is indistinguishable from "this customer owns
+  // no vehicles", and that answer sticks. RLS already returns nothing to an
+  // unauthenticated caller, and the router does not permit reaching this
+  // screen signed out.
+  ref.watch(authStateProvider);
+  final result = await ref.watch(vehicleRepositoryProvider).list();
+  return result.fold((vehicles) => vehicles, (failure) => throw failure);
+});
+
+/// The caller's addresses, default first.
+final myAddressesProvider = FutureProvider<List<Address>>((ref) async {
+  ref.watch(authStateProvider);
+  final result = await ref.watch(addressRepositoryProvider).list();
+  return result.fold((addresses) => addresses, (failure) => throw failure);
+});
+
+/// The vehicle a booking should default to.
+final defaultVehicleProvider = Provider<Vehicle?>((ref) {
+  final vehicles = ref.watch(myVehiclesProvider).value ?? const <Vehicle>[];
+  if (vehicles.isEmpty) return null;
+  return vehicles.firstWhere(
+    (v) => v.isDefault,
+    orElse: () => vehicles.first,
+  );
+});
+
+/// The address a booking should default to.
+final defaultAddressProvider = Provider<Address?>((ref) {
+  final addresses = ref.watch(myAddressesProvider).value ?? const <Address>[];
+  if (addresses.isEmpty) return null;
+  return addresses.firstWhere(
+    (a) => a.isDefault,
+    orElse: () => addresses.first,
   );
 });

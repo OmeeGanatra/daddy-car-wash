@@ -1,7 +1,9 @@
+import 'package:customer/router/routes.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 /// The signed-in shell.
 ///
@@ -71,11 +73,21 @@ class HomeScreen extends ConsumerWidget {
                     color: colors.textSecondary,
                   ),
                 ),
+                const SizedBox(height: DcwSpacing.xxl),
+                DcwButton(
+                  label: 'Your vehicles',
+                  onPressed: () => context.push(Routes.vehicles),
+                  variant: DcwButtonVariant.secondary,
+                  icon: Icons.directions_car_rounded,
+                  isFullWidth: true,
+                ),
                 const SizedBox(height: DcwSpacing.xxxl),
-                const DcwEmptyState(
-                  title: 'No bookings yet',
-                  message: 'Booking arrives in the next milestone.',
-                  icon: Icons.local_car_wash_outlined,
+                const Expanded(
+                  child: DcwEmptyState(
+                    title: 'No bookings yet',
+                    message: 'Booking arrives in the next milestone.',
+                    icon: Icons.local_car_wash_outlined,
+                  ),
                 ),
               ],
             ),
