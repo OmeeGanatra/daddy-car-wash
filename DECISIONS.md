@@ -422,3 +422,49 @@ theirs, and reads the amount from the booking row rather than the request.
 **Reason.** service_role would let any signed-in user start a payment against anyone's booking, and
 a client-supplied amount would let someone pay one rupee for a full detail. Both are one line away
 from being wrong, so both are stated here.
+
+### D049 — Dispatch is a ranked exclusive chain, not a broadcast — 2026-09-13
+**Decision.** One washer at a time holds a live offer for a booking. Decline or lapse passes it to
+the next rank. `app.eligible_washers()` applies hard filters only (zone, capability, KYC, working
+hours, a free assignment window) and orders survivors by acceptance rate, then rating, then fewest
+jobs that day.
+**Reason.** A broadcast is faster to build and produces the race every "first tap wins" marketplace
+has: several washers commit, all but one is told no afterwards, and acceptance rate becomes a
+lottery rather than a signal. Ordering by acceptance rate before rating is deliberate — a washer who
+says yes is worth more to a waiting customer than one who is marginally better and usually declines.
+The freedom check mirrors the exclusion constraint exactly rather than approximating it, so a washer
+the constraint would reject is never offered the job in the first place.
+
+### D050 — A `RAISE` rolls back the function's own writes, so expire-on-refuse is dead code — 2026-09-13
+**Decision.** `accept_offer` refuses a lapsed offer without marking it expired. Retirement happens in
+`app.offer_next`, which does not raise.
+**Reason.** Found by a test that asserted the refused offer became `expired` and watched it stay
+`offered`. `RAISE EXCEPTION` aborts the function's subtransaction, so any write on a raising path is
+rolled back with it. Such a write reads as bookkeeping and does nothing — exactly the placeholder
+logic this project forbids. The same reasoning removed a `superseded` write on the already-assigned
+path; the winner's own transaction had already done it.
+
+### D051 — Milestone timestamps are a view over `booking_events`, not columns on `bookings` — 2026-09-13
+**Decision.** `booking_timeline_v` pivots the event log into `confirmed_at`, `assigned_at`,
+`en_route_at`, `arrived_at`, `started_at`, `completed_at`. No new columns were added to `bookings`.
+**Reason.** Denormalised timestamps are a second source of truth that can silently disagree with the
+log, and the log is what an ops dispute is actually settled from. The view costs a `group by` on an
+indexed foreign key; a disagreement between `bookings.arrived_at` and the event that says otherwise
+costs a refund argument. `assigned_at` predates this decision and stays where it is.
+
+### D052 — Completion is gated on OTP *and* checklist *and* photographs — 2026-09-13
+**Decision.** `complete_job` requires every mandatory checklist item done, the configured number of
+`after` photos, and the customer's completion code — in that order, failing on the first. `start_job`
+likewise requires the `before` photos before it will even look at the start code.
+**Reason.** The photo count is checked before the code because a "before" photo taken after the wash
+began proves nothing, and arrival is the only moment that can be enforced. Checking the checklist
+before the code means a washer standing with the customer is told what is actually missing rather
+than being sent to ask for a code that will not help. This is the gate earnings depend on, so it is
+deliberately the strictest function in the system.
+
+### D053 — A cash job writes a `payments` row, not just a status flag — 2026-09-13
+**Decision.** Completing a COD booking inserts `payments(provider='cash', collected_by=<washer>)`
+keyed on `idempotency_key = 'cod:<booking_id>'`, then marks the booking paid.
+**Reason.** Cash exists in a washer's pocket until someone confirms it reached the company. Flipping
+`payment_status` alone would record that the customer paid while leaving nothing for ops to
+reconcile against, and no way to answer "who is holding today's takings".

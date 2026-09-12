@@ -6,9 +6,20 @@ select plan(12);
 -- ===========================================================================
 -- The schedule exists
 -- ===========================================================================
-select is(
-  (select count(*)::int from cron.job where jobname like 'dcw-%'), 5,
-  'every scheduled job is registered');
+-- The set, not the count. A count lets a new job silently replace a deleted
+-- one; naming them means adding or losing a job has to be a deliberate edit.
+select set_eq(
+  $$select jobname::text from cron.job where jobname like 'dcw-%'$$,
+  array[
+    'dcw-reconcile-payments',
+    'dcw-abandon-stale-payments',
+    'dcw-issue-invoices',
+    'dcw-roll-location-partitions',
+    'dcw-prune-idempotency',
+    'dcw-expire-offers',
+    'dcw-dispatch-pending'
+  ],
+  'every scheduled job is registered, and no others');
 
 select ok(
   (select schedule = '*/5 * * * *' from cron.job
