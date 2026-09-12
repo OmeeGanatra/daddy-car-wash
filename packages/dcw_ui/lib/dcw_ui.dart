@@ -18,6 +18,7 @@ export 'src/states/dcw_shimmer.dart';
 export 'src/states/dcw_state_views.dart';
 export 'src/theme/dcw_theme.dart';
 export 'src/tokens/dcw_colors.dart';
+export 'src/tokens/dcw_labels.dart';
 export 'src/tokens/dcw_money.dart';
 export 'src/tokens/dcw_motion.dart';
 export 'src/tokens/dcw_spacing.dart';

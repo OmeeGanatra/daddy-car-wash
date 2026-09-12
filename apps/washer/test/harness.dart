@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 // Riverpod 3 moved Override out of the main barrel.
 import 'package:riverpod/misc.dart' show Override;
+import 'package:washer/features/jobs/camera_source.dart';
 
 /// Everything a screen needs, faked.
 class TestDeps {
@@ -16,7 +17,9 @@ class TestDeps {
       addresses = FakeAddressRepository(),
       vehicles = FakeVehicleRepository(),
       bookings = FakeBookingRepository(),
-      washers = FakeWasherRepository(profile: washer);
+      washers = FakeWasherRepository(profile: washer),
+      jobs = FakeWasherJobRepository(),
+      camera = FakeCameraSource();
 
   final FakeAuthService auth;
   final FakeProfileRepository profiles;
@@ -24,6 +27,8 @@ class TestDeps {
   final FakeVehicleRepository vehicles;
   final FakeBookingRepository bookings;
   final FakeWasherRepository washers;
+  final FakeWasherJobRepository jobs;
+  final FakeCameraSource camera;
 
   /// Shared between the test body and the widget tree, so a test can drive a
   /// controller directly rather than clicking through the screen that
@@ -48,6 +53,8 @@ class TestDeps {
     vehicleRepositoryProvider.overrideWithValue(vehicles),
     bookingRepositoryProvider.overrideWithValue(bookings),
     washerRepositoryProvider.overrideWithValue(washers),
+    washerJobRepositoryProvider.overrideWithValue(jobs),
+    cameraSourceProvider.overrideWithValue(camera),
   ];
 
   /// Signs in and waits for the session to reach the providers.
@@ -188,4 +195,19 @@ Widget routedHarness(
       routerConfig: router,
     ),
   );
+}
+
+/// A camera that always produces the same one-pixel photograph.
+///
+/// Returns null when [refuse] is set, which is what a washer backing out of
+/// the camera looks like — a case that must not count as a photo taken.
+class FakeCameraSource implements CameraSource {
+  bool refuse = false;
+  int captures = 0;
+
+  @override
+  Future<List<int>?> capture() async {
+    captures++;
+    return refuse ? null : const [0xFF, 0xD8, 0xFF, 0xD9];
+  }
 }

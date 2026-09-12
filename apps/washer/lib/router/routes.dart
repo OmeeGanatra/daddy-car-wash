@@ -10,5 +10,8 @@ abstract final class Routes {
 
   static const jobs = '/';
 
+  /// One job's live flow. `$job/:id`.
+  static const job = '/job';
+
   static const Set<String> publicRoutes = {phone, otp};
 }

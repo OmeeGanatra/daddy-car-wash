@@ -1,5 +1,6 @@
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_ui/src/theme/dcw_theme.dart';
+import 'package:dcw_ui/src/tokens/dcw_labels.dart';
 import 'package:dcw_ui/src/tokens/dcw_spacing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -31,21 +32,6 @@ class DcwVehicleCard extends StatelessWidget {
   final VoidCallback? onTap;
   final Widget? trailing;
 
-  IconData get _icon => switch (vehicleClass) {
-    VehicleClass.bike => Icons.two_wheeler_rounded,
-    VehicleClass.suv => Icons.airport_shuttle_rounded,
-    VehicleClass.luxury => Icons.directions_car_filled_rounded,
-    _ => Icons.directions_car_rounded,
-  };
-
-  String get _className => switch (vehicleClass) {
-    VehicleClass.hatchback => 'Hatchback',
-    VehicleClass.sedan => 'Sedan',
-    VehicleClass.suv => 'SUV',
-    VehicleClass.luxury => 'Luxury',
-    VehicleClass.bike => 'Two wheeler',
-  };
-
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
@@ -56,7 +42,7 @@ class DcwVehicleCard extends StatelessWidget {
       // Read as one phrase. The registration is spelled out rather than
       // announced as a word, since "MH12AB1234" is meaningless spoken whole.
       label:
-          '$title, $_className, '
+          '$title, $vehicleClass.label, '
           '${registration.split('').join(' ')}'
           '${isDefault ? ', default' : ''}',
       excludeSemantics: true,
@@ -89,7 +75,7 @@ class DcwVehicleCard extends StatelessWidget {
                     color: colors.surfaceSunken,
                     borderRadius: DcwRadius.allMd,
                   ),
-                  child: Icon(_icon, color: colors.brand),
+                  child: Icon(vehicleClass.icon, color: colors.brand),
                 ),
                 const SizedBox(width: DcwSpacing.lg),
                 Expanded(
@@ -119,7 +105,7 @@ class DcwVehicleCard extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        subtitle ?? _className,
+                        subtitle ?? vehicleClass.label,
                         style: context.text.labelSmall.copyWith(
                           color: colors.textSecondary,
                         ),

@@ -468,3 +468,32 @@ keyed on `idempotency_key = 'cod:<booking_id>'`, then marks the booking paid.
 **Reason.** Cash exists in a washer's pocket until someone confirms it reached the company. Flipping
 `payment_status` alone would record that the customer paid while leaving nothing for ops to
 reconcile against, and no way to answer "who is holding today's takings".
+
+### D054 — The job screen renders the server's step, and keeps no progress of its own — 2026-09-13
+**Decision.** `WasherJob.step` is derived from `status`. The screen holds no local notion of how far
+along the job is, and every action refetches rather than assuming it succeeded.
+**Reason.** A washer's phone dies mid-wash more often than anyone would like, and a job continued on
+a second device must resume where it *stands*, not where the first device last remembered. It also
+removes a whole class of bug: there is no local state that can disagree with the server, because
+there is no local state.
+
+### D055 — Gates are computed once and drive both the button and its explanation — 2026-09-13
+**Decision.** `_blockReason()` returns the single reason the next step cannot be taken, or null. The
+button's `onPressed` and the text beneath it both come from that one call.
+**Reason.** The first draft had a gate widget and a parallel provider each working it out. That is
+two implementations of one rule, and the failure mode is the worst kind of screen: a disabled button
+whose stated reason is no longer true. The checklist is named before the photos because it is what
+the washer is standing there doing.
+
+### D056 — The camera is an interface, not a direct ImagePicker call — 2026-09-13
+**Decision.** `CameraSource` has one method and is injected through a provider.
+**Reason.** The part that can be wrong is the gate logic — how many photos count, whether backing out
+of the camera counts as one — and none of that is testable against a real camera. A test now asserts
+that cancelling the camera four times still leaves four photos outstanding, which is a real bug this
+shape catches.
+
+### D057 — Vehicle class labels moved into dcw_ui — 2026-09-13
+**Decision.** `DcwVehicleClassDisplay` carries the label and icon for each class; `DcwVehicleCard`
+uses it rather than its own private copy.
+**Reason.** The washer's job card needed the same spelling. A class called "Two wheeler" in one app
+and "Bike" in the other is two products, and the second copy is always the one that drifts.
