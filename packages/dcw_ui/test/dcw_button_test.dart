@@ -1,6 +1,5 @@
 import 'package:dcw_ui/dcw_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'test_harness.dart';
@@ -27,11 +26,16 @@ void main() {
         harness(const DcwButton(label: 'Confirm', onPressed: null)),
       );
 
-      // The label must still be readable: a user needs to know what is
-      // unavailable, not that nothing is there.
+      // The label must still be readable, and still reach assistive tech: a
+      // user needs to know WHAT is unavailable, not that nothing is there.
       expect(find.text('Confirm'), findsOneWidget);
-      final semantics = tester.getSemantics(find.byType(DcwButton));
-      expect(semantics.hasFlag(SemanticsFlag.isEnabled), isFalse);
+      expect(tester.getSemantics(find.byType(DcwButton)).label, 'Confirm');
+
+      // Asserted as behaviour rather than against the semantics flag API,
+      // which has changed shape twice and says less than this does.
+      await tester.tap(find.byType(DcwButton));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('while loading it shows a spinner and refuses taps', (

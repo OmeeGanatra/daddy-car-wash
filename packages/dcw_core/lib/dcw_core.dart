@@ -5,6 +5,7 @@
 library;
 
 export 'src/booking/booking_status.dart';
+export 'src/config/flavor.dart';
 export 'src/enums/domain_enums.dart';
 export 'src/money/paise.dart';
 export 'src/result/failure.dart';

@@ -8,7 +8,7 @@ PluginBase createPlugin() => _DcwLints();
 class _DcwLints extends PluginBase {
   @override
   List<LintRule> getLintRules(CustomLintConfigs configs) => [
-        const NoRawColor(),
-        const NoRawTextStyle(),
-      ];
+    const NoRawColor(),
+    const NoRawTextStyle(),
+  ];
 }

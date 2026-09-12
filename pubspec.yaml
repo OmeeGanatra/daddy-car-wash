@@ -9,6 +9,8 @@ environment:
 # Members are added as each package is actually built, not up front — an empty
 # package is a placeholder, and placeholders are forbidden by the spec.
 workspace:
+  - apps/customer
+  - apps/washer
   - packages/dcw_core
   - packages/dcw_lints
   - packages/dcw_ui

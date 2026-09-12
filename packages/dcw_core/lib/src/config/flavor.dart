@@ -1,0 +1,83 @@
+/// Which environment a build points at.
+///
+/// Selected at compile time with `--dart-define=DCW_FLAVOR=…`, never at
+/// runtime, so a production build has no code path that can reach a staging
+/// database.
+enum DcwFlavor {
+  dev('dev', 'DCW Dev'),
+  staging('staging', 'DCW Staging'),
+  prod('prod', 'Daddy Car Wash');
+
+  const DcwFlavor(this.key, this.displayName);
+
+  final String key;
+
+  /// Shown in the app title and launcher, so nobody demos staging by accident.
+  final String displayName;
+
+  /// Resolved from the compile-time environment.
+  ///
+  /// Defaults to [dev]: the failure mode of an unset flavor should be a
+  /// harmless local build, never an accidental production one.
+  static DcwFlavor get current {
+    const key = String.fromEnvironment('DCW_FLAVOR', defaultValue: 'dev');
+    for (final flavor in DcwFlavor.values) {
+      if (flavor.key == key) return flavor;
+    }
+    throw StateError(
+      'Unknown DCW_FLAVOR "$key". Expected one of: '
+      '${DcwFlavor.values.map((f) => f.key).join(', ')}.',
+    );
+  }
+
+  bool get isProd => this == DcwFlavor.prod;
+
+  /// Non-production builds carry a visible banner, because the single most
+  /// expensive support ticket is one raised against the wrong environment.
+  bool get showsEnvironmentBanner => this != DcwFlavor.prod;
+}
+
+/// Environment-specific endpoints and keys.
+///
+/// Everything here is public by design — the Supabase publishable key and the
+/// Maps key ship in the bundle and are defended by RLS and by bundle-ID
+/// restriction respectively. Nothing secret is ever passed through
+/// --dart-define; see DECISIONS.md D019.
+class DcwConfig {
+  const DcwConfig({
+    required this.flavor,
+    required this.supabaseUrl,
+    required this.supabasePublishableKey,
+    required this.firebaseProjectId,
+  });
+
+  /// Reads the compile-time environment.
+  factory DcwConfig.fromEnvironment() => DcwConfig(
+    flavor: DcwFlavor.current,
+    supabaseUrl: const String.fromEnvironment('DCW_SUPABASE_URL'),
+    supabasePublishableKey: const String.fromEnvironment(
+      'DCW_SUPABASE_PUBLISHABLE_KEY',
+    ),
+    firebaseProjectId: const String.fromEnvironment('DCW_FIREBASE_PROJECT_ID'),
+  );
+
+  final DcwFlavor flavor;
+  final String supabaseUrl;
+  final String supabasePublishableKey;
+  final String firebaseProjectId;
+
+  /// Whether the build has everything it needs to talk to a backend.
+  ///
+  /// Checked at startup so a misconfigured build fails immediately and
+  /// loudly, rather than at the first network call in front of a customer.
+  bool get isComplete =>
+      supabaseUrl.isNotEmpty &&
+      supabasePublishableKey.isNotEmpty &&
+      firebaseProjectId.isNotEmpty;
+
+  List<String> get missingKeys => [
+    if (supabaseUrl.isEmpty) 'DCW_SUPABASE_URL',
+    if (supabasePublishableKey.isEmpty) 'DCW_SUPABASE_PUBLISHABLE_KEY',
+    if (firebaseProjectId.isEmpty) 'DCW_FIREBASE_PROJECT_ID',
+  ];
+}

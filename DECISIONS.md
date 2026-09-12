@@ -274,3 +274,26 @@ demands matters more than having the task runner version-pinned. Melos reads its
 **Reason.** The spec requires "a lint rule to enforce it" and none exists off the shelf. A CI grep
 would have caught violations after the fact; an analyzer plugin catches them as you type, which is
 where the cost of the mistake is lowest. Runs again in CI so it cannot be ignored.
+
+### D033 — Sentry is wired at the seam, not yet connected
+**Decision.** `bootstrap()` routes both `FlutterError.onError` and `runZonedGuarded` into one place,
+but no DSN is configured yet.
+**Reason.** The two error channels reach different destinations by default, and retrofitting that
+seam later means auditing every call site. The DSN is a five-line change at a single point once the
+Sentry projects exist. Deferred, not forgotten.
+
+### D034 — iOS flavors ship as entry points now, Xcode schemes later
+**Decision.** Android has three real product flavors with distinct application IDs, so all three
+environments install side by side on one device. iOS selects its environment through the entry
+point and `--dart-define` only; there are no per-flavor Xcode schemes or bundle IDs yet.
+**Reason.** iOS flavors require editing `project.pbxproj`, which is not safely scriptable and is a
+common source of corrupted projects. The dart-define path gives correct runtime behaviour today,
+and schemes become necessary only when TestFlight distribution starts (M3). Doing it then, by hand,
+in Xcode, is both safer and better timed.
+**Consequence, stated plainly.** Until then a tester cannot hold two iOS environments on one device.
+Android testers can.
+
+### D035 — Release signing uses debug keys until store distribution
+**Decision.** `buildTypes.release` signs with the debug keystore.
+**Reason.** So `flutter run --release` works for performance profiling now. Real keystores and
+Play/App Store credentials land with M8, held in GitHub Environments rather than the repo.
