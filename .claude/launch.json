@@ -4,8 +4,8 @@
     {
       "name": "ops",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--dir", "web/ops", "dev", "--port", "3100"],
-      "port": 3100
+      "runtimeArgs": ["--dir", "web/ops", "dev"],
+      "port": 3000
     }
   ]
 }

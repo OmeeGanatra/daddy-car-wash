@@ -1,9 +1,35 @@
-/// Admin sign-in.
-///
-/// Google Workspace SSO through Firebase, so no admin password exists to leak
-/// and access is revoked by disabling the Google account. Wired up in M1
-/// alongside the Firebase Auth integration; this is the shell.
-export default function LoginPage() {
+import { redirect } from "next/navigation";
+import {
+  devSignInAllowed,
+  mintDevToken,
+  readSession,
+  writeSession,
+} from "@/lib/auth/session";
+
+/**
+ * Admin sign-in.
+ *
+ * Google Workspace SSO through Firebase in production, so no admin password
+ * exists to leak and access is revoked by disabling the Google account. The
+ * local button below exists so the console is exercisable against a seeded
+ * database before that project exists, and is compiled out of any build whose
+ * flavour is not `dev`.
+ */
+
+const SEEDED_ADMIN_UID = "fb_seed_admin_000000000";
+
+export default async function LoginPage() {
+  if (await readSession()) redirect("/");
+
+  async function signInLocally() {
+    "use server";
+    if (!devSignInAllowed()) {
+      throw new Error("Local sign-in is not available in this environment.");
+    }
+    await writeSession(mintDevToken(SEEDED_ADMIN_UID));
+    redirect("/");
+  }
+
   return (
     <main className="flex min-h-screen items-center justify-center p-8">
       <div
@@ -28,6 +54,23 @@ export default function LoginPage() {
         <p className="mt-4 text-xs text-warm-400">
           Restricted to Daddy Car Wash accounts.
         </p>
+
+        {devSignInAllowed() && (
+          <form action={signInLocally} className="mt-6 border-t border-warm-200 pt-6 dark:border-navy-700">
+            <button
+              type="submit"
+              className="w-full rounded-md border border-warm-300 px-4 py-2.5
+                         text-sm font-medium hover:bg-warm-100
+                         dark:border-navy-600 dark:hover:bg-navy-700"
+            >
+              Continue as local admin
+            </button>
+            <p className="mt-2 text-xs text-warm-400">
+              Development only. Signs in as the seeded ops account against the
+              local stack.
+            </p>
+          </form>
+        )}
       </div>
     </main>
   );

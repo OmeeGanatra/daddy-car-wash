@@ -654,3 +654,31 @@ arrives" are questions about something that just happened.
 **Reason.** A tap can arrive while any screen is on top, including none at all during a cold start.
 A handler owned by a screen misses both. Read-and-clear, so a rebuild does not navigate to the same
 notification twice.
+
+### D079 — The console mints its own dev session, and `??` was the wrong operator — 2026-09-13
+**Decision.** `mintDevToken` uses `process.env.SUPABASE_JWT_SECRET || LOCAL_JWT_SECRET`.
+**Reason.** An env var that is present but blank is an empty string, not undefined, so `??` never
+fell back and every token was signed with `""`. Postgres rejected them with "no suitable key or
+wrong key type", which reads like a misconfiguration somewhere else entirely and cost real time to
+find. Worth recording because the same operator appears wherever env vars have defaults.
+
+### D080 — The console disables Next's fetch cache — 2026-09-13
+**Decision.** The Supabase client passes `cache: "no-store"` on every request.
+**Reason.** Next's App Router caches `fetch` by default. A cached query in an operations console is
+a wrong answer served confidently, and worse, it can serve one admin's result to another. Found
+because a failed first request was cached and every retry returned the same failure.
+
+### D081 — Ops actions are Postgres functions, not console UPDATEs — 2026-09-13
+**Decision.** Assignment, blocking, document review and configuration all go through SECURITY
+DEFINER functions that audit themselves.
+**Reason.** The spec's rule — logic touching money, assignment or state transitions lives in
+Postgres — plus the observation that an audit trail depending on the caller remembering to write one
+has gaps exactly where it matters. Each function calls `app.require_admin()` first, because these
+run as definer and bypass RLS entirely: without that check SECURITY DEFINER is SECURITY DISABLED.
+
+### D082 — Some ops actions refuse rather than warn — 2026-09-13
+**Decision.** A washer with live jobs cannot be blocked. An unassignment needs a reason. A document
+rejection needs a reason. `ops_set_config` refuses an unknown key rather than inserting it.
+**Reason.** Each is a mistake that is invisible at the moment it is made and expensive later: a
+customer left with a half-washed car, a dispute with no explanation on the row, a washer told "no"
+with nothing to act on, and a policy setting that looks saved and is read by nothing.

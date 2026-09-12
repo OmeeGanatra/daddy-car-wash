@@ -42,6 +42,15 @@ export default function DashboardLayout({
             </ul>
           </div>
         ))}
+        <div className="mt-6 border-t border-warm-200 pt-4 dark:border-navy-700">
+          <a
+            href="/logout"
+            className="block rounded-md px-2 py-1.5 text-sm text-warm-600
+                       hover:bg-warm-200 dark:text-navy-200 dark:hover:bg-navy-700"
+          >
+            Sign out
+          </a>
+        </div>
       </nav>
 
       <main className="flex-1 p-8">{children}</main>
