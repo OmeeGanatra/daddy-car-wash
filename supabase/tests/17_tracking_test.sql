@@ -6,7 +6,7 @@
 -- on their day off.
 
 begin;
-select plan(17);
+select plan(18);
 
 insert into profiles (id, firebase_uid, phone, full_name, role) values
   ('a2000000-0000-4000-8000-000000000001', 'fb_trk_cust_000000000', '+919876500401', 'Asha', 'customer'),
@@ -56,6 +56,15 @@ end $$;
 
 create temp table live as select pg_temp.mk() as id;
 grant select on live to authenticated;
+
+-- Measured here, as superuser: addresses are owner-only, so a washer cannot
+-- read the row to check the view's arithmetic against it.
+create temp table expected_distance as
+  select round(st_distance(
+           st_point(72.89, 19.09)::geography, a.location))::integer as metres
+    from addresses a
+   where a.id = 'a2200000-0000-4000-8000-000000000001';
+grant select on expected_distance to authenticated;
 
 -- ===========================================================================
 -- Recording
@@ -196,6 +205,19 @@ select is(
     where booking_id = (select id from live)),
   1, 'the washer can see their own position, which is what the map they are '
   'looking at is drawn from');
+
+-- Distance is computed where both points already are. The client has the
+-- washer's coordinates and not the customer's, so working it out there would
+-- mean shipping the door's location to the phone and reimplementing a formula
+-- PostGIS already has.
+-- Compared against the same measurement taken independently, rather than a
+-- magic number: what this proves is that the view joined the booking's own
+-- address and not, say, its zone.
+select is(
+  (select distance_metres from booking_washer_position_v
+    where booking_id = (select id from live)),
+  (select metres from expected_distance),
+  'the view reports how far the washer is from that booking''s own door');
 
 reset role;
 

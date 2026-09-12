@@ -80,9 +80,24 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Scrolls the job list to the bottom.
+  ///
+  /// The action area is below the fold on a test-sized screen, and a ListView
+  /// does not build what it has not scrolled to — so an assertion about the
+  /// button fails for a reason that has nothing to do with the button.
+  Future<void> scrollToAction(WidgetTester tester) async {
+    await tester.drag(find.byType(ListView), const Offset(0, -600));
+    await tester.pumpAndSettle();
+  }
+
   Future<void> takePhotos(WidgetTester tester, int count) async {
     const labels = ['Front', 'Rear', 'Left', 'Right'];
     for (var i = 0; i < count; i++) {
+      // ensureVisible, because the photo tiles sit below the fold on a
+      // test-sized screen once the sharing banner and checklist are above
+      // them, and tapping an off-screen tile hits the page behind it.
+      await tester.ensureVisible(find.text(labels[i]));
+      await tester.pumpAndSettle();
       await tester.tap(find.text(labels[i]));
       await tester.pumpAndSettle();
     }
@@ -222,6 +237,7 @@ void main() {
       // Two mandatory items outstanding, and no after photos either. The
       // checklist is named first because it is what the washer is standing
       // there doing.
+      await scrollToAction(tester);
       expect(find.text('2 checklist items left'), findsOneWidget);
       expect(find.textContaining('photos needed'), findsNothing);
     });
@@ -237,6 +253,7 @@ void main() {
 
       await tester.tap(find.text('Wheels and arches'));
       await tester.pumpAndSettle();
+      await scrollToAction(tester);
       expect(find.text('1 checklist item left'), findsOneWidget);
 
       await tester.tap(find.text('Interior vacuum'));

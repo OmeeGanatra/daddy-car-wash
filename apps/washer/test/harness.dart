@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
@@ -8,6 +10,7 @@ import 'package:go_router/go_router.dart';
 // Riverpod 3 moved Override out of the main barrel.
 import 'package:riverpod/misc.dart' show Override;
 import 'package:washer/features/jobs/camera_source.dart';
+import 'package:washer/features/jobs/location_source.dart';
 import 'package:washer/features/outbox/outbox_controller.dart';
 
 /// Everything a screen needs, faked.
@@ -21,7 +24,9 @@ class TestDeps {
       washers = FakeWasherRepository(profile: washer),
       jobs = FakeWasherJobRepository(),
       camera = FakeCameraSource(),
-      outbox = InMemoryOutboxStore();
+      outbox = InMemoryOutboxStore(),
+      tracking = FakeTrackingRepository(),
+      location = FakeLocationSource();
 
   final FakeAuthService auth;
   final FakeProfileRepository profiles;
@@ -37,6 +42,9 @@ class TestDeps {
 
   /// How long the outbox waits before retrying, or null for never.
   final Duration? retryInterval;
+
+  final FakeTrackingRepository tracking;
+  final FakeLocationSource location;
 
   /// Shared between the test body and the widget tree, so a test can drive a
   /// controller directly rather than clicking through the screen that
@@ -64,6 +72,8 @@ class TestDeps {
     washerJobRepositoryProvider.overrideWithValue(jobs),
     cameraSourceProvider.overrideWithValue(camera),
     outboxStoreProvider.overrideWith((ref) async => outbox),
+    trackingRepositoryProvider.overrideWithValue(tracking),
+    locationSourceProvider.overrideWithValue(location),
     // No background retry by default: a test that deliberately leaves work
     // queued would otherwise end with a timer pending, which the test binding
     // treats as a leak. The retry is exercised on its own terms in
@@ -224,4 +234,36 @@ class FakeCameraSource implements CameraSource {
     captures++;
     return refuse ? null : const [0xFF, 0xD8, 0xFF, 0xD9];
   }
+}
+
+/// A GPS that emits exactly what a test tells it to.
+class FakeLocationSource implements LocationSource {
+  final _fixes = StreamController<LocationFix>.broadcast();
+
+  bool granted = true;
+  bool wasAsked = false;
+  int watchCount = 0;
+
+  @override
+  Future<bool> hasPermission() async => granted;
+
+  @override
+  Future<bool> requestPermission() async {
+    wasAsked = true;
+    return granted;
+  }
+
+  @override
+  Stream<LocationFix> watch({int minimumDistanceMetres = 30}) {
+    watchCount++;
+    return _fixes.stream;
+  }
+
+  void emit(double latitude, double longitude) => _fixes.add(
+    LocationFix(
+      at: LatLng(latitude: latitude, longitude: longitude),
+    ),
+  );
+
+  Future<void> dispose() => _fixes.close();
 }

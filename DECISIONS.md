@@ -604,3 +604,39 @@ moment a washer's location stops being the customer's business.
 **Reason.** pg_cron fills that table on a real schedule against the seeded bookings, so the test
 passed only while the database was young enough. It failed the first time a reset was followed by
 more than five minutes of work — the kind of failure that looks like a flake and is not.
+
+### D072 — Distance is computed in PostGIS, not twice — 2026-09-13
+**Decision.** `booking_washer_position_v` returns `distance_metres`. The Dart haversine that briefly
+existed alongside it was deleted, along with its tests.
+**Reason.** The client has the washer's coordinates and not the customer's, so computing distance
+there would have meant shipping the door's location to the phone and reimplementing a formula
+PostGIS already has. Two implementations of one measurement is one that drifts. The client keeps
+`etaFrom()`, which turns the server's metres into minutes and is genuinely a presentation choice.
+
+### D073 — No map, for now — 2026-09-13
+**Decision.** The tracking screen shows distance, ETA and a step timeline. It does not embed a map.
+**Reason.** A Google Maps widget with no API key is a grey rectangle, which is worse than the
+information it replaces. What a customer actually asks is "how long" and "has anything gone wrong",
+and both are answered without a tile server. **This needs the owner's Maps API key to finish** — the
+screen is built so the map drops into the space above the headline without the rest changing.
+
+### D074 — The GPS runs only while a job is live, enforced on the device too — 2026-09-13
+**Decision.** `locationBroadcastProvider` is a family generator scoped to one booking, and yields
+nothing unless the booking is `washer_en_route`, `washer_arrived` or `in_progress`.
+**Reason.** The server already refuses writes outside those statuses, but refusing after the fact
+still costs the washer their battery for the whole wait — and battery is the thing most likely to
+make someone turn the app off. Scoping to the provider means there is no global "track the washer"
+switch that could be left on, because there is nothing for one to be attached to.
+
+### D075 — A dropped position is never retried — 2026-09-13
+**Decision.** `publish` failures are discarded. Positions do not go through the outbox.
+**Reason.** The next fix supersedes the last one completely. A queue of stale positions would replay
+a journey that already happened, which is the one thing a live map must not do — the customer would
+watch their washer drive a route they finished ten minutes ago.
+
+### D076 — Location refusal is told to the washer — 2026-09-13
+**Decision.** The job screen says "the customer cannot see you" when permission was refused, and
+confirms sharing while it works.
+**Reason.** The person harmed by a silent refusal is the customer, who is staring at a screen that
+will never update with no way of knowing why. The washer is the only one who can fix it and the only
+one who will never otherwise find out.

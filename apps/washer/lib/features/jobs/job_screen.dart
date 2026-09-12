@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:washer/features/jobs/checklist_section.dart';
 import 'package:washer/features/jobs/job_controller.dart';
+import 'package:washer/features/jobs/location_broadcaster.dart';
 import 'package:washer/features/jobs/photo_section.dart';
 import 'package:washer/features/outbox/pending_work.dart';
 
@@ -91,6 +92,8 @@ class _JobBody extends ConsumerWidget {
       children: [
         _StepBar(current: job.step),
         const SizedBox(height: DcwSpacing.xl),
+
+        _SharingBanner(bookingId: job.bookingId),
 
         _Card(
           children: [
@@ -452,6 +455,60 @@ class _StepBar extends StatelessWidget {
             if (i < steps.length - 1) const SizedBox(width: DcwSpacing.xxs),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// Whether the customer can see where the washer is.
+///
+/// Shown only when it matters: silently while sharing works, loudly when the
+/// washer has refused location, because the customer on the other end is
+/// staring at a screen that will never update and has no way of knowing why.
+class _SharingBanner extends ConsumerWidget {
+  const _SharingBanner({required this.bookingId});
+
+  final String bookingId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final broadcast = ref.watch(locationBroadcastProvider(bookingId)).value;
+    final colors = context.colors;
+
+    if (broadcast == null || (!broadcast.isDenied && !broadcast.isStreaming)) {
+      return const SizedBox.shrink();
+    }
+
+    final denied = broadcast.isDenied;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: DcwSpacing.lg),
+      child: Container(
+        padding: const EdgeInsets.all(DcwSpacing.md),
+        decoration: BoxDecoration(
+          color: denied ? colors.onWarning : colors.surfaceSunken,
+          borderRadius: DcwRadius.allMd,
+        ),
+        child: Row(
+          children: [
+            Icon(
+              denied ? Icons.location_off_rounded : Icons.my_location_rounded,
+              size: 18,
+              color: denied ? colors.warning : colors.textSecondary,
+            ),
+            const SizedBox(width: DcwSpacing.sm),
+            Expanded(
+              child: Text(
+                denied
+                    ? 'The customer cannot see you. Turn on location for this '
+                          'app so they know you are coming.'
+                    : 'The customer can see you on the way.',
+                style: context.text.bodySmall.copyWith(
+                  color: denied ? colors.warning : colors.textSecondary,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

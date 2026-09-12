@@ -174,16 +174,22 @@ class SupabaseBookingRepository implements BookingRepository {
     base_price_paise, addons_price_paise, travel_fee_paise,
     surge_uplift_paise, discount_paise, subtotal_paise, gst_paise,
     round_off_paise, total_paise, surge_multiplier_bps, gst_rate_bps,
-    services(name), vehicles(make, model), addresses(label, line1, city)
+    services(name), vehicles(make, model), addresses(label, line1, city),
+    washer:profiles!bookings_washer_id_fkey(full_name)
   ''';
 
   Booking _toBooking(Map<String, dynamic> row) {
     final service = row['services'] as Map<String, dynamic>?;
     final vehicle = row['vehicles'] as Map<String, dynamic>?;
     final address = row['addresses'] as Map<String, dynamic>?;
+    // Aliased in the select because bookings joins profiles twice — once for
+    // the customer and once for the washer — and PostgREST cannot guess which
+    // relationship is meant without being told.
+    final washer = row['washer'] as Map<String, dynamic>?;
     return Booking.fromJson({
       ...row,
       'service_name': service?['name'],
+      'washer_name': washer?['full_name'],
       'vehicle_label': vehicle == null
           ? null
           : '${vehicle['make']} ${vehicle['model']}',

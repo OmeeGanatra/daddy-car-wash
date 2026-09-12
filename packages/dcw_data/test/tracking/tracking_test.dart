@@ -2,38 +2,6 @@ import 'package:dcw_data/dcw_data.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  group('haversineMetres', () {
-    test('is zero for the same point', () {
-      const point = LatLng(latitude: 19.05, longitude: 72.85);
-      expect(haversineMetres(point, point), 0);
-    });
-
-    test('measures a known short hop', () {
-      // Shivaji Park to Dadar station, roughly 1.5 km.
-      const a = LatLng(latitude: 19.0283, longitude: 72.8397);
-      const b = LatLng(latitude: 19.0186, longitude: 72.8434);
-      expect(haversineMetres(a, b), closeTo(1150, 150));
-    });
-
-    test('is symmetric', () {
-      const a = LatLng(latitude: 19.05, longitude: 72.85);
-      const b = LatLng(latitude: 19.09, longitude: 72.89);
-      expect(
-        haversineMetres(a, b),
-        closeTo(haversineMetres(b, a), 0.001),
-      );
-    });
-
-    test('does not confuse latitude with longitude', () {
-      // The classic PostGIS-and-everything-else trap. Swapping these puts
-      // Mumbai in the Indian Ocean, and a distance that happens to look
-      // plausible is how it survives review.
-      const mumbai = LatLng(latitude: 19.076, longitude: 72.877);
-      const swapped = LatLng(latitude: 72.877, longitude: 19.076);
-      expect(haversineMetres(mumbai, swapped), greaterThan(5000000));
-    });
-  });
-
   group('etaFrom', () {
     test('never says zero minutes', () {
       expect(etaFrom(0), const Duration(minutes: 1));
@@ -98,14 +66,26 @@ void main() {
       expect(decoded.heading, 91.5);
     });
 
-    test('parses the view row, which omits the heading', () {
+    test('parses the view row, distance included', () {
       final parsed = WasherPosition.fromJson(const {
         'latitude': 19.05,
         'longitude': 72.85,
         'recorded_at': '2026-09-13T10:00:00Z',
         'heading': null,
+        'distance_metres': 1450,
       });
       expect(parsed.heading, isNull);
+      expect(parsed.distanceMetres, 1450);
+    });
+
+    test('a broadcast carries no distance — the washer phone does not know '
+        'where the door is', () {
+      final parsed = WasherPosition.fromJson(const {
+        'latitude': 19.05,
+        'longitude': 72.85,
+        'recorded_at': '2026-09-13T10:00:00Z',
+      });
+      expect(parsed.distanceMetres, isNull);
     });
   });
 

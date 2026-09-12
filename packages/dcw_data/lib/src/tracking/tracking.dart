@@ -14,6 +14,7 @@ class WasherPosition {
     required this.location,
     required this.recordedAt,
     this.heading,
+    this.distanceMetres,
   });
 
   factory WasherPosition.fromJson(Map<String, dynamic> json) => WasherPosition(
@@ -23,11 +24,19 @@ class WasherPosition {
     ),
     recordedAt: DateTime.parse(json['recorded_at']! as String).toUtc(),
     heading: (json['heading'] as num?)?.toDouble(),
+    distanceMetres: (json['distance_metres'] as num?)?.toInt(),
   );
 
   final LatLng location;
   final DateTime recordedAt;
   final double? heading;
+
+  /// How far from the customer's door, in metres, as PostGIS measured it.
+  ///
+  /// Absent on a broadcast, because the washer's phone does not know where the
+  /// door is — only the last stored point carries it. The UI falls back to
+  /// what it last knew rather than blanking the ETA every fifteen seconds.
+  final int? distanceMetres;
 
   /// How old this fix is.
   Duration age({DateTime? now}) =>
@@ -44,29 +53,10 @@ class WasherPosition {
     'latitude': location.latitude,
     'longitude': location.longitude,
     'recorded_at': recordedAt.toIso8601String(),
-    if (heading != null) 'heading': heading,
+    'heading': ?heading,
+    'distance_metres': ?distanceMetres,
   };
 }
-
-/// Straight-line distance, in metres.
-///
-/// Deliberately not road distance. A washer three streets away is "nearly
-/// there" whichever way the one-way system sends them, and buying a routing
-/// API call every fifteen seconds to say so would be absurd.
-double haversineMetres(LatLng a, LatLng b) {
-  const earthRadius = 6371000.0;
-  final dLat = _radians(b.latitude - a.latitude);
-  final dLng = _radians(b.longitude - a.longitude);
-  final lat1 = _radians(a.latitude);
-  final lat2 = _radians(b.latitude);
-
-  final h =
-      math.pow(math.sin(dLat / 2), 2) +
-      math.pow(math.sin(dLng / 2), 2) * math.cos(lat1) * math.cos(lat2);
-  return 2 * earthRadius * math.asin(math.min(1, math.sqrt(h)));
-}
-
-double _radians(double degrees) => degrees * math.pi / 180;
 
 /// A rough arrival estimate from distance alone.
 ///
