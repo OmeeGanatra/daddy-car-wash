@@ -1,0 +1,13 @@
+targets:
+  $default:
+    builders:
+      json_serializable:
+        options:
+          # Postgres columns are snake_case; Dart fields are camelCase. Set once
+          # here rather than annotating every field, so a new model cannot
+          # forget it and silently fail to parse.
+          field_rename: snake
+          # A column the model does not declare is a schema drift we want to
+          # know about, not something to swallow.
+          create_to_json: true
+          include_if_null: false

@@ -4,6 +4,7 @@
 /// that needs a plugin, a socket or a file belongs in `dcw_data` instead.
 library;
 
+export 'src/auth/otp_rate_limiter.dart';
 export 'src/booking/booking_status.dart';
 export 'src/config/flavor.dart';
 export 'src/enums/domain_enums.dart';
