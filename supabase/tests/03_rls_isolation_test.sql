@@ -36,10 +36,10 @@ insert into vehicles (id, user_id, make, model, registration_no, vehicle_class) 
    'Honda', 'City', 'MH12AB1234', 'sedan');
 
 insert into service_categories (id, name, slug) values
-  ('11110000-0000-0000-0000-000000000001', 'Exterior', 'exterior');
+  ('11110000-0000-0000-0000-000000000001', 'Exterior (test)', 'test-exterior');
 insert into services (id, category_id, name, slug, duration_minutes) values
   ('22220000-0000-0000-0000-000000000001',
-   '11110000-0000-0000-0000-000000000001', 'Foam Wash', 'foam-wash', 45);
+   '11110000-0000-0000-0000-000000000001', 'Foam Wash (test)', 'test-foam-wash', 45);
 
 -- A coherent price snapshot: Rs 499 base, 18% GST of Rs 89.82, rounded up to
 -- Rs 589 with an 18 paise round-off. The bookings_total_reconciles CHECK
@@ -186,9 +186,12 @@ select is(
 -- =========================================================================
 set local request.jwt.claims = '{"sub":"fb_admin_000000000000000","role":"authenticated"}';
 
+-- Asserted against the fixture booking rather than a total count, so the
+-- test says the same thing whether or not the seed has run.
 select is(
-  (select count(*)::int from bookings), 1,
-  'an admin sees every booking'
+  (select count(*)::int from bookings
+    where id = '33330000-0000-0000-0000-000000000001'), 1,
+  'an admin sees a booking belonging to someone else'
 );
 
 reset role;

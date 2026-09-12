@@ -68,10 +68,10 @@ jobs:
       - name: Start Supabase
         run: supabase start -x studio,mailpit,imgproxy,vector
 
-      # Applies every migration to an empty database. Catches ordering bugs
-      # that an incrementally-migrated dev database would hide.
-      - name: Apply migrations from scratch
-        run: supabase db reset --no-seed
+      # Applies every migration to an empty database, then seeds. Catches ordering
+      # bugs an incrementally-migrated dev database would hide.
+      - name: Apply migrations and seed from scratch
+        run: supabase db reset
 
       - name: Run pgTAP suite
         run: supabase test db

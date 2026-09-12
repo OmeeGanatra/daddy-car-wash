@@ -26,11 +26,11 @@ insert into vehicles (id, user_id, make, model, registration_no, vehicle_class) 
    'Honda', 'City', 'MH12AB1234', 'sedan');
 
 insert into service_categories (id, name, slug) values
-  ('66666666-6666-6666-6666-666666666666', 'Exterior', 'exterior');
+  ('66666666-6666-6666-6666-666666666666', 'Exterior (test)', 'test-exterior');
 
 insert into services (id, category_id, name, slug, duration_minutes) values
   ('77777777-7777-7777-7777-777777777777',
-   '66666666-6666-6666-6666-666666666666', 'Foam Wash', 'foam-wash', 45);
+   '66666666-6666-6666-6666-666666666666', 'Foam Wash (test)', 'test-foam-wash', 45);
 
 insert into washer_profiles (user_id, status) values
   ('22222222-2222-2222-2222-222222222222', 'active');
