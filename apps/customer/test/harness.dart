@@ -15,12 +15,14 @@ class TestDeps {
     : auth = FakeAuthService(),
       profiles = FakeProfileRepository(initial: profile),
       addresses = FakeAddressRepository(),
-      vehicles = FakeVehicleRepository();
+      vehicles = FakeVehicleRepository(),
+      bookings = FakeBookingRepository();
 
   final FakeAuthService auth;
   final FakeProfileRepository profiles;
   final FakeAddressRepository addresses;
   final FakeVehicleRepository vehicles;
+  final FakeBookingRepository bookings;
 
   /// Shared between the test body and the widget tree, so a test can drive a
   /// controller directly rather than clicking through the screen that
@@ -43,6 +45,7 @@ class TestDeps {
     profileRepositoryProvider.overrideWithValue(profiles),
     addressRepositoryProvider.overrideWithValue(addresses),
     vehicleRepositoryProvider.overrideWithValue(vehicles),
+    bookingRepositoryProvider.overrideWithValue(bookings),
   ];
 
   /// Signs in and waits for the session to reach the providers.

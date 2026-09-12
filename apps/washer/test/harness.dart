@@ -15,12 +15,14 @@ class TestDeps {
       profiles = FakeProfileRepository(initial: profile),
       addresses = FakeAddressRepository(),
       vehicles = FakeVehicleRepository(),
+      bookings = FakeBookingRepository(),
       washers = FakeWasherRepository(profile: washer);
 
   final FakeAuthService auth;
   final FakeProfileRepository profiles;
   final FakeAddressRepository addresses;
   final FakeVehicleRepository vehicles;
+  final FakeBookingRepository bookings;
   final FakeWasherRepository washers;
 
   /// Shared between the test body and the widget tree, so a test can drive a
@@ -44,6 +46,7 @@ class TestDeps {
     profileRepositoryProvider.overrideWithValue(profiles),
     addressRepositoryProvider.overrideWithValue(addresses),
     vehicleRepositoryProvider.overrideWithValue(vehicles),
+    bookingRepositoryProvider.overrideWithValue(bookings),
     washerRepositoryProvider.overrideWithValue(washers),
   ];
 

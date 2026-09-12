@@ -3,6 +3,7 @@ import 'package:dcw_data/src/models/booking.dart';
 import 'package:dcw_data/src/models/catalog.dart';
 import 'package:dcw_data/src/models/quote.dart';
 import 'package:dcw_data/src/repositories/error_mapping.dart';
+import 'package:meta/meta.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// The booking funnel's data.
@@ -37,6 +38,15 @@ abstract interface class BookingRepository {
 
   /// One booking.
   Future<Result<Booking>> byId(String id);
+
+  /// What cancelling would refund, without doing it.
+  ///
+  /// Shown before the customer confirms: a cancellation that surprises
+  /// someone with a charge is a support ticket and a chargeback.
+  Future<Result<CancellationQuote>> quoteCancellation(String bookingId);
+
+  /// Cancels, returning what was actually refunded.
+  Future<Result<CancellationQuote>> cancel(String bookingId, {String? reason});
 
   /// Creates the booking. Returns its id, code and the snapshot that was
   /// stored, which the caller can compare against what it displayed.
@@ -208,6 +218,28 @@ class SupabaseBookingRepository implements BookingRepository {
   });
 
   @override
+  Future<Result<CancellationQuote>> quoteCancellation(String bookingId) =>
+      guard(() async {
+        final json = await _client.rpc<Map<String, dynamic>>(
+          'quote_cancellation',
+          params: {'p_booking_id': bookingId},
+        );
+        return CancellationQuote.fromJson(json);
+      });
+
+  @override
+  Future<Result<CancellationQuote>> cancel(
+    String bookingId, {
+    String? reason,
+  }) => guard(() async {
+    final json = await _client.rpc<Map<String, dynamic>>(
+      'cancel_booking',
+      params: {'p_booking_id': bookingId, 'p_reason': reason},
+    );
+    return CancellationQuote.fromJson(json);
+  });
+
+  @override
   Future<Result<Quote>> quote({
     required String serviceId,
     required String vehicleId,
@@ -256,4 +288,35 @@ class SupabaseBookingRepository implements BookingRepository {
     );
     return CreatedBooking.fromJson(json);
   });
+}
+
+/// What a cancellation costs, as the server computed it.
+@immutable
+class CancellationQuote {
+  const CancellationQuote({
+    required this.refund,
+    required this.fee,
+    required this.walletCredit,
+    required this.reason,
+    required this.refundBps,
+  });
+
+  factory CancellationQuote.fromJson(Map<String, dynamic> json) =>
+      CancellationQuote(
+        refund: Paise(json['refund_paise'] as int? ?? 0),
+        fee: Paise(json['fee_paise'] as int? ?? 0),
+        walletCredit: Paise(json['wallet_credit_paise'] as int? ?? 0),
+        reason: json['reason'] as String? ?? '',
+        refundBps: json['refund_bps'] as int? ?? 0,
+      );
+
+  final Paise refund;
+  final Paise fee;
+  final Paise walletCredit;
+  final String reason;
+  final int refundBps;
+
+  bool get isFullRefund => fee.isZero;
+  bool get isFree => isFullRefund;
+  bool get refundsNothing => refund.isZero;
 }

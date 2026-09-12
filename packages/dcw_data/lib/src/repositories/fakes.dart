@@ -1,9 +1,13 @@
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/src/converters/json_converters.dart';
 import 'package:dcw_data/src/models/address.dart';
+import 'package:dcw_data/src/models/booking.dart';
+import 'package:dcw_data/src/models/catalog.dart';
 import 'package:dcw_data/src/models/profile.dart';
+import 'package:dcw_data/src/models/quote.dart';
 import 'package:dcw_data/src/models/vehicle.dart';
 import 'package:dcw_data/src/repositories/address_repository.dart';
+import 'package:dcw_data/src/repositories/booking_repository.dart';
 import 'package:dcw_data/src/repositories/profile_repository.dart';
 import 'package:dcw_data/src/repositories/vehicle_repository.dart';
 
@@ -219,5 +223,156 @@ class FakeVehicleRepository implements VehicleRepository {
       _vehicles[i] = _vehicles[i].copyWith(isDefault: _vehicles[i].id == id);
     }
     return const Result.ok(null);
+  }
+}
+
+/// In-memory booking repository for tests and for running without a backend.
+class FakeBookingRepository implements BookingRepository {
+  FakeBookingRepository({
+    List<ServiceOffering>? services,
+    List<AddonOffering>? addons,
+    List<BookingSlot>? slots,
+    List<Booking>? bookings,
+  }) : _services = [...?services],
+       _addons = [...?addons],
+       _slots = [...?slots],
+       _bookings = [...?bookings];
+
+  final List<ServiceOffering> _services;
+  final List<AddonOffering> _addons;
+  final List<BookingSlot> _slots;
+  final List<Booking> _bookings;
+
+  DcwFailure? nextFailure;
+  DcwFailure? persistentFailure;
+
+  /// Delays every response. Set it to observe a loading state, which an
+  /// instantly-resolving fake makes unobservable.
+  Duration responseDelay = Duration.zero;
+
+  /// The quote this fake returns. Set per test to exercise a breakdown.
+  Quote? quoteResult;
+
+  /// What cancelling returns.
+  CancellationQuote cancellationResult = const CancellationQuote(
+    refund: Paise(123600),
+    fee: Paise.zero,
+    walletCredit: Paise.zero,
+    reason: 'Free cancellation — you are refunded in full.',
+    refundBps: 10000,
+  );
+
+  /// Bookings created through this fake.
+  final List<CreatedBooking> created = [];
+
+  DcwFailure? _take() {
+    if (persistentFailure != null) return persistentFailure;
+    final failure = nextFailure;
+    nextFailure = null;
+    return failure;
+  }
+
+  @override
+  Future<Result<List<ServiceOffering>>> servicesFor(VehicleClass c) async {
+    final failure = _take();
+    return failure != null ? Result.err(failure) : Result.ok(_services);
+  }
+
+  @override
+  Future<Result<List<AddonOffering>>> addonsFor(
+    String serviceId,
+    VehicleClass vehicleClass,
+  ) async {
+    final failure = _take();
+    return failure != null ? Result.err(failure) : Result.ok(_addons);
+  }
+
+  @override
+  Future<Result<List<BookingSlot>>> slotsFor(
+    String zoneId, {
+    int days = 7,
+  }) async {
+    final failure = _take();
+    return failure != null ? Result.err(failure) : Result.ok(_slots);
+  }
+
+  @override
+  Future<Result<List<Booking>>> listMine() async {
+    final failure = _take();
+    return failure != null ? Result.err(failure) : Result.ok(_bookings);
+  }
+
+  @override
+  Future<Result<Booking>> byId(String id) async {
+    final failure = _take();
+    if (failure != null) return Result.err(failure);
+    final match = _bookings.where((b) => b.id == id);
+    return match.isEmpty
+        ? const Result.err(NotFoundFailure('booking'))
+        : Result.ok(match.first);
+  }
+
+  @override
+  Future<Result<Quote>> quote({
+    required String serviceId,
+    required String vehicleId,
+    required String addressId,
+    required List<String> addonIds,
+    required DateTime scheduledStart,
+    String? couponCode,
+  }) async {
+    final failure = _take();
+    if (failure != null) return Result.err(failure);
+    final quote = quoteResult;
+    return quote == null
+        ? const Result.err(NotFoundFailure('quote'))
+        : Result.ok(quote);
+  }
+
+  @override
+  Future<Result<CancellationQuote>> quoteCancellation(String bookingId) async {
+    if (responseDelay > Duration.zero) {
+      await Future<void>.delayed(responseDelay);
+    }
+    final failure = _take();
+    return failure != null
+        ? Result.err(failure)
+        : Result.ok(cancellationResult);
+  }
+
+  @override
+  Future<Result<CancellationQuote>> cancel(
+    String bookingId, {
+    String? reason,
+  }) async {
+    final failure = _take();
+    return failure != null
+        ? Result.err(failure)
+        : Result.ok(cancellationResult);
+  }
+
+  @override
+  Future<Result<CreatedBooking>> create({
+    required String serviceId,
+    required String vehicleId,
+    required String addressId,
+    required List<String> addonIds,
+    required String slotId,
+    required PaymentMode paymentMode,
+    String? couponCode,
+    String? customerNotes,
+  }) async {
+    final failure = _take();
+    if (failure != null) return Result.err(failure);
+    final booking = CreatedBooking(
+      bookingId: 'fake-booking-${created.length}',
+      bookingCode: 'DCW-FAKE${created.length}',
+      status: paymentMode == PaymentMode.online
+          ? BookingStatus.pendingPayment
+          : BookingStatus.confirmed,
+      quote: quoteResult!,
+    );
+    created.add(booking);
+    return Result.ok(booking);
   }
 }

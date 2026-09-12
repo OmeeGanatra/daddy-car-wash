@@ -1,3 +1,4 @@
+import 'package:customer/features/bookings/cancel_sheet.dart';
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
@@ -95,6 +96,17 @@ class BookingDetailScreen extends ConsumerWidget {
                 amount: b.totalPaise,
                 style: DcwPriceRowStyle.total,
               ),
+
+              if (!b.status.isTerminal &&
+                  b.status != BookingStatus.completed) ...[
+                const SizedBox(height: DcwSpacing.xxl),
+                DcwButton(
+                  label: 'Cancel booking',
+                  onPressed: () => CancelSheet.show(context, bookingId),
+                  variant: DcwButtonVariant.ghost,
+                  isFullWidth: true,
+                ),
+              ],
 
               if (b.needsPayment) ...[
                 const SizedBox(height: DcwSpacing.xl),
