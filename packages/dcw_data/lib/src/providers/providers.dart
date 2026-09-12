@@ -3,9 +3,11 @@ import 'package:dcw_data/src/auth/auth_service.dart';
 import 'package:dcw_data/src/models/address.dart';
 import 'package:dcw_data/src/models/profile.dart';
 import 'package:dcw_data/src/models/vehicle.dart';
+import 'package:dcw_data/src/models/washer_profile.dart';
 import 'package:dcw_data/src/repositories/address_repository.dart';
 import 'package:dcw_data/src/repositories/profile_repository.dart';
 import 'package:dcw_data/src/repositories/vehicle_repository.dart';
+import 'package:dcw_data/src/repositories/washer_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 // Supabase exports its own AuthUser. Ours is the domain type and keeps the
 // natural name, so theirs is hidden here rather than aliasing ours.
@@ -86,24 +88,26 @@ final myProfileProvider = FutureProvider<Profile?>((ref) async {
 
 /// Where a signed-in person should land.
 ///
-/// Three states rather than two: authenticated-but-unregistered is a real
-/// state, and routing it to the home screen would show an empty shell to
-/// someone who has not told us their name yet.
-enum SessionStage { signedOut, needsProfile, ready }
+/// Four states, not two. `resolving` exists because treating "still loading"
+/// as "needs profile" flashes a returning user through a sign-up screen they
+/// finished months ago. And authenticated-but-unregistered is a real state of
+/// its own: routing it to the home screen shows an empty shell to someone who
+/// has not told us their name yet.
+enum SessionStage { resolving, signedOut, needsProfile, ready }
 
 final sessionStageProvider = Provider<SessionStage>((ref) {
-  final user = ref.watch(authStateProvider).value;
-  if (user == null) return SessionStage.signedOut;
+  final auth = ref.watch(authStateProvider);
+  if (auth.isLoading) return SessionStage.resolving;
+  if (auth.value == null) return SessionStage.signedOut;
 
   final profile = ref.watch(myProfileProvider);
-  return profile.maybeWhen(
-    data: (p) => p != null && p.isComplete
-        ? SessionStage.ready
-        : SessionStage.needsProfile,
-    // While the profile is loading we hold the previous answer rather than
-    // flashing the user through a screen they do not belong on.
-    orElse: () => SessionStage.needsProfile,
-  );
+  if (profile.isLoading) return SessionStage.resolving;
+  if (profile.hasError) return SessionStage.needsProfile;
+
+  final me = profile.value;
+  return me != null && me.isComplete
+      ? SessionStage.ready
+      : SessionStage.needsProfile;
 });
 
 // ---------------------------------------------------------------------------
@@ -151,4 +155,46 @@ final defaultAddressProvider = Provider<Address?>((ref) {
     (a) => a.isDefault,
     orElse: () => addresses.first,
   );
+});
+
+// ---------------------------------------------------------------------------
+// Washer
+// ---------------------------------------------------------------------------
+
+final washerRepositoryProvider = Provider<WasherRepository>(
+  (ref) => SupabaseWasherRepository(ref.watch(supabaseClientProvider)),
+);
+
+/// The signed-in washer's working profile.
+final myWasherProfileProvider = FutureProvider<WasherProfile?>((ref) async {
+  ref.watch(authStateProvider);
+  final result = await ref.watch(washerRepositoryProvider).fetchMine();
+  return result.fold((profile) => profile, (failure) => throw failure);
+});
+
+/// Where a signed-in washer should land.
+///
+/// Four states rather than two. A washer who has authenticated but is not yet
+/// vetted is not "signed out", and showing them a job list they cannot act on
+/// would be worse than telling them what is outstanding.
+enum WasherStage { resolving, signedOut, needsProfile, notActive, ready }
+
+final washerStageProvider = Provider<WasherStage>((ref) {
+  final auth = ref.watch(authStateProvider);
+  if (auth.isLoading) return WasherStage.resolving;
+  if (auth.value == null) return WasherStage.signedOut;
+
+  final profile = ref.watch(myProfileProvider);
+  if (profile.isLoading) return WasherStage.resolving;
+  final me = profile.value;
+  if (me == null || !me.isComplete) return WasherStage.needsProfile;
+
+  final washer = ref.watch(myWasherProfileProvider);
+  if (washer.isLoading) return WasherStage.resolving;
+
+  // Absent and not-yet-active mean the same thing to the app: no jobs. They
+  // read differently on the status screen, which is where it matters.
+  return (washer.value?.canWork ?? false)
+      ? WasherStage.ready
+      : WasherStage.notActive;
 });

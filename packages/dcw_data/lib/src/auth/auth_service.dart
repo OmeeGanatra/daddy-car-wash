@@ -94,9 +94,20 @@ class FakeAuthService implements AuthService {
   AuthUser? get currentUser => _current;
 
   @override
-  Stream<AuthUser?> authStateChanges() async* {
-    yield _current;
-    yield* _controller.stream;
+  Stream<AuthUser?> authStateChanges() {
+    // Stream.multi rather than async*: an async generator does not subscribe
+    // to the underlying broadcast controller until after its first yield is
+    // consumed, and any sign-in landing in that window is dropped on the
+    // floor. That produced a listener that saw the initial null and then
+    // nothing — a signed-in user appearing signed out.
+    return Stream<AuthUser?>.multi((controller) {
+      controller.add(_current);
+      final subscription = _controller.stream.listen(
+        controller.add,
+        onError: controller.addError,
+      );
+      controller.onCancel = subscription.cancel;
+    });
   }
 
   @override

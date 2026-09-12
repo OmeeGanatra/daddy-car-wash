@@ -1,0 +1,188 @@
+import 'package:dcw_core/dcw_core.dart';
+import 'package:dcw_data/dcw_data.dart';
+import 'package:dcw_ui/dcw_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+// Riverpod 3 moved Override out of the main barrel.
+import 'package:riverpod/misc.dart' show Override;
+
+/// Everything a screen needs, faked.
+class TestDeps {
+  TestDeps({Profile? profile, WasherProfile? washer})
+    : auth = FakeAuthService(),
+      profiles = FakeProfileRepository(initial: profile),
+      addresses = FakeAddressRepository(),
+      vehicles = FakeVehicleRepository(),
+      washers = FakeWasherRepository(profile: washer);
+
+  final FakeAuthService auth;
+  final FakeProfileRepository profiles;
+  final FakeAddressRepository addresses;
+  final FakeVehicleRepository vehicles;
+  final FakeWasherRepository washers;
+
+  /// Shared between the test body and the widget tree, so a test can drive a
+  /// controller directly rather than clicking through the screen that
+  /// normally would — which keeps one screen's test from depending on
+  /// another's routing.
+  late final ProviderContainer container = ProviderContainer(
+    overrides: overrides,
+  );
+
+  static const config = DcwConfig(
+    flavor: DcwFlavor.dev,
+    supabaseUrl: 'http://localhost:54321',
+    supabasePublishableKey: 'test',
+    firebaseProjectId: 'test',
+  );
+
+  List<Override> get overrides => [
+    configProvider.overrideWithValue(config),
+    authServiceProvider.overrideWithValue(auth),
+    profileRepositoryProvider.overrideWithValue(profiles),
+    addressRepositoryProvider.overrideWithValue(addresses),
+    vehicleRepositoryProvider.overrideWithValue(vehicles),
+    washerRepositoryProvider.overrideWithValue(washers),
+  ];
+
+  /// Signs in and waits for the session to reach the providers.
+  ///
+  /// The explicit listen matters: without a subscriber, authStateProvider is
+  /// not kept alive between reads, and a provider that watches it evaluates
+  /// against a null session — which silently short-circuits the repository
+  /// calls a test is trying to exercise.
+  /// Subscribes to the stage and settles, without signing in.
+  ///
+  /// Reading a stage cold creates its FutureProvider dependencies on the spot,
+  /// and a freshly created one is always loading — so a cold read reports
+  /// `resolving` no matter what the real answer is.
+  Future<void> warm(WidgetTester tester) async {
+    container.listen(washerStageProvider, (_, _) {});
+    await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> signIn(
+    WidgetTester tester, {
+    String phone = '+919876543210',
+  }) async {
+    final challenge = (await auth.sendOtp(phone)).valueOrNull!;
+    await auth.verifyOtp(challenge, '123456');
+
+    // Keeping the stage subscribed transitively warms every provider it
+    // depends on. Without a subscriber they are recreated on each read, and a
+    // freshly created FutureProvider is always loading.
+    container
+      ..listen(authStateProvider, (_, _) {})
+      ..listen(washerStageProvider, (_, _) {});
+
+    // Pump until the session actually resolves rather than guessing how many
+    // settle cycles the provider graph needs. Each layer — auth, then profile,
+    // then the rest — takes its own turn.
+    for (var i = 0; i < 10; i++) {
+      await tester.pumpAndSettle();
+      final current = container.read(washerStageProvider);
+      // signedOut counts as unresolved here: the whole point of this helper
+      // is to land on a signed-IN stage.
+      if (current != WasherStage.resolving &&
+          current != WasherStage.signedOut) {
+        return;
+      }
+    }
+    throw StateError(
+      'Session never resolved: still ${container.read(washerStageProvider)}',
+    );
+  }
+
+  void dispose() {
+    container.dispose();
+    auth.dispose();
+  }
+}
+
+/// Wraps [child] in the real theme and a scope of fakes.
+///
+/// Uses the production theme so a test exercises the same tokens users see,
+/// rather than Flutter's defaults.
+Widget harness(
+  Widget child, {
+  required TestDeps deps,
+  Brightness brightness = Brightness.light,
+  double textScale = 1.0,
+}) {
+  return UncontrolledProviderScope(
+    container: deps.container,
+    child: MaterialApp(
+      theme: brightness == Brightness.light
+          ? DcwTheme.light()
+          : DcwTheme.dark(),
+      home: MediaQuery(
+        data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
+        child: child,
+      ),
+    ),
+  );
+}
+
+/// A profile that has completed sign-up.
+Profile completeProfile() => const Profile(
+  id: 'p1',
+  firebaseUid: 'fb_test_0000000000000000',
+  phone: '+919876543210',
+  role: UserRole.customer,
+  fullName: 'Asha Menon',
+);
+
+/// A washer cleared to take jobs.
+WasherProfile activeWasher() => const WasherProfile(
+  userId: 'p1',
+  status: WasherStatus.active,
+  supplyModel: SupplyModel.partner,
+  kycStatus: KycStatus.verified,
+  jobsCompleted: 42,
+  ratingAvg: 4.7,
+);
+
+/// A washer in any state other than active.
+WasherProfile washerWith(WasherStatus status) => WasherProfile(
+  userId: 'p1',
+  status: status,
+  supplyModel: SupplyModel.partner,
+  kycStatus: status == WasherStatus.active
+      ? KycStatus.verified
+      : KycStatus.pending,
+);
+
+/// Wraps [child] in a real router, for screens that navigate.
+///
+/// Destinations are stubs: this exercises that the screen *navigates*, without
+/// dragging the destination's own dependencies into the test.
+Widget routedHarness(
+  Widget child, {
+  required TestDeps deps,
+  Map<String, String> stubDestinations = const {},
+}) {
+  final router = GoRouter(
+    initialLocation: '/',
+    routes: [
+      GoRoute(path: '/', builder: (context, state) => child),
+      for (final entry in stubDestinations.entries)
+        GoRoute(
+          path: entry.key,
+          builder: (context, state) => Scaffold(
+            body: Center(child: Text(entry.value)),
+          ),
+        ),
+    ],
+  );
+
+  return UncontrolledProviderScope(
+    container: deps.container,
+    child: MaterialApp.router(
+      theme: DcwTheme.light(),
+      routerConfig: router,
+    ),
+  );
+}

@@ -135,3 +135,27 @@ class LatLngConverter implements JsonConverter<LatLng, Map<String, dynamic>> {
   @override
   Map<String, dynamic> toJson(LatLng object) => object.toGeoJson();
 }
+
+class WasherStatusConverter extends _WireEnumConverter<WasherStatus> {
+  const WasherStatusConverter();
+  @override
+  WasherStatus parse(String wire) => WasherStatus.fromWire(wire);
+  @override
+  String wireOf(WasherStatus value) => value.wireName;
+}
+
+class SupplyModelConverter extends _WireEnumConverter<SupplyModel> {
+  const SupplyModelConverter();
+  @override
+  SupplyModel parse(String wire) => SupplyModel.fromWire(wire);
+  @override
+  String wireOf(SupplyModel value) => value.wireName;
+}
+
+class KycStatusConverter extends _WireEnumConverter<KycStatus> {
+  const KycStatusConverter();
+  @override
+  KycStatus parse(String wire) => KycStatus.fromWire(wire);
+  @override
+  String wireOf(KycStatus value) => value.wireName;
+}

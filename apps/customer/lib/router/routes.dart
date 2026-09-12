@@ -3,6 +3,7 @@
 /// Strings rather than an enum so they read naturally in a redirect, but
 /// centralised so a typo in one screen cannot silently route nowhere.
 abstract final class Routes {
+  static const splash = '/splash';
   static const onboarding = '/onboarding';
   static const phone = '/auth/phone';
   static const otp = '/auth/otp';

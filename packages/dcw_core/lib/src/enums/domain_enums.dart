@@ -188,3 +188,19 @@ enum CouponType {
   static CouponType fromWire(String w) =>
       _fromWire(values, (v) => v.wireName, w, 'CouponType');
 }
+
+/// Where a washer's identity verification stands.
+enum KycStatus {
+  pending('pending'),
+  submitted('submitted'),
+  verified('verified'),
+  rejected('rejected');
+
+  const KycStatus(this.wireName);
+  final String wireName;
+
+  static KycStatus fromWire(String w) =>
+      _fromWire(values, (v) => v.wireName, w, 'KycStatus');
+
+  bool get isVerified => this == KycStatus.verified;
+}

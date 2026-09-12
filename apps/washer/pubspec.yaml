@@ -26,6 +26,9 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # Riverpod 3 moved Override out of the flutter_riverpod barrel; the test
+  # harness needs it to declare provider overrides.
+  riverpod: ^3.0.3
 
 flutter:
   uses-material-design: true

@@ -57,13 +57,30 @@ class TestDeps {
   }) async {
     final challenge = (await auth.sendOtp(phone)).valueOrNull!;
     await auth.verifyOtp(challenge, '123456');
-    container.listen(authStateProvider, (_, _) {});
 
-    // Two cycles, not one. The first lets the auth stream reach
-    // authStateProvider; the second lets every provider that watches it
-    // re-run and complete its own fetch.
-    await tester.pumpAndSettle();
-    await tester.pumpAndSettle();
+    // Keeping the stage subscribed transitively warms every provider it
+    // depends on. Without a subscriber they are recreated on each read, and a
+    // freshly created FutureProvider is always loading.
+    container
+      ..listen(authStateProvider, (_, _) {})
+      ..listen(sessionStageProvider, (_, _) {});
+
+    // Pump until the session actually resolves rather than guessing how many
+    // settle cycles the provider graph needs. Each layer — auth, then profile,
+    // then the rest — takes its own turn.
+    for (var i = 0; i < 10; i++) {
+      await tester.pumpAndSettle();
+      final current = container.read(sessionStageProvider);
+      // signedOut counts as unresolved here: the whole point of this helper
+      // is to land on a signed-IN stage.
+      if (current != SessionStage.resolving &&
+          current != SessionStage.signedOut) {
+        return;
+      }
+    }
+    throw StateError(
+      'Session never resolved: still ${container.read(sessionStageProvider)}',
+    );
   }
 
   void dispose() {

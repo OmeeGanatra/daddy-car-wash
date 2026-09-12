@@ -9,6 +9,7 @@ import 'package:customer/features/vehicles/add_vehicle_screen.dart';
 import 'package:customer/features/vehicles/vehicles_screen.dart';
 import 'package:customer/router/routes.dart';
 import 'package:dcw_data/dcw_data.dart';
+import 'package:dcw_ui/dcw_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -47,6 +48,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
       }
       if (seenOnboarding && location == Routes.onboarding) {
         return switch (stage) {
+          SessionStage.resolving => Routes.splash,
           SessionStage.signedOut => Routes.phone,
           SessionStage.needsProfile => Routes.profile,
           SessionStage.ready => Routes.home,
@@ -54,6 +56,10 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
       }
 
       switch (stage) {
+        case SessionStage.resolving:
+          // Hold still. Anything else flashes a returning user through a
+          // screen they finished months ago.
+          return location == Routes.splash ? null : Routes.splash;
         case SessionStage.signedOut:
           return Routes.publicRoutes.contains(location) ? null : Routes.phone;
         case SessionStage.needsProfile:
@@ -69,6 +75,10 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
       }
     },
     routes: [
+      GoRoute(
+        path: Routes.splash,
+        builder: (context, state) => const DcwSplash(),
+      ),
       GoRoute(
         path: Routes.onboarding,
         builder: (context, state) => const OnboardingScreen(),

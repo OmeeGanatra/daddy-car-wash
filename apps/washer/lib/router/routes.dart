@@ -1,0 +1,14 @@
+/// Every route path in the washer app.
+abstract final class Routes {
+  static const splash = '/splash';
+  static const phone = '/auth/phone';
+  static const otp = '/auth/otp';
+  static const profile = '/auth/profile';
+
+  /// Shown to a washer who has signed in but is not cleared to work.
+  static const status = '/status';
+
+  static const jobs = '/';
+
+  static const Set<String> publicRoutes = {phone, otp};
+}
