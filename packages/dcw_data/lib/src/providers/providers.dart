@@ -5,11 +5,13 @@ import 'package:dcw_data/src/models/booking.dart';
 import 'package:dcw_data/src/models/catalog.dart';
 import 'package:dcw_data/src/models/profile.dart';
 import 'package:dcw_data/src/models/vehicle.dart';
+import 'package:dcw_data/src/models/washer_job.dart';
 import 'package:dcw_data/src/models/washer_profile.dart';
 import 'package:dcw_data/src/repositories/address_repository.dart';
 import 'package:dcw_data/src/repositories/booking_repository.dart';
 import 'package:dcw_data/src/repositories/profile_repository.dart';
 import 'package:dcw_data/src/repositories/vehicle_repository.dart';
+import 'package:dcw_data/src/repositories/washer_job_repository.dart';
 import 'package:dcw_data/src/repositories/washer_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 // Riverpod 3 exports the family types from misc, not the main barrel.
@@ -203,6 +205,66 @@ final washerStageProvider = Provider<WasherStage>((ref) {
       ? WasherStage.ready
       : WasherStage.notActive;
 });
+
+final washerJobRepositoryProvider = Provider<WasherJobRepository>(
+  (ref) => SupabaseWasherJobRepository(ref.watch(supabaseClientProvider)),
+);
+
+/// Offers currently open to this washer.
+///
+/// Polled rather than streamed for now: an offer's whole life is under a
+/// minute, and a dropped realtime socket that silently stops delivering is a
+/// washer who stops being offered work without knowing it.
+final openOffersProvider = FutureProvider<List<JobOffer>>((ref) async {
+  ref.watch(authStateProvider);
+  final result = await ref.watch(washerJobRepositoryProvider).openOffers();
+  return result.fold((offers) => offers, (failure) => throw failure);
+});
+
+/// This washer's jobs, soonest first.
+final myJobsProvider = FutureProvider<List<WasherJob>>((ref) async {
+  ref.watch(authStateProvider);
+  final result = await ref.watch(washerJobRepositoryProvider).myJobs();
+  return result.fold((jobs) => jobs, (failure) => throw failure);
+});
+
+/// One job, by booking id.
+final FutureProviderFamily<WasherJob, String> washerJobProvider =
+    FutureProvider.family<WasherJob, String>((
+      ref,
+      bookingId,
+    ) async {
+      ref.watch(authStateProvider);
+      final result = await ref
+          .watch(washerJobRepositoryProvider)
+          .jobById(bookingId);
+      return result.fold((job) => job, (failure) => throw failure);
+    });
+
+/// A job's checklist.
+final FutureProviderFamily<List<ChecklistEntry>, String> jobChecklistProvider =
+    FutureProvider.family<List<ChecklistEntry>, String>(
+      (ref, bookingId) async {
+        ref.watch(authStateProvider);
+        final result = await ref
+            .watch(washerJobRepositoryProvider)
+            .checklist(bookingId);
+        return result.fold((items) => items, (failure) => throw failure);
+      },
+    );
+
+/// Photographs recorded against a job.
+final FutureProviderFamily<List<JobPhoto>, String> jobPhotosProvider =
+    FutureProvider.family<List<JobPhoto>, String>((
+      ref,
+      bookingId,
+    ) async {
+      ref.watch(authStateProvider);
+      final result = await ref
+          .watch(washerJobRepositoryProvider)
+          .photos(bookingId);
+      return result.fold((photos) => photos, (failure) => throw failure);
+    });
 
 // ---------------------------------------------------------------------------
 // The booking funnel

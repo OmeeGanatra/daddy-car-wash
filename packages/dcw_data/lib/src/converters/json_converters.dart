@@ -136,6 +136,36 @@ class LatLngConverter implements JsonConverter<LatLng, Map<String, dynamic>> {
   Map<String, dynamic> toJson(LatLng object) => object.toGeoJson();
 }
 
+/// The washer's view redacts the address to null before assignment, so the
+/// point is genuinely absent rather than merely unset.
+class NullableLatLngConverter
+    implements JsonConverter<LatLng?, Map<String, dynamic>?> {
+  const NullableLatLngConverter();
+
+  @override
+  LatLng? fromJson(Map<String, dynamic>? json) =>
+      json == null ? null : LatLng.fromGeoJson(json);
+
+  @override
+  Map<String, dynamic>? toJson(LatLng? object) => object?.toGeoJson();
+}
+
+class PhotoPhaseConverter extends _WireEnumConverter<PhotoPhase> {
+  const PhotoPhaseConverter();
+  @override
+  PhotoPhase parse(String wire) => PhotoPhase.fromWire(wire);
+  @override
+  String wireOf(PhotoPhase value) => value.wireName;
+}
+
+class PhotoAngleConverter extends _WireEnumConverter<PhotoAngle> {
+  const PhotoAngleConverter();
+  @override
+  PhotoAngle parse(String wire) => PhotoAngle.fromWire(wire);
+  @override
+  String wireOf(PhotoAngle value) => value.wireName;
+}
+
 class WasherStatusConverter extends _WireEnumConverter<WasherStatus> {
   const WasherStatusConverter();
   @override

@@ -59,6 +59,19 @@ DcwFailure _fromPostgrest(PostgrestException error) {
       return const ConflictFailure.illegalTransition();
     case '23503':
       return const NotFoundFailure('related record');
+    // PL/pgSQL's no_data_found. Raised by create_booking when a slot is taken
+    // and by every washer RPC for a job that is not the caller's — both of
+    // which were reaching the user as "something went wrong" before this.
+    case 'P0002':
+    case '02000':
+      return const NotFoundFailure('record');
+    // The washer submitted the wrong job code. Distinct from every other
+    // refusal because it is the one the washer can fix by asking again.
+    case '28P01':
+      return const ValidationFailure(
+        field: 'code',
+        messageKey: 'errorWrongJobCode',
+      );
     default:
       return UnexpectedFailure(
         'Postgrest ${error.code}: ${error.message}',

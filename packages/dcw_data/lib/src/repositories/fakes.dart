@@ -6,10 +6,12 @@ import 'package:dcw_data/src/models/catalog.dart';
 import 'package:dcw_data/src/models/profile.dart';
 import 'package:dcw_data/src/models/quote.dart';
 import 'package:dcw_data/src/models/vehicle.dart';
+import 'package:dcw_data/src/models/washer_job.dart';
 import 'package:dcw_data/src/repositories/address_repository.dart';
 import 'package:dcw_data/src/repositories/booking_repository.dart';
 import 'package:dcw_data/src/repositories/profile_repository.dart';
 import 'package:dcw_data/src/repositories/vehicle_repository.dart';
+import 'package:dcw_data/src/repositories/washer_job_repository.dart';
 
 /// In-memory repositories for widget tests and for running the apps without a
 /// backend.
@@ -378,5 +380,264 @@ class FakeBookingRepository implements BookingRepository {
     );
     created.add(booking);
     return Result.ok(booking);
+  }
+}
+
+/// An in-memory washer job board.
+///
+/// Models the server's preconditions rather than accepting every call, so a
+/// widget test that skips a step fails the same way the real app would.
+class FakeWasherJobRepository implements WasherJobRepository {
+  FakeWasherJobRepository({
+    List<JobOffer>? offers,
+    List<WasherJob>? jobs,
+    List<ChecklistEntry>? checklist,
+  }) : _offers = [...?offers],
+       _jobs = [...?jobs],
+       _checklist = [...?checklist];
+
+  final List<JobOffer> _offers;
+  final List<WasherJob> _jobs;
+  final List<ChecklistEntry> _checklist;
+  final List<JobPhoto> _photos = [];
+
+  DcwFailure? nextFailure;
+  DcwFailure? persistentFailure;
+  Duration responseDelay = Duration.zero;
+
+  /// Offers the washer accepted, in order.
+  final List<String> accepted = [];
+
+  /// Offers the washer declined, in order.
+  final List<String> declined = [];
+
+  /// Codes submitted to start and complete, for asserting what was sent.
+  final List<String> submittedCodes = [];
+
+  /// The code the fake treats as correct.
+  String correctCode = '123456';
+
+  int minPhotosPerPhase = 4;
+
+  void seedOffer(JobOffer offer) => _offers.add(offer);
+  void seedJob(WasherJob job) => _jobs.add(job);
+  void seedChecklist(ChecklistEntry entry) => _checklist.add(entry);
+
+  DcwFailure? _take() {
+    if (persistentFailure != null) return persistentFailure;
+    final failure = nextFailure;
+    nextFailure = null;
+    return failure;
+  }
+
+  Future<void> _settle() async {
+    if (responseDelay > Duration.zero) {
+      await Future<void>.delayed(responseDelay);
+    }
+  }
+
+  void _replace(String bookingId, BookingStatus status) {
+    final index = _jobs.indexWhere((j) => j.bookingId == bookingId);
+    if (index >= 0) _jobs[index] = _jobs[index].copyWith(status: status);
+  }
+
+  WasherJob? _job(String bookingId) =>
+      _jobs.where((j) => j.bookingId == bookingId).firstOrNull;
+
+  @override
+  Future<Result<List<JobOffer>>> openOffers() async {
+    await _settle();
+    final failure = _take();
+    if (failure != null) return Result.err(failure);
+    final now = DateTime.now().toUtc();
+    return Result.ok(_offers.where((o) => !o.hasExpired(now: now)).toList());
+  }
+
+  @override
+  Future<Result<void>> acceptOffer(String offerId) async {
+    await _settle();
+    final failure = _take();
+    if (failure != null) return Result.err(failure);
+    final offer = _offers.where((o) => o.id == offerId).firstOrNull;
+    if (offer == null || offer.hasExpired()) {
+      return const Result.err(NotFoundFailure('offer'));
+    }
+    accepted.add(offerId);
+    _offers.removeWhere((o) => o.id == offerId);
+    _jobs.add(offer.job.copyWith(status: BookingStatus.assigned));
+    return const Result.ok(null);
+  }
+
+  @override
+  Future<Result<void>> declineOffer(String offerId) async {
+    await _settle();
+    final failure = _take();
+    if (failure != null) return Result.err(failure);
+    declined.add(offerId);
+    _offers.removeWhere((o) => o.id == offerId);
+    return const Result.ok(null);
+  }
+
+  @override
+  Future<Result<List<WasherJob>>> myJobs() async {
+    await _settle();
+    final failure = _take();
+    return failure != null ? Result.err(failure) : Result.ok([..._jobs]);
+  }
+
+  @override
+  Future<Result<WasherJob>> jobById(String bookingId) async {
+    await _settle();
+    final failure = _take();
+    if (failure != null) return Result.err(failure);
+    final job = _job(bookingId);
+    return job == null
+        ? const Result.err(NotFoundFailure('job'))
+        : Result.ok(job);
+  }
+
+  @override
+  Future<Result<void>> depart(String bookingId, {LatLng? at}) async {
+    await _settle();
+    final failure = _take();
+    if (failure != null) return Result.err(failure);
+    if (_job(bookingId)?.status != BookingStatus.assigned) {
+      return const Result.err(
+        ConflictFailure.illegalTransition(),
+      );
+    }
+    _replace(bookingId, BookingStatus.washerEnRoute);
+    return const Result.ok(null);
+  }
+
+  @override
+  Future<Result<void>> arrive(String bookingId, {LatLng? at}) async {
+    await _settle();
+    final failure = _take();
+    if (failure != null) return Result.err(failure);
+    if (_job(bookingId)?.status != BookingStatus.washerEnRoute) {
+      return const Result.err(
+        ConflictFailure.illegalTransition(),
+      );
+    }
+    _replace(bookingId, BookingStatus.washerArrived);
+    return const Result.ok(null);
+  }
+
+  @override
+  Future<Result<void>> startJob(String bookingId, String code) async {
+    await _settle();
+    submittedCodes.add(code);
+    final failure = _take();
+    if (failure != null) return Result.err(failure);
+    if (_job(bookingId)?.status != BookingStatus.washerArrived) {
+      return const Result.err(
+        ConflictFailure.illegalTransition(),
+      );
+    }
+    final before = _photos
+        .where((p) => p.bookingId == bookingId && p.phase == PhotoPhase.before)
+        .length;
+    // The server raises a CHECK here, which maps to illegalTransition — the
+    // same answer the real repository gives. The UI is expected to keep the
+    // button disabled until the photos exist; reaching this means the client
+    // was stale.
+    if (before < minPhotosPerPhase) {
+      return const Result.err(ConflictFailure.illegalTransition());
+    }
+    if (code != correctCode) {
+      return const Result.err(
+        ValidationFailure(field: 'code', messageKey: 'errorWrongJobCode'),
+      );
+    }
+    _replace(bookingId, BookingStatus.inProgress);
+    return const Result.ok(null);
+  }
+
+  @override
+  Future<Result<void>> completeJob(String bookingId, String code) async {
+    await _settle();
+    submittedCodes.add(code);
+    final failure = _take();
+    if (failure != null) return Result.err(failure);
+    if (_job(bookingId)?.status != BookingStatus.inProgress) {
+      return const Result.err(
+        ConflictFailure.illegalTransition(),
+      );
+    }
+    final pending = _checklist
+        .where((c) => c.bookingId == bookingId && c.isMandatory && !c.isDone)
+        .length;
+    if (pending > 0) {
+      return const Result.err(ConflictFailure.illegalTransition());
+    }
+    final after = _photos
+        .where((p) => p.bookingId == bookingId && p.phase == PhotoPhase.after)
+        .length;
+    if (after < minPhotosPerPhase) {
+      return const Result.err(ConflictFailure.illegalTransition());
+    }
+    if (code != correctCode) {
+      return const Result.err(
+        ValidationFailure(field: 'code', messageKey: 'errorWrongJobCode'),
+      );
+    }
+    _replace(bookingId, BookingStatus.completed);
+    return const Result.ok(null);
+  }
+
+  @override
+  Future<Result<List<ChecklistEntry>>> checklist(String bookingId) async {
+    await _settle();
+    final failure = _take();
+    if (failure != null) return Result.err(failure);
+    return Result.ok(
+      _checklist.where((c) => c.bookingId == bookingId).toList(),
+    );
+  }
+
+  @override
+  Future<Result<void>> setChecklistItem(
+    String itemId, {
+    required bool isDone,
+  }) async {
+    await _settle();
+    final failure = _take();
+    if (failure != null) return Result.err(failure);
+    final index = _checklist.indexWhere((c) => c.id == itemId);
+    if (index < 0) return const Result.err(NotFoundFailure('checklist item'));
+    _checklist[index] = _checklist[index].copyWith(isDone: isDone);
+    return const Result.ok(null);
+  }
+
+  @override
+  Future<Result<List<JobPhoto>>> photos(String bookingId) async {
+    await _settle();
+    final failure = _take();
+    if (failure != null) return Result.err(failure);
+    return Result.ok(_photos.where((p) => p.bookingId == bookingId).toList());
+  }
+
+  @override
+  Future<Result<JobPhoto>> uploadPhoto({
+    required String bookingId,
+    required PhotoPhase phase,
+    required PhotoAngle angle,
+    required List<int> bytes,
+    LatLng? at,
+  }) async {
+    await _settle();
+    final failure = _take();
+    if (failure != null) return Result.err(failure);
+    final photo = JobPhoto(
+      id: 'photo_${_photos.length + 1}',
+      bookingId: bookingId,
+      phase: phase,
+      angle: angle,
+      storagePath:
+          'bookings/$bookingId/${phase.wireName}/${angle.wireName}.jpg',
+    );
+    _photos.add(photo);
+    return Result.ok(photo);
   }
 }
