@@ -297,3 +297,15 @@ Android testers can.
 **Decision.** `buildTypes.release` signs with the debug keystore.
 **Reason.** So `flutter run --release` works for performance profiling now. Real keystores and
 Play/App Store credentials land with M8, held in GitHub Environments rather than the repo.
+
+### D036 — Next.js 16 and React 19, not the spec's Next 15
+**Decision.** The ops console runs Next 16.3 / React 19.2.
+**Reason.** `create-next-app` provisions current stable, and nothing in the console's requirements
+argues for pinning a year back. Same reasoning as taking Postgres 17 over the spec's 15 (D026).
+
+### D037 — The service_role boundary is enforced in code, not by convention
+**Decision.** `createAdminClient()` throws at import time if it is ever pulled into a browser
+bundle, and reads a variable deliberately *not* prefixed `NEXT_PUBLIC_`.
+**Reason.** "Never expose service_role to the browser" is the kind of rule that holds until someone
+adds an import to a shared module at 6pm. A thrown error at the boundary is cheaper than a leaked
+key. Note that even service_role cannot rewrite the append-only tables — that is a GRANT, not RLS.

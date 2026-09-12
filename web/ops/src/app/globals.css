@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+/*
+ * Brand tokens, mirroring packages/dcw_ui/lib/src/tokens/dcw_colors.dart.
+ * The two are kept in step by hand; there is no generator yet, and inventing
+ * one before the palette has settled would be premature.
+ */
+@theme {
+  --color-navy-900: #06121d;
+  --color-navy-800: #0b1b2b;
+  --color-navy-700: #13293d;
+  --color-navy-600: #1d3a52;
+  --color-navy-400: #456b8a;
+  --color-navy-200: #9db4c6;
+
+  --color-cyan-600: #008fbf;
+  --color-cyan-500: #00c2ff;
+  --color-cyan-300: #6fdcff;
+
+  --color-warm-white: #fbfaf8;
+  --color-warm-100: #f2f0ec;
+  --color-warm-200: #e4e1db;
+  --color-warm-400: #a8a49c;
+  --color-warm-600: #6b6862;
+
+  --color-ok: #12a150;
+  --color-warn: #cc8a00;
+  --color-bad: #d03a2f;
+}
+
+html,
+body {
+  background: var(--color-warm-white);
+  color: var(--color-navy-900);
+}
+
+@media (prefers-color-scheme: dark) {
+  html,
+  body {
+    background: var(--color-navy-900);
+    color: var(--color-warm-white);
+  }
+}

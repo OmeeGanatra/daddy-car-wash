@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "ops",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--dir", "web/ops", "dev", "--port", "3100"],
+      "port": 3100
+    }
+  ]
+}
