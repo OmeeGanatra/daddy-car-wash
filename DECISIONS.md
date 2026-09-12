@@ -401,3 +401,24 @@ local-network connections only; it does not open arbitrary cleartext to the inte
 **Reason.** The default is descending, not ascending. It listed a day's booking slots backwards —
 3pm first, 8am last — which looked like a sorting bug in our code and was not. Recorded because the
 next person will hit it too.
+
+### D046 — Razorpay orders use auto-capture
+**Decision.** `payment_capture: 1` on every order, and `payment_status = 'authorized'` exists in
+the enum but is never a resting state.
+**Reason.** Manual capture means an authorized-but-uncaptured state, which is a second
+reconciliation problem — a second cron, a second failure mode, a second way for money to sit in
+limbo — for no benefit at this size. Revisit only if fraud review ever needs a hold.
+
+### D047 — The booking id travels in the Razorpay order's `notes`
+**Decision.** Orders carry `notes.booking_id`, and the webhook matches on that rather than on our
+own `payments` row.
+**Reason.** The webhook must work even when our order row was never written — the client can die
+between our order call succeeding and our own insert, and the payment is real either way. Matching
+on something Razorpay echoes back removes that dependency entirely.
+
+### D048 — `create-payment-order` runs as the CALLER, not service_role
+**Decision.** It forwards the user's Authorization header so RLS decides whether the booking is
+theirs, and reads the amount from the booking row rather than the request.
+**Reason.** service_role would let any signed-in user start a payment against anyone's booking, and
+a client-supplied amount would let someone pay one rupee for a full detail. Both are one line away
+from being wrong, so both are stated here.

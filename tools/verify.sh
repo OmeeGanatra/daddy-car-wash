@@ -37,6 +37,18 @@ for pkg in packages/* apps/* tools/widgetbook; do
   fi
 done
 
+# Edge Functions are Deno, not Dart, so they need their own pass.
+if command -v deno >/dev/null 2>&1; then
+  step "Edge Function tests"
+  deno test supabase/functions/ || FAILED=1
+
+  step "Edge Function typecheck"
+  find supabase/functions -name 'index.ts' -print0 |
+    xargs -0 deno check || FAILED=1
+else
+  printf '\n\033[33mSkipping Edge Function checks: deno is not installed.\033[0m\n'
+fi
+
 step "Design-system lints"
 dart run dcw_lints || FAILED=1
 
