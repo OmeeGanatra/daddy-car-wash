@@ -161,8 +161,14 @@ revoke execute on function app.issue_booking_codes(uuid) from anon, authenticate
 -- The washer app never selects from `addresses`. "Redact the address until
 -- assigned" is not expressible as an RLS policy, because RLS filters rows and
 -- not columns — so the redaction is a projection instead. See D013.
+-- security_invoker = false deliberately. The view runs as its owner and so
+-- bypasses RLS on addresses and vehicles — which is the point: those tables
+-- are owner-only, so an invoker-rights view would return nothing to a washer
+-- at all. The view's own WHERE clause is the access boundary, and the CASE
+-- expressions are the column boundary. Both are tested in
+-- supabase/tests/03_rls_isolation_test.sql.
 create view washer_job_v
-with (security_invoker = true)
+with (security_invoker = false)
 as
 select
   b.id                as booking_id,

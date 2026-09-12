@@ -1,0 +1,196 @@
+-- Row Level Security, exercised as real users rather than asserted from the
+-- catalogue. Every policy the spec names gets a positive and a negative case.
+
+begin;
+select plan(16);
+
+-- ---- fixtures (inserted as superuser, before any role switch) -------------
+insert into profiles (id, firebase_uid, phone, full_name, role) values
+  ('a0000000-0000-0000-0000-000000000001', 'fb_asha_0000000000000000',
+   '+919876500011', 'Asha',  'customer'),
+  ('a0000000-0000-0000-0000-000000000002', 'fb_vikram_00000000000000',
+   '+919876500012', 'Vikram','customer'),
+  ('b0000000-0000-0000-0000-000000000001', 'fb_ravi_0000000000000000',
+   '+919876500013', 'Ravi',  'washer'),
+  ('b0000000-0000-0000-0000-000000000002', 'fb_sunil_000000000000000',
+   '+919876500014', 'Sunil', 'washer'),
+  ('c0000000-0000-0000-0000-000000000001', 'fb_admin_000000000000000',
+   '+919876500015', 'Admin', 'admin');
+
+insert into washer_profiles (user_id, status) values
+  ('b0000000-0000-0000-0000-000000000001', 'active'),
+  ('b0000000-0000-0000-0000-000000000002', 'active');
+
+insert into zones (id, name, boundary) values
+  ('d0000000-0000-0000-0000-000000000001', 'Bandra',
+   st_geomfromtext('MULTIPOLYGON(((72.8 19.0,72.9 19.0,72.9 19.1,72.8 19.1,72.8 19.0)))', 4326)::geography);
+
+insert into addresses (id, user_id, line1, landmark, city, state, pincode, location,
+                       parking_notes) values
+  ('e0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000001',
+   '12 Hill Road', 'Near Mehboob Studio', 'Mumbai', 'Maharashtra', '400050',
+   st_point(72.85, 19.05)::geography, 'Basement 2, pillar 14');
+
+insert into vehicles (id, user_id, make, model, registration_no, vehicle_class) values
+  ('f0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000001',
+   'Honda', 'City', 'MH12AB1234', 'sedan');
+
+insert into service_categories (id, name, slug) values
+  ('11110000-0000-0000-0000-000000000001', 'Exterior', 'exterior');
+insert into services (id, category_id, name, slug, duration_minutes) values
+  ('22220000-0000-0000-0000-000000000001',
+   '11110000-0000-0000-0000-000000000001', 'Foam Wash', 'foam-wash', 45);
+
+-- A coherent price snapshot: Rs 499 base, 18% GST of Rs 89.82, rounded up to
+-- Rs 589 with an 18 paise round-off. The bookings_total_reconciles CHECK
+-- rejects anything that does not add up, so fixtures cannot cheat either.
+insert into bookings (id, customer_id, vehicle_id, address_id, zone_id, service_id,
+                      scheduled_start, scheduled_end, status,
+                      base_price_paise, subtotal_paise, gst_paise,
+                      round_off_paise, total_paise) values
+  ('33330000-0000-0000-0000-000000000001',
+   'a0000000-0000-0000-0000-000000000001',
+   'f0000000-0000-0000-0000-000000000001',
+   'e0000000-0000-0000-0000-000000000001',
+   'd0000000-0000-0000-0000-000000000001',
+   '22220000-0000-0000-0000-000000000001',
+   now() + interval '2 hours', now() + interval '3 hours', 'confirmed',
+   49900, 49900, 8982, 18, 58900);
+
+-- =========================================================================
+-- Asha, the owner
+-- =========================================================================
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"fb_asha_0000000000000000","role":"authenticated"}';
+
+select is(
+  (select count(*)::int from bookings), 1,
+  'a customer sees their own booking'
+);
+
+select is(
+  (select count(*)::int from profiles), 1,
+  'a customer sees only their own profile row'
+);
+
+select throws_ok(
+  $$ update profiles set role = 'admin'
+      where id = 'a0000000-0000-0000-0000-000000000001' $$,
+  '42501',
+  null,
+  'a customer cannot promote themselves to admin'
+);
+
+select throws_ok(
+  $$ update bookings set total_paise = 1
+      where id = '33330000-0000-0000-0000-000000000001' $$,
+  '42501',
+  null,
+  'a customer cannot rewrite their own booking total'
+);
+
+select throws_ok(
+  $$ update bookings set status = 'completed'
+      where id = '33330000-0000-0000-0000-000000000001' $$,
+  '42501',
+  null,
+  'a customer cannot move their booking to completed'
+);
+
+select throws_ok(
+  $$ select start_code_hash from private.booking_secrets $$,
+  '42501',
+  null,
+  'a customer cannot reach the verification code hashes'
+);
+
+-- =========================================================================
+-- Vikram, a different customer
+-- =========================================================================
+set local request.jwt.claims = '{"sub":"fb_vikram_00000000000000","role":"authenticated"}';
+
+select is(
+  (select count(*)::int from bookings), 0,
+  'a customer cannot see another customer''s booking'
+);
+
+select is(
+  (select count(*)::int from addresses), 0,
+  'a customer cannot see another customer''s address'
+);
+
+select is(
+  (select count(*)::int from vehicles), 0,
+  'a customer cannot see another customer''s vehicle'
+);
+
+-- =========================================================================
+-- Ravi, an unassigned washer
+-- =========================================================================
+set local request.jwt.claims = '{"sub":"fb_ravi_0000000000000000","role":"authenticated"}';
+
+select is(
+  (select count(*)::int from bookings), 0,
+  'a washer with no offer and no assignment sees no bookings'
+);
+
+select is(
+  (select count(*)::int from washer_job_v), 0,
+  'and nothing through the job view either'
+);
+
+-- =========================================================================
+-- Ravi holds a live offer: he may judge it, but not find the door
+-- =========================================================================
+reset role;
+insert into booking_offers (booking_id, washer_id, rank, expires_at) values
+  ('33330000-0000-0000-0000-000000000001',
+   'b0000000-0000-0000-0000-000000000001', 1, now() + interval '45 seconds');
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"fb_ravi_0000000000000000","role":"authenticated"}';
+
+select is(
+  (select count(*)::int from washer_job_v), 1,
+  'a washer holding a live offer can see the job'
+);
+
+select is(
+  (select line1 from washer_job_v), null,
+  'but the street address is redacted before assignment (D013)'
+);
+
+select is(
+  (select landmark from washer_job_v), 'Near Mehboob Studio',
+  'while the landmark stays visible, so distance can be judged'
+);
+
+-- =========================================================================
+-- Ravi accepts: now he needs the door
+-- =========================================================================
+reset role;
+update bookings
+   set status = 'assigned', washer_id = 'b0000000-0000-0000-0000-000000000001'
+ where id = '33330000-0000-0000-0000-000000000001';
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"fb_ravi_0000000000000000","role":"authenticated"}';
+
+select is(
+  (select line1 from washer_job_v), '12 Hill Road',
+  'once assigned, the washer gets the full street address'
+);
+
+-- =========================================================================
+-- Admin
+-- =========================================================================
+set local request.jwt.claims = '{"sub":"fb_admin_000000000000000","role":"authenticated"}';
+
+select is(
+  (select count(*)::int from bookings), 1,
+  'an admin sees every booking'
+);
+
+reset role;
+select * from finish();
+rollback;

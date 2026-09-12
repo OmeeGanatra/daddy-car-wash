@@ -53,3 +53,34 @@ jobs:
 
       - name: Test
         run: melos run test
+
+  database:
+    name: Migrations, RLS and concurrency
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Start Supabase
+        run: supabase start -x studio,mailpit,imgproxy,vector
+
+      # Applies every migration to an empty database. Catches ordering bugs
+      # that an incrementally-migrated dev database would hide.
+      - name: Apply migrations from scratch
+        run: supabase db reset --no-seed
+
+      - name: Run pgTAP suite
+        run: supabase test db
+
+      # pgTAP runs in one session and cannot produce real contention, so the
+      # double-booking guard gets its own 50-connection race.
+      - name: Assignment concurrency race
+        run: ./tools/concurrency_test.sh
+
+      - name: Stop Supabase
+        if: always()
+        run: supabase stop --no-backup

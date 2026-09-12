@@ -6,6 +6,11 @@
 
 create table booking_events (
   id          uuid primary key default gen_random_uuid(),
+  -- Monotonic ordering key. created_at alone is not enough: now() returns the
+  -- TRANSACTION timestamp, so several transitions inside one transaction (a
+  -- booking going draft -> pending_payment -> confirmed in create_booking)
+  -- would all carry the same instant and the timeline would be unorderable.
+  seq         bigint generated always as identity,
   booking_id  uuid not null references bookings(id) on delete cascade,
   from_status booking_status,
   to_status   booking_status not null,
@@ -14,10 +19,11 @@ create table booking_events (
   reason      text,
   metadata    jsonb not null default '{}',
   location    geography(Point, 4326),
-  created_at  timestamptz not null default now()
+  -- clock_timestamp(), not now(), for the same reason.
+  created_at  timestamptz not null default clock_timestamp()
 );
-create index booking_events_booking_idx on booking_events (booking_id, created_at);
-create index booking_events_status_idx  on booking_events (to_status, created_at desc);
+create index booking_events_booking_idx on booking_events (booking_id, seq);
+create index booking_events_status_idx  on booking_events (to_status, seq desc);
 
 comment on table booking_events is
   'Append only. UPDATE and DELETE are revoked from every role including service_role; RLS alone would not stop an Edge Function from rewriting history.';
