@@ -5,6 +5,7 @@ import 'package:dcw_ui/dcw_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:washer/features/jobs/job_controller.dart';
+import 'package:washer/features/outbox/pending_work.dart';
 
 /// What this job requires, as the customer was promised it.
 ///
@@ -28,7 +29,13 @@ class ChecklistSection extends ConsumerWidget {
     final list = items.value ?? const <ChecklistEntry>[];
     if (list.isEmpty) return const SizedBox.shrink();
 
-    final done = list.where((i) => i.isDone).length;
+    // A tick the washer made offline shows as ticked. They did the work; the
+    // fact that the server has not heard yet is the outbox's problem to
+    // report, not a reason to un-tick a box in front of them.
+    final queued = ref.watch(pendingWorkProvider(bookingId)).checklistTicks;
+    bool isDone(ChecklistEntry item) => queued[item.id] ?? item.isDone;
+
+    final done = list.where(isDone).length;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -48,7 +55,7 @@ class ChecklistSection extends ConsumerWidget {
         const SizedBox(height: DcwSpacing.sm),
         for (final item in list)
           CheckboxListTile(
-            value: item.isDone,
+            value: isDone(item),
             onChanged: (value) => unawaited(
               ref
                   .read(jobControllerProvider.notifier)

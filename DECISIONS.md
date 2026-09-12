@@ -497,3 +497,47 @@ shape catches.
 uses it rather than its own private copy.
 **Reason.** The washer's job card needed the same spelling. A class called "Two wheeler" in one app
 and "Bike" in the other is two products, and the second copy is always the one that drifts.
+
+### D058 — The outbox queues work, not decisions — 2026-09-13
+**Decision.** Checklist ticks, photographs, `depart` and `arrive` go through a durable queue.
+`start_job` and `complete_job` never do.
+**Reason.** Both OTP steps hinge on a code the customer reads aloud while standing there. A queued
+code that turns out to be wrong fails an hour later, when the one thing that would fix it — asking
+again — has driven away. The queued actions are exactly the ones whose failure the washer does not
+need to be present for.
+
+### D059 — Queued work is shown as done; the gate still counts only what the server has — 2026-09-13
+**Decision.** A photograph or tick waiting to upload renders as captured, and the completion gate
+reports "N changes still to upload" rather than "take more photos".
+**Reason.** These are two different numbers and conflating them gives the worst screen in the app.
+Showing an empty tile has the washer photograph the same panel twice; letting queued work satisfy
+the gate produces a button that looks ready and is refused by the server, which counts rows and not
+intentions. Saying both things plainly is the only honest option.
+
+### D060 — Queue first, then send — 2026-09-13
+**Decision.** Every queued action is written to the store before the request is attempted, not
+enqueued on failure.
+**Reason.** Send-then-queue-on-failure loses the work if the app dies between the two, and the
+washer has no way to tell which happened. Writing first costs one local write on the common path.
+
+### D061 — No connectivity plugin — 2026-09-13
+**Decision.** The outbox retries on a timer while anything is queued, and immediately when the app
+returns to the foreground. Nothing asks the platform whether there is a connection.
+**Reason.** A washer in a basement car park is not "offline" in a way any platform API reports
+reliably — the radio is up and the packets go nowhere. A flush that simply fails costs one request
+and gives a truthful answer. Coming back to the foreground is the signal that actually correlates
+with walking outside.
+
+### D062 — A refresh that fails keeps what is already on screen — 2026-09-13
+**Decision.** `DcwAsyncView` is given `hasError: x.hasError && x.value == null`, so only a first load
+with nothing to show becomes an error state.
+**Reason.** Found by a test. A washer who lost signal mid-wash had the address, checklist and photo
+tiles replaced by "could not load this job" — throwing away the only copy of it they had. The
+failure belongs in the snackbar, not in place of the work.
+
+### D063 — Riverpod 3 retries failed providers on its own — 2026-09-13
+**Decision.** Left on. Noted here because it is not obvious and it shows up in tests as a pending
+timer after any provider error.
+**Reason.** It is the behaviour we want on a phone with patchy signal, and turning it off to make a
+test tidy would be optimising the wrong thing. Tests that deliberately fail a provider let the retry
+succeed before they finish.

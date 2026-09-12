@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:washer/features/jobs/checklist_section.dart';
 import 'package:washer/features/jobs/job_controller.dart';
 import 'package:washer/features/jobs/photo_section.dart';
+import 'package:washer/features/outbox/pending_work.dart';
 
 /// One job, from setting out to handing the keys back.
 ///
@@ -37,8 +38,13 @@ class JobScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(job.value?.serviceName ?? 'Job')),
       body: DcwAsyncView(
-        isLoading: job.isLoading,
-        hasError: job.hasError,
+        isLoading: job.isLoading && job.value == null,
+        // Only a job we have never loaded becomes an error screen. A washer
+        // who loses signal halfway through a wash must keep the address, the
+        // checklist and the photos they can see; replacing all of it with
+        // "could not load" throws away the one copy they have. The failure is
+        // reported in the snackbar above instead.
+        hasError: job.hasError && job.value == null,
         isEmpty: false,
         loading: (context) => const Padding(
           padding: EdgeInsets.all(DcwSpacing.lg),
@@ -254,11 +260,16 @@ class _Action extends ConsumerWidget {
 /// the most infuriating screen in any app.
 String? _blockReason(WidgetRef ref, WasherJob job) {
   final phase = job.step == JobStep.work ? PhotoPhase.after : PhotoPhase.before;
+  final queued = ref.watch(pendingWorkProvider(job.bookingId));
 
   if (job.step == JobStep.work) {
     final items =
         ref.watch(jobChecklistProvider(job.bookingId)).value ?? const [];
-    final pending = items.where((i) => i.isMandatory && !i.isDone).length;
+    final pending = items
+        .where(
+          (i) => i.isMandatory && !(queued.checklistTicks[i.id] ?? i.isDone),
+        )
+        .length;
     if (pending > 0) {
       return '$pending checklist item${pending == 1 ? '' : 's'} left';
     }
@@ -266,9 +277,21 @@ String? _blockReason(WidgetRef ref, WasherJob job) {
 
   final photos = ref.watch(jobPhotosProvider(job.bookingId)).value ?? const [];
   final taken = photos.where((p) => p.phase == phase).length;
-  final missing = PhotoAngle.mandatory.length - taken;
+  final missing =
+      PhotoAngle.mandatory.length - taken - queued.anglesFor(phase).length;
   if (missing > 0) {
     return '$missing more photo${missing == 1 ? '' : 's'} needed first';
+  }
+
+  // Everything is done, but not everything has arrived. Deliberately a
+  // separate message from "take more photos": the washer has nothing left to
+  // do, and telling them to photograph a car they already photographed is how
+  // you get eight photos and a confused washer. The gate stays shut because
+  // the server counts rows, not intentions.
+  if (!queued.isEmpty) {
+    return queued.count == 1
+        ? '1 change still to upload — waiting for signal'
+        : '${queued.count} changes still to upload — waiting for signal';
   }
 
   return null;

@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:washer/features/jobs/camera_source.dart';
 import 'package:washer/features/jobs/job_controller.dart';
+import 'package:washer/features/outbox/pending_work.dart';
 
 /// The four photographs required at one end of the job.
 ///
@@ -34,10 +35,14 @@ class PhotoSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final photos = ref.watch(jobPhotosProvider(bookingId));
     final colors = context.colors;
-    final taken = {
+    final uploaded = {
       for (final photo in photos.value ?? const <JobPhoto>[])
         if (photo.phase == phase) photo.angle,
     };
+    // A photograph waiting to upload counts as taken for display. Showing an
+    // empty tile would have the washer photograph the same panel twice.
+    final queued = ref.watch(pendingWorkProvider(bookingId)).anglesFor(phase);
+    final taken = {...uploaded, ...queued};
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -65,6 +70,7 @@ class PhotoSection extends ConsumerWidget {
                 child: _AngleTile(
                   angle: angle,
                   isTaken: taken.contains(angle),
+                  isWaiting: queued.contains(angle),
                   onTap: () => unawaited(
                     _capture(context, ref, angle: angle),
                   ),
@@ -100,11 +106,15 @@ class _AngleTile extends StatelessWidget {
   const _AngleTile({
     required this.angle,
     required this.isTaken,
+    required this.isWaiting,
     required this.onTap,
   });
 
   final PhotoAngle angle;
   final bool isTaken;
+
+  /// Taken, but not yet on the server.
+  final bool isWaiting;
   final VoidCallback onTap;
 
   String get _label => switch (angle) {
@@ -122,7 +132,11 @@ class _AngleTile extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: isTaken ? '$_label photo taken. Retake' : 'Take $_label photo',
+      label: switch ((isTaken, isWaiting)) {
+        (true, true) => '$_label photo taken, waiting to upload. Retake',
+        (true, false) => '$_label photo taken. Retake',
+        _ => 'Take $_label photo',
+      },
       excludeSemantics: true,
       child: Material(
         color: isTaken ? colors.onSuccess : colors.surfaceSunken,
@@ -135,9 +149,11 @@ class _AngleTile extends StatelessWidget {
             child: Column(
               children: [
                 Icon(
-                  isTaken
-                      ? Icons.check_circle_rounded
-                      : Icons.photo_camera_outlined,
+                  switch ((isTaken, isWaiting)) {
+                    (true, true) => Icons.cloud_upload_outlined,
+                    (true, false) => Icons.check_circle_rounded,
+                    _ => Icons.photo_camera_outlined,
+                  },
                   color: isTaken ? colors.success : colors.textSecondary,
                 ),
                 const SizedBox(height: DcwSpacing.xxs),

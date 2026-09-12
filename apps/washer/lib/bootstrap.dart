@@ -5,6 +5,8 @@ import 'package:dcw_data/dcw_data.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:washer/app.dart';
+import 'package:washer/features/outbox/device_outbox_store.dart';
+import 'package:washer/features/outbox/outbox_controller.dart';
 
 /// Starts the washer app for a given [flavor].
 Future<void> bootstrap(DcwFlavor flavor) async {
@@ -52,12 +54,19 @@ Future<void> _run(DcwFlavor flavor) async {
     accessToken: () async => (await authService.idToken()).valueOrNull,
   );
 
+  // Opened here rather than lazily inside the provider: a washer who is
+  // already offline when the app starts must still find last shift's queued
+  // work, and a store that fails to open should fail loudly at launch rather
+  // than silently swallow the first photograph of the day.
+  final outboxStore = await DeviceOutboxStore.open();
+
   runApp(
     ProviderScope(
       overrides: [
         configProvider.overrideWithValue(config),
         supabaseClientProvider.overrideWithValue(client),
         authServiceProvider.overrideWithValue(authService),
+        outboxStoreProvider.overrideWith((ref) async => outboxStore),
       ],
       child: const WasherApp(),
     ),

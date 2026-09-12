@@ -8,10 +8,11 @@ import 'package:go_router/go_router.dart';
 // Riverpod 3 moved Override out of the main barrel.
 import 'package:riverpod/misc.dart' show Override;
 import 'package:washer/features/jobs/camera_source.dart';
+import 'package:washer/features/outbox/outbox_controller.dart';
 
 /// Everything a screen needs, faked.
 class TestDeps {
-  TestDeps({Profile? profile, WasherProfile? washer})
+  TestDeps({Profile? profile, WasherProfile? washer, this.retryInterval})
     : auth = FakeAuthService(),
       profiles = FakeProfileRepository(initial: profile),
       addresses = FakeAddressRepository(),
@@ -19,7 +20,8 @@ class TestDeps {
       bookings = FakeBookingRepository(),
       washers = FakeWasherRepository(profile: washer),
       jobs = FakeWasherJobRepository(),
-      camera = FakeCameraSource();
+      camera = FakeCameraSource(),
+      outbox = InMemoryOutboxStore();
 
   final FakeAuthService auth;
   final FakeProfileRepository profiles;
@@ -29,6 +31,12 @@ class TestDeps {
   final FakeWasherRepository washers;
   final FakeWasherJobRepository jobs;
   final FakeCameraSource camera;
+
+  /// The outbox's storage, so a test can inspect what is still queued.
+  final InMemoryOutboxStore outbox;
+
+  /// How long the outbox waits before retrying, or null for never.
+  final Duration? retryInterval;
 
   /// Shared between the test body and the widget tree, so a test can drive a
   /// controller directly rather than clicking through the screen that
@@ -55,6 +63,12 @@ class TestDeps {
     washerRepositoryProvider.overrideWithValue(washers),
     washerJobRepositoryProvider.overrideWithValue(jobs),
     cameraSourceProvider.overrideWithValue(camera),
+    outboxStoreProvider.overrideWith((ref) async => outbox),
+    // No background retry by default: a test that deliberately leaves work
+    // queued would otherwise end with a timer pending, which the test binding
+    // treats as a leak. The retry is exercised on its own terms in
+    // offline_test.dart.
+    outboxRetryIntervalProvider.overrideWithValue(retryInterval),
   ];
 
   /// Signs in and waits for the session to reach the providers.

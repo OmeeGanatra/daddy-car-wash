@@ -17,6 +17,7 @@ export 'src/models/quote.dart';
 export 'src/models/vehicle.dart';
 export 'src/models/washer_job.dart';
 export 'src/models/washer_profile.dart';
+export 'src/outbox/outbox.dart';
 export 'src/providers/providers.dart';
 export 'src/repositories/address_repository.dart';
 export 'src/repositories/booking_repository.dart';

@@ -1,6 +1,7 @@
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:washer/features/outbox/outbox_controller.dart';
 
 /// What the job screens are currently doing.
 class JobControllerState {
@@ -73,11 +74,24 @@ class JobController extends Notifier<JobControllerState> {
     },
   );
 
-  Future<bool> depart(String bookingId, {LatLng? at}) =>
-      _step(bookingId, () => _repo.depart(bookingId, at: at));
+  /// Movement, checklist ticks and photographs go through the outbox.
+  ///
+  /// A washer in a basement car park should be able to do the job; these are
+  /// the actions whose failure they do not need to be standing there for.
+  /// Starting and finishing a wash deliberately do not queue: both hinge on a
+  /// code the customer reads aloud, and a queued code that turns out to be
+  /// wrong fails when the washer has already driven away.
+  Future<void> depart(String bookingId, {LatLng? at}) => _queue(
+    kind: OutboxKind.depart,
+    bookingId: bookingId,
+    payload: const {},
+  );
 
-  Future<bool> arrive(String bookingId, {LatLng? at}) =>
-      _step(bookingId, () => _repo.arrive(bookingId, at: at));
+  Future<void> arrive(String bookingId, {LatLng? at}) => _queue(
+    kind: OutboxKind.arrive,
+    bookingId: bookingId,
+    payload: const {},
+  );
 
   Future<bool> start(String bookingId, String code) =>
       _step(bookingId, () => _repo.startJob(bookingId, code));
@@ -85,51 +99,45 @@ class JobController extends Notifier<JobControllerState> {
   Future<bool> complete(String bookingId, String code) =>
       _step(bookingId, () => _repo.completeJob(bookingId, code));
 
-  Future<bool> setChecklistItem(
+  Future<void> setChecklistItem(
     String bookingId,
     String itemId, {
     required bool isDone,
-  }) async {
-    final result = await _repo.setChecklistItem(itemId, isDone: isDone);
-    return result.fold(
-      (_) {
-        ref.invalidate(jobChecklistProvider(bookingId));
-        return true;
-      },
-      (failure) {
-        state = state.copyWith(failure: failure);
-        ref.invalidate(jobChecklistProvider(bookingId));
-        return false;
-      },
-    );
-  }
+  }) => _queue(
+    kind: OutboxKind.checklistTick,
+    bookingId: bookingId,
+    payload: {'item_id': itemId, 'is_done': isDone},
+  );
 
-  Future<bool> addPhoto({
+  Future<void> addPhoto({
     required String bookingId,
     required PhotoPhase phase,
     required PhotoAngle angle,
     required List<int> bytes,
     LatLng? at,
+  }) => _queue(
+    kind: OutboxKind.photo,
+    bookingId: bookingId,
+    payload: {'phase': phase.wireName, 'angle': angle.wireName},
+    bytes: bytes,
+  );
+
+  Future<void> _queue({
+    required OutboxKind kind,
+    required String bookingId,
+    required Map<String, dynamic> payload,
+    List<int>? bytes,
   }) async {
     state = state.copyWith(isSubmitting: true, clearFailure: true);
-    final result = await _repo.uploadPhoto(
-      bookingId: bookingId,
-      phase: phase,
-      angle: angle,
-      bytes: bytes,
-      at: at,
-    );
-    return result.fold(
-      (_) {
-        state = state.copyWith(isSubmitting: false);
-        ref.invalidate(jobPhotosProvider(bookingId));
-        return true;
-      },
-      (failure) {
-        state = state.copyWith(isSubmitting: false, failure: failure);
-        return false;
-      },
-    );
+    await ref
+        .read(outboxProvider.notifier)
+        .enqueue(
+          kind: kind,
+          bookingId: bookingId,
+          payload: payload,
+          bytes: bytes,
+        );
+    state = state.copyWith(isSubmitting: false);
   }
 
   Future<bool> _step(

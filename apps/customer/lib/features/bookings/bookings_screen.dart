@@ -17,8 +17,10 @@ class BookingsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Your bookings')),
       body: DcwAsyncView(
-        isLoading: bookings.isLoading,
-        hasError: bookings.hasError,
+        // A refresh that fails keeps the list that is already on screen; only
+        // a first load with nothing to show becomes an error state.
+        isLoading: bookings.isLoading && bookings.value == null,
+        hasError: bookings.hasError && bookings.value == null,
         isEmpty:
             (bookings.value ?? const []).isEmpty &&
             !bookings.isLoading &&

@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:washer/features/jobs/job_controller.dart';
 import 'package:washer/features/jobs/offer_card.dart';
+import 'package:washer/features/outbox/outbox_banner.dart';
 import 'package:washer/router/routes.dart';
 
 /// The washer's home: live offers first, then today's work.
@@ -67,6 +68,8 @@ class JobsScreen extends ConsumerWidget {
               ),
             ],
             const SizedBox(height: DcwSpacing.xl),
+
+            const OutboxBanner(),
 
             for (final offer in offers.value ?? const <JobOffer>[]) ...[
               OfferCard(
