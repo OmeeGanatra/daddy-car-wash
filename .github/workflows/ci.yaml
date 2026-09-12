@@ -51,8 +51,16 @@ jobs:
       - name: Analyze
         run: melos run analyze
 
-      - name: Test
+      - name: Test (Dart packages)
         run: melos run test
+
+      - name: Test (Flutter packages)
+        run: melos run test-flutter
+
+      # The design-system rules have no off-the-shelf equivalent, so they run
+      # here as well as in the IDE.
+      - name: Design-system lints
+        run: dart run custom_lint
 
   database:
     name: Migrations, RLS and concurrency

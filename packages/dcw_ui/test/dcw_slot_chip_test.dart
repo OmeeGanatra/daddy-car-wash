@@ -1,0 +1,109 @@
+import 'package:dcw_ui/dcw_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'test_harness.dart';
+
+void main() {
+  group('DcwSlotChip', () {
+    testWidgets('selects on tap', (tester) async {
+      var taps = 0;
+      await tester.pumpWidget(
+        harness(
+          DcwSlotChip(
+            label: '10:00 AM',
+            isSelected: false,
+            onTap: () => taps++,
+          ),
+        ),
+      );
+      await tester.tap(find.byType(DcwSlotChip));
+      expect(taps, 1);
+    });
+
+    testWidgets('an unavailable slot refuses taps and says why', (
+      tester,
+    ) async {
+      var taps = 0;
+      await tester.pumpWidget(
+        harness(
+          DcwSlotChip(
+            label: '08:00 AM',
+            isSelected: false,
+            onTap: () => taps++,
+            unavailable: DcwSlotUnavailableReason.past,
+          ),
+        ),
+      );
+      await tester.tap(find.byType(DcwSlotChip));
+      expect(taps, 0);
+
+      // A disabled control that explains itself beats one that just ignores
+      // the user.
+      final node = tester.getSemantics(find.byType(DcwSlotChip));
+      expect(node.hint, 'This time has passed');
+    });
+
+    testWidgets('each unavailable reason announces distinctly', (tester) async {
+      const expected = {
+        DcwSlotUnavailableReason.past: 'This time has passed',
+        DcwSlotUnavailableReason.full: 'Fully booked',
+        DcwSlotUnavailableReason.insideLeadTime: 'Too soon to book',
+      };
+      for (final entry in expected.entries) {
+        await tester.pumpWidget(
+          harness(
+            DcwSlotChip(
+              label: '10:00 AM',
+              isSelected: false,
+              onTap: () {},
+              unavailable: entry.key,
+            ),
+          ),
+        );
+        expect(
+          tester.getSemantics(find.byType(DcwSlotChip)).hint,
+          entry.value,
+        );
+      }
+    });
+
+    testWidgets('shows scarcity only when supply is genuinely tight', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        harness(
+          DcwSlotChip(
+            label: '10:00 AM',
+            isSelected: false,
+            onTap: () {},
+            remainingCapacity: 2,
+          ),
+        ),
+      );
+      expect(find.text('2 left'), findsOneWidget);
+
+      // "8 left" is not information, it is noise.
+      await tester.pumpWidget(
+        harness(
+          DcwSlotChip(
+            label: '11:00 AM',
+            isSelected: false,
+            onTap: () {},
+            remainingCapacity: 8,
+          ),
+        ),
+      );
+      expect(find.textContaining('left'), findsNothing);
+    });
+
+    testWidgets('meets the minimum tap target', (tester) async {
+      await tester.pumpWidget(
+        harness(
+          DcwSlotChip(label: '10:00 AM', isSelected: false, onTap: () {}),
+        ),
+      );
+      await expectMeetsTapTarget(tester, find.byType(DcwSlotChip));
+    });
+  });
+}
