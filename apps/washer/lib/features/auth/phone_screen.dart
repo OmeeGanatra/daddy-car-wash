@@ -74,7 +74,7 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                     children: [
                       const SizedBox(height: DcwSpacing.huge),
                       Text(
-                        'What is your number?',
+                        'Sign in to work',
                         style: context.text.headingLarge,
                       ),
                       const SizedBox(height: DcwSpacing.sm),
