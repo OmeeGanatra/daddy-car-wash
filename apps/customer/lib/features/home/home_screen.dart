@@ -81,6 +81,14 @@ class HomeScreen extends ConsumerWidget {
                   icon: Icons.directions_car_rounded,
                   isFullWidth: true,
                 ),
+                const SizedBox(height: DcwSpacing.md),
+                DcwButton(
+                  label: 'Your addresses',
+                  onPressed: () => context.push(Routes.addresses),
+                  variant: DcwButtonVariant.secondary,
+                  icon: Icons.location_on_rounded,
+                  isFullWidth: true,
+                ),
                 const SizedBox(height: DcwSpacing.xxxl),
                 const Expanded(
                   child: DcwEmptyState(

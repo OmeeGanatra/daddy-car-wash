@@ -10,6 +10,8 @@ abstract final class Routes {
   static const home = '/';
   static const vehicles = '/vehicles';
   static const addVehicle = '/vehicles/add';
+  static const addresses = '/addresses';
+  static const addAddress = '/addresses/add';
 
   /// Routes reachable without being signed in.
   static const Set<String> publicRoutes = {onboarding, phone, otp};

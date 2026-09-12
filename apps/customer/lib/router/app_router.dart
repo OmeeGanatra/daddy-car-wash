@@ -1,3 +1,5 @@
+import 'package:customer/features/addresses/add_address_screen.dart';
+import 'package:customer/features/addresses/addresses_screen.dart';
 import 'package:customer/features/auth/otp_screen.dart';
 import 'package:customer/features/auth/phone_screen.dart';
 import 'package:customer/features/auth/profile_screen.dart';
@@ -86,6 +88,16 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.home,
         builder: (context, state) => const HomeScreen(),
+      ),
+      GoRoute(
+        path: Routes.addresses,
+        builder: (context, state) => const AddressesScreen(),
+        routes: [
+          GoRoute(
+            path: 'add',
+            builder: (context, state) => const AddAddressScreen(),
+          ),
+        ],
       ),
       GoRoute(
         path: Routes.vehicles,
