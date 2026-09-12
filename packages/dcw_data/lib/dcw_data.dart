@@ -14,5 +14,6 @@ export 'src/models/vehicle.dart';
 export 'src/providers/providers.dart';
 export 'src/repositories/address_repository.dart';
 export 'src/repositories/error_mapping.dart';
+export 'src/repositories/fakes.dart';
 export 'src/repositories/profile_repository.dart';
 export 'src/repositories/vehicle_repository.dart';

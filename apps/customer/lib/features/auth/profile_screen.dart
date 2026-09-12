@@ -34,7 +34,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     }
 
     final user = ref.read(authStateProvider).value;
-    if (user == null) return;
+    if (user == null) {
+      // Tapping Continue must never appear to do nothing. If the session has
+      // gone, say so rather than leaving the user pressing a dead button.
+      setState(
+        () => _generalError = 'Your session expired. Please sign in again.',
+      );
+      return;
+    }
 
     setState(() {
       _isSaving = true;
@@ -71,6 +78,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    // Watched, not merely read in _save: a cold read of a StreamProvider
+    // returns loading, and the screen would then treat a live session as
+    // absent. Watching also means the screen reacts if the session goes away.
+    ref.watch(authStateProvider);
 
     return Scaffold(
       body: SafeArea(
@@ -79,43 +90,53 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: DcwSpacing.huge),
-              Text('Almost there', style: context.text.headingLarge),
-              const SizedBox(height: DcwSpacing.sm),
-              Text(
-                'Your washer will greet you by name.',
-                style: context.text.bodyMedium.copyWith(
-                  color: colors.textSecondary,
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: DcwSpacing.huge),
+                      Text('Almost there', style: context.text.headingLarge),
+                      const SizedBox(height: DcwSpacing.sm),
+                      Text(
+                        'Your washer will greet you by name.',
+                        style: context.text.bodyMedium.copyWith(
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: DcwSpacing.xxxl),
+                      DcwTextField(
+                        label: 'Your name',
+                        controller: _nameController,
+                        hint: 'Asha Menon',
+                        autofocus: true,
+                        textInputAction: TextInputAction.next,
+                        errorText: _nameError,
+                        autofillHints: const [AutofillHints.name],
+                      ),
+                      DcwTextField(
+                        label: 'Email (optional)',
+                        controller: _emailController,
+                        hint: 'asha@example.com',
+                        keyboardType: TextInputType.emailAddress,
+                        textInputAction: TextInputAction.done,
+                        helperText: 'For invoices and receipts.',
+                        autofillHints: const [AutofillHints.email],
+                        onSubmitted: (_) => _save(),
+                      ),
+                      if (_generalError != null) ...[
+                        const SizedBox(height: DcwSpacing.sm),
+                        Text(
+                          _generalError!,
+                          style: context.text.bodySmall.copyWith(
+                            color: colors.danger,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
               ),
-              const SizedBox(height: DcwSpacing.xxxl),
-              DcwTextField(
-                label: 'Your name',
-                controller: _nameController,
-                hint: 'Asha Menon',
-                autofocus: true,
-                textInputAction: TextInputAction.next,
-                errorText: _nameError,
-                autofillHints: const [AutofillHints.name],
-              ),
-              DcwTextField(
-                label: 'Email (optional)',
-                controller: _emailController,
-                hint: 'asha@example.com',
-                keyboardType: TextInputType.emailAddress,
-                textInputAction: TextInputAction.done,
-                helperText: 'For invoices and receipts.',
-                autofillHints: const [AutofillHints.email],
-                onSubmitted: (_) => _save(),
-              ),
-              if (_generalError != null) ...[
-                const SizedBox(height: DcwSpacing.sm),
-                Text(
-                  _generalError!,
-                  style: context.text.bodySmall.copyWith(color: colors.danger),
-                ),
-              ],
-              const Spacer(),
               DcwButton(
                 label: 'Continue',
                 onPressed: _save,

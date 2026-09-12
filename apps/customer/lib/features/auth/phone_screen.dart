@@ -64,39 +64,53 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: DcwSpacing.huge),
-              Text('What is your number?', style: context.text.headingLarge),
-              const SizedBox(height: DcwSpacing.sm),
-              Text(
-                'We will text you a code to confirm it is you.',
-                style: context.text.bodyMedium.copyWith(
-                  color: colors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: DcwSpacing.xxxl),
-              DcwTextField(
-                label: 'Mobile number',
-                controller: _controller,
-                hint: '98765 43210',
-                keyboardType: TextInputType.phone,
-                textInputAction: TextInputAction.done,
-                autofocus: true,
-                maxLength: 13,
-                errorText: errorText,
-                autofillHints: const [AutofillHints.telephoneNumber],
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp('[0-9+ -]')),
-                ],
-                prefix: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: DcwSpacing.lg,
-                    vertical: DcwSpacing.md,
+              // Scrolls rather than overflows: at 200% text scale a fixed
+              // Column with a Spacer cannot fit, and the CTA must stay
+              // reachable regardless.
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: DcwSpacing.huge),
+                      Text(
+                        'What is your number?',
+                        style: context.text.headingLarge,
+                      ),
+                      const SizedBox(height: DcwSpacing.sm),
+                      Text(
+                        'We will text you a code to confirm it is you.',
+                        style: context.text.bodyMedium.copyWith(
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: DcwSpacing.xxxl),
+                      DcwTextField(
+                        label: 'Mobile number',
+                        controller: _controller,
+                        hint: '98765 43210',
+                        keyboardType: TextInputType.phone,
+                        textInputAction: TextInputAction.done,
+                        autofocus: true,
+                        maxLength: 13,
+                        errorText: errorText,
+                        autofillHints: const [AutofillHints.telephoneNumber],
+                        inputFormatters: [
+                          FilteringTextInputFormatter.allow(RegExp('[0-9+ -]')),
+                        ],
+                        prefix: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: DcwSpacing.lg,
+                            vertical: DcwSpacing.md,
+                          ),
+                          child: Text('+91', style: context.text.bodyLarge),
+                        ),
+                        onSubmitted: (_) => _submit(),
+                      ),
+                    ],
                   ),
-                  child: Text('+91', style: context.text.bodyLarge),
                 ),
-                onSubmitted: (_) => _submit(),
               ),
-              const Spacer(),
               DcwButton(
                 label: 'Send code',
                 onPressed: _submit,
