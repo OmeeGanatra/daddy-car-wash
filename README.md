@@ -66,7 +66,16 @@ brew install deno supabase/tap/supabase && brew tap leoafarias/fvm && brew insta
 Melos is optional. It is deliberately **not** a workspace dependency — its `cli_util` constraint
 conflicts with `custom_lint`'s — and nothing in the build depends on it. See D031 and D038.
 
-### 2. Resolve the workspace
+### 2. Install the git hooks
+
+```bash
+./tools/install-hooks.sh
+```
+
+Runs format and analyze before a push. Branch protection is unavailable on the current GitHub plan
+(D039), so this is the only pre-merge gate that exists today.
+
+### 3. Resolve the workspace
 
 ```bash
 flutter pub get
@@ -74,7 +83,7 @@ flutter pub get
 
 One lockfile covers every package; there is no per-package `pub get`.
 
-### 3. Start the backend
+### 4. Start the backend
 
 Local Supabase needs a container runtime. On colima:
 
@@ -96,7 +105,7 @@ bookings spread across all 15 statuses.
 
 Note the `API URL` and `PUBLISHABLE_KEY` it prints — the apps need them.
 
-### 4. Run an app
+### 5. Run an app
 
 ```bash
 cd apps/customer && flutter run --flavor dev -t lib/main_dev.dart --dart-define=DCW_SUPABASE_URL=http://127.0.0.1:54321 --dart-define=DCW_SUPABASE_PUBLISHABLE_KEY=<publishable key> --dart-define=DCW_FIREBASE_PROJECT_ID=daddy-car-wash-dev
@@ -110,7 +119,7 @@ deferred until TestFlight distribution — see D034, which also states the conse
 If the placeholder reports **"Build is not configured"**, a `--dart-define` is missing; it names
 which one.
 
-### 5. Run the ops console
+### 6. Run the ops console
 
 ```bash
 cd web/ops && cp .env.example .env.local && pnpm install && pnpm dev

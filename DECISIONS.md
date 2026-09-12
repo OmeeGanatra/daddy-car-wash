@@ -322,3 +322,26 @@ did not fix it.
 **Trade-off, stated.** This deviates from the spec, which mandates Melos. The spec's actual
 requirement — one command that formats, analyzes and tests every package — is met, and now the same
 script runs in both places, so a green local run means a green CI run.
+
+### D039 — Branch protection is unavailable on this plan ⚠️ NEEDS A CALL
+**Blocked 2026-09-12.** Both the branch-protection API and the rulesets API return
+`403 Upgrade to GitHub Pro or make this repository public`. `SkyKraft/daddy-car-wash` is private on
+a free plan, where neither feature is available.
+
+**What this costs.** D023's protections — PR required, green CI required, linear history, no force
+push to `main` — cannot be enforced. CI still runs on every push and every PR, so a failure is
+*visible*; it is simply not *blocking*. The spec's "red CI blocks merge" is therefore currently
+"red CI is obvious but ignorable".
+
+**Mitigation in place.** `tools/install-hooks.sh` points git at a version-controlled `pre-push`
+hook running format and analyze. That is a weaker guarantee: it protects only machines that ran the
+installer, and `--no-verify` skips it.
+
+**The options, for the owner:**
+1. **GitHub Pro**, around $4/month, which enables protection on private repositories. Recommended —
+   it is the cheapest line item in this project and it buys back a stated requirement.
+2. Make the repository public. Not appropriate for a commercial product before launch.
+3. Accept convention plus the local hook, and revisit before more than one person has push access.
+
+Nothing else in the build depends on this, so it is not blocking — but it should not be forgotten,
+because its cost rises the moment a second developer joins.

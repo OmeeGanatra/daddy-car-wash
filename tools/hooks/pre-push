@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Fast checks before a push. The full suite runs in CI.
+#
+# This exists because branch protection is unavailable on this plan (D039), so
+# there is nothing server-side stopping a broken push to main. A local hook is
+# a weaker guarantee — it protects this machine only, and --no-verify skips it
+# — but it catches the common case.
+
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+printf '\033[1mpre-push: format and analyze\033[0m\n'
+
+if ! dart format --output=none --set-exit-if-changed . ; then
+  printf '\033[31mFormatting issues. Run: dart format .\033[0m\n'
+  exit 1
+fi
+
+if ! dart analyze --fatal-infos --fatal-warnings . ; then
+  printf '\033[31mAnalysis failed.\033[0m\n'
+  exit 1
+fi
+
+printf '\033[32mpre-push checks passed\033[0m\n'
