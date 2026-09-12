@@ -14,6 +14,7 @@ workspace:
   - packages/dcw_core
   - packages/dcw_lints
   - packages/dcw_ui
+  - tools/widgetbook
 
 dev_dependencies:
   # melos is intentionally NOT a dependency. It is a global CLI, and its

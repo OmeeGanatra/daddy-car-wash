@@ -9,13 +9,13 @@ before/after photos, paid online or in cash, and rated.
 | `apps/customer` | Car owners | Flutter (iOS + Android) |
 | `apps/washer` | Field washers | Flutter (iOS + Android) |
 | `web/ops` | Internal admin | Next.js (App Router) |
-| `supabase/` | Backend | Postgres 15 + PostGIS, Realtime, Storage, Edge Functions |
+| `supabase/` | Backend | Postgres 17 + PostGIS, Realtime, Storage, Edge Functions |
 
 Identity and push run on **Firebase** (phone OTP, Google SSO for admin, FCM).
 Market: India · Currency: INR, stored in **paise as `bigint`** · Timezone: `Asia/Kolkata`.
 
-> **Status: M0 (Foundation) in progress.** Sections below marked _(M0)_ are not yet runnable.
-> See [DECISIONS.md](./DECISIONS.md) for every architectural choice and its reason.
+> See [DECISIONS.md](./DECISIONS.md) for every architectural choice, its reason, and the
+> deferrals that were taken deliberately rather than overlooked.
 
 ---
 
@@ -33,6 +33,7 @@ Versions below are the ones this repo is developed and verified against.
 | Node | 22.x | for `web/ops` |
 | pnpm | 11.x | `corepack enable` |
 | Docker | via colima | `colima start --cpu 4 --memory 6 --disk 15` |
+| Next.js | 16.3 | ops console |
 | Xcode | 26.6 | iOS builds |
 | Android SDK | 36 | Android builds |
 
@@ -53,11 +54,100 @@ df -h /
 
 ---
 
-## First-time setup _(M0)_
+## First-time setup
 
-Bootstrap script, environment files, Supabase local start, migrations and seed are landing as part
-of M0. This section is intentionally empty rather than aspirational — it will be filled in with
-commands that actually run, and M0 is not complete until a new dev can follow it end to end.
+Every command below runs from the repository root unless stated otherwise.
+
+### 1. Toolchain
+
+```bash
+brew install deno supabase/tap/supabase && brew tap leoafarias/fvm && brew install fvm
+```
+
+```bash
+dart pub global activate melos 8.7.0
+```
+
+Melos is pinned deliberately and is **not** a workspace dependency — its `cli_util` constraint
+conflicts with `custom_lint`'s. See D031.
+
+### 2. Resolve the workspace
+
+```bash
+flutter pub get
+```
+
+One lockfile covers every package; there is no per-package `pub get`.
+
+### 3. Start the backend
+
+Local Supabase needs a container runtime. On colima:
+
+```bash
+colima start --cpu 4 --memory 6 --disk 15
+```
+
+```bash
+supabase start
+```
+
+```bash
+supabase db reset
+```
+
+`db reset` applies all migrations to an empty database and then seeds it: 3 Mumbai zones, 6
+services across 5 vehicle classes, 10 washers with 14 days of shifts, 20 customers, and 120
+bookings spread across all 15 statuses.
+
+Note the `API URL` and `PUBLISHABLE_KEY` it prints — the apps need them.
+
+### 4. Run an app
+
+```bash
+cd apps/customer && flutter run --flavor dev -t lib/main_dev.dart --dart-define=DCW_SUPABASE_URL=http://127.0.0.1:54321 --dart-define=DCW_SUPABASE_PUBLISHABLE_KEY=<publishable key> --dart-define=DCW_FIREBASE_PROJECT_ID=daddy-car-wash-dev
+```
+
+Swap `customer` for `washer`, and `dev` for `staging` or `prod`, to run the other combinations.
+
+On **iOS**, drop `--flavor dev`: the entry point selects the environment there. iOS schemes are
+deferred until TestFlight distribution — see D034, which also states the consequence.
+
+If the placeholder reports **"Build is not configured"**, a `--dart-define` is missing; it names
+which one.
+
+### 5. Run the ops console
+
+```bash
+cd web/ops && cp .env.example .env.local && pnpm install && pnpm dev
+```
+
+Fill `.env.local` from what `supabase start` printed. `SUPABASE_SERVICE_ROLE_KEY` is server-only
+and must never gain a `NEXT_PUBLIC_` prefix.
+
+---
+
+## Tests
+
+```bash
+melos run verify
+```
+
+Format check, analysis and every Dart test. Then the Flutter and database suites:
+
+```bash
+melos run test-flutter && dart run custom_lint
+```
+
+```bash
+supabase test db && ./tools/concurrency_test.sh
+```
+
+`supabase test db` runs the pgTAP suite: RLS policies, every legal and illegal status transition,
+the money arithmetic's parity with `dcw_core`, and the structural security invariants.
+`concurrency_test.sh` fires 50 simultaneous connections at one washer and asserts exactly one
+assignment wins — pgTAP runs in a single session and cannot produce real contention.
+
+CI runs all of it on every pull request.
 
 ---
 
