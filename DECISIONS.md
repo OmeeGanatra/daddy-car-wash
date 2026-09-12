@@ -249,3 +249,13 @@ demands. Basis points also match `gst_rate_bps` on the booking snapshot (D010). 
 costs nothing at runtime while making paise-vs-rupees a compile-time error.
 **Rounding.** Half-up via integer floor division. `floorDiv` is exposed for test because Dart's
 `~/` truncates toward zero, which rounds negative amounts — discount lines — the wrong way.
+
+### D030 — Melos config lives in `pubspec.yaml`, not `melos.yaml`
+**Decision.** The spec calls for a `melos.yaml`. Melos 8 no longer reads one — configuration moved
+into a `melos:` block in the workspace root `pubspec.yaml`, and the script schema changed so that
+per-package commands nest under `exec.command` rather than sitting in `run`.
+**Reason.** Not a choice; the tool requires it. Caught by CI on the first run, which is the CI
+pipeline earning its keep before a single feature was built.
+**Also.** `analyze` and `format` run once from the workspace root rather than fanning out per
+package — both commands already walk the whole workspace, so the fan-out was pure overhead. Only
+`test` genuinely needs to execute inside each package.

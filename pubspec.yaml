@@ -6,10 +6,68 @@ environment:
   sdk: ^3.12.0
 
 # Dart pub workspace: one shared resolution and one lockfile for every member.
-# Members are added here as each package is actually built, not up front —
-# an empty package is a placeholder, and placeholders are forbidden by the spec.
+# Members are added as each package is actually built, not up front — an empty
+# package is a placeholder, and placeholders are forbidden by the spec.
 workspace:
   - packages/dcw_core
 
 dev_dependencies:
+  melos: ^8.0.0
   very_good_analysis: ^10.0.0
+
+# Melos 8 reads its configuration from here; standalone melos.yaml is no longer
+# supported. See DECISIONS.md D030.
+melos:
+  name: daddy_car_wash
+
+  packages:
+    - apps/*
+    - packages/*
+
+  scripts:
+    # dart analyze and dart format already walk the whole workspace from the
+    # root, so these run once rather than once per package.
+    analyze:
+      description: Static analysis across every package. Warnings are errors.
+      run: dart analyze --fatal-infos --fatal-warnings .
+
+    format:
+      description: Format all Dart sources in place.
+      run: dart format .
+
+    format-check:
+      description: Verify formatting without writing. Used by CI.
+      run: dart format --output=none --set-exit-if-changed .
+
+    # Tests must run inside each package, so these fan out.
+    test:
+      description: Run tests in every Dart package that has them.
+      exec:
+        command: dart test
+        concurrency: 4
+        failFast: false
+      packageFilters:
+        dirExists: test
+        flutter: false
+
+    test-flutter:
+      description: Run tests in every Flutter package that has them.
+      exec:
+        command: flutter test
+        concurrency: 2
+        failFast: false
+      packageFilters:
+        dirExists: test
+        flutter: true
+
+    gen:
+      description: Run build_runner where code generation is needed.
+      exec:
+        command: dart run build_runner build --delete-conflicting-outputs
+        concurrency: 1
+      packageFilters:
+        dependsOn: build_runner
+
+    verify:
+      description: Everything CI runs, locally. Use before pushing.
+      run: melos run format-check && melos run analyze && melos run test
