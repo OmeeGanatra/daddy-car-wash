@@ -13,6 +13,7 @@ concurrency:
 
 env:
   FLUTTER_VERSION: 3.44.7
+  MELOS_VERSION: 8.7.0
 
 jobs:
   dart:
@@ -35,9 +36,12 @@ jobs:
           key: pub-${{ runner.os }}-${{ hashFiles('**/pubspec.yaml') }}
           restore-keys: pub-${{ runner.os }}-
 
+      # Pinned. Melos is not a workspace dependency (D031), so without an
+      # explicit version CI silently tracks latest — which is exactly how this
+      # job broke when Melos 9 changed config discovery.
       - name: Install melos
         run: |
-          dart pub global activate melos
+          dart pub global activate melos ${{ env.MELOS_VERSION }}
           echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
 
       - name: Resolve workspace
