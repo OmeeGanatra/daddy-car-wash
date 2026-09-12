@@ -7,16 +7,20 @@ import 'package:dcw_data/src/models/profile.dart';
 import 'package:dcw_data/src/models/vehicle.dart';
 import 'package:dcw_data/src/models/washer_job.dart';
 import 'package:dcw_data/src/models/washer_profile.dart';
+import 'package:dcw_data/src/push/notification_repository.dart';
+import 'package:dcw_data/src/push/push_controller.dart';
+import 'package:dcw_data/src/push/push_service.dart';
 import 'package:dcw_data/src/repositories/address_repository.dart';
 import 'package:dcw_data/src/repositories/booking_repository.dart';
 import 'package:dcw_data/src/repositories/profile_repository.dart';
 import 'package:dcw_data/src/repositories/vehicle_repository.dart';
 import 'package:dcw_data/src/repositories/washer_job_repository.dart';
 import 'package:dcw_data/src/repositories/washer_repository.dart';
+import 'package:dcw_data/src/tracking/tracking.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 // Riverpod 3 exports the family types from misc, not the main barrel.
-import 'package:riverpod/misc.dart' show FutureProviderFamily;
-// Supabase exports its own AuthUser. Ours is the domain type and keeps the
+import 'package:riverpod/misc.dart'
+    show FutureProviderFamily, StreamProviderFamily;
 // natural name, so theirs is hidden here rather than aliasing ours.
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
 
@@ -205,6 +209,52 @@ final washerStageProvider = Provider<WasherStage>((ref) {
       ? WasherStage.ready
       : WasherStage.notActive;
 });
+
+// ---------------------------------------------------------------------------
+// Notifications
+// ---------------------------------------------------------------------------
+
+/// Overridden per app: the real Firebase implementation in a release build,
+/// a no-op in the dev flavour and in tests.
+final Provider<PushService> pushServiceProvider = Provider<PushService>(
+  (ref) => NoopPushService(),
+);
+
+final Provider<NotificationRepository> notificationRepositoryProvider =
+    Provider<NotificationRepository>(
+      (ref) =>
+          SupabaseNotificationRepository(ref.watch(supabaseClientProvider)),
+    );
+
+final NotifierProvider<PushRegistrar, PushRegistrationState>
+pushRegistrarProvider = NotifierProvider<PushRegistrar, PushRegistrationState>(
+  PushRegistrar.new,
+);
+
+// ---------------------------------------------------------------------------
+// Live tracking
+// ---------------------------------------------------------------------------
+
+final Provider<TrackingRepository> trackingRepositoryProvider =
+    Provider<TrackingRepository>(
+      (ref) => SupabaseTrackingRepository(ref.watch(supabaseClientProvider)),
+    );
+
+/// The washer's position on one booking, as it arrives.
+///
+/// autoDispose by nature of being a StreamProvider family: the Realtime
+/// channel is torn down when the last listener leaves the tracking screen,
+/// which matters because a channel left open is a socket held for a job that
+/// finished hours ago.
+final StreamProviderFamily<WasherPosition, String> washerPositionProvider =
+    StreamProvider.family<WasherPosition, String>(
+      (ref, bookingId) =>
+          ref.watch(trackingRepositoryProvider).watch(bookingId),
+    );
+
+// ---------------------------------------------------------------------------
+// The washer's jobs
+// ---------------------------------------------------------------------------
 
 final washerJobRepositoryProvider = Provider<WasherJobRepository>(
   (ref) => SupabaseWasherJobRepository(ref.watch(supabaseClientProvider)),
