@@ -1,6 +1,6 @@
 name: dcw_lints
-description: Custom analyzer rules enforcing Daddy Car Wash design-system discipline.
-version: 0.1.0
+description: Design-system discipline checks for Daddy Car Wash.
+version: 0.2.0
 publish_to: none
 resolution: workspace
 
@@ -8,6 +8,8 @@ environment:
   sdk: ^3.12.0
 
 dependencies:
-  analyzer: ^8.4.0
-  analyzer_plugin: ^0.13.7
-  custom_lint_builder: ^0.8.1
+  analyzer: ">=9.0.0 <13.0.0"
+  path: ^1.9.0
+
+dev_dependencies:
+  test: ^1.26.0

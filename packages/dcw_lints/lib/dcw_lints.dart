@@ -1,14 +1,13 @@
-import 'package:custom_lint_builder/custom_lint_builder.dart';
-import 'package:dcw_lints/src/no_raw_color.dart';
-import 'package:dcw_lints/src/no_raw_text_style.dart';
+/// Design-system discipline checks.
+///
+/// The spec requires that no screen file inline a raw colour or TextStyle, and
+/// that a lint enforce it. This was first built as a `custom_lint` plugin,
+/// which gave in-IDE feedback but pinned `analyzer ^8` — blocking `freezed`,
+/// which the spec also mandates, and `melos` before it.
+///
+/// So the rules moved here: the same AST detection using `analyzer` directly,
+/// with a version range wide enough to coexist with everything else. Runs in
+/// CI and on pre-push. See DECISIONS.md D040.
+library;
 
-/// Entry point discovered by custom_lint.
-PluginBase createPlugin() => _DcwLints();
-
-class _DcwLints extends PluginBase {
-  @override
-  List<LintRule> getLintRules(CustomLintConfigs configs) => [
-    const NoRawColor(),
-    const NoRawTextStyle(),
-  ];
-}
+export 'src/design_system_check.dart';

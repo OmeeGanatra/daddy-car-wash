@@ -22,7 +22,11 @@ dart analyze --fatal-infos --fatal-warnings . || FAILED=1
 # it depends on the Flutter SDK.
 for pkg in packages/* apps/* tools/widgetbook; do
   [[ -f "$pkg/pubspec.yaml" ]] || continue
-  [[ -d "$pkg/test" ]] || continue
+  # Skip packages with no tests yet. An empty test/ directory makes
+  # `flutter test` fail, which is a worse signal than silence. find rather than
+  # a glob, because macOS ships bash 3.2 and has no globstar.
+  [[ -n "$(find "$pkg/test" -name '*_test.dart' -print -quit 2>/dev/null)" ]] ||
+    continue
 
   if grep -q "sdk: flutter" "$pkg/pubspec.yaml"; then
     step "flutter test — $pkg"
@@ -34,7 +38,7 @@ for pkg in packages/* apps/* tools/widgetbook; do
 done
 
 step "Design-system lints"
-dart run custom_lint || FAILED=1
+dart run dcw_lints || FAILED=1
 
 if [[ "$FAILED" -ne 0 ]]; then
   printf '\n\033[31mVerification failed.\033[0m\n'

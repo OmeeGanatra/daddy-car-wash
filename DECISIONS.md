@@ -345,3 +345,17 @@ installer, and `--no-verify` skips it.
 
 Nothing else in the build depends on this, so it is not blocking — but it should not be forgotten,
 because its cost rises the moment a second developer joins.
+
+### D040 — Design-system rules moved off `custom_lint` to a standalone checker
+**Decision.** `packages/dcw_lints` is now a plain Dart executable using `analyzer` directly.
+`dart run dcw_lints` runs in `tools/verify.sh`, in CI and on pre-push. `custom_lint` is gone.
+**Reason.** `custom_lint` pins `analyzer ^8`. That blocked `melos` (D031/D038) and then blocked
+`freezed`, which the spec mandates for every model — an unwinnable trade, since the model layer is
+load-bearing and IDE-time lint feedback is a convenience.
+**What was kept and what was lost.** The detection is the same AST inspection at the same precision,
+so the guarantee is unchanged and it is now unit-tested (19 tests) in a way the plugin never was.
+What is lost is the squiggle as you type; violations now surface at pre-push and in CI instead.
+**A bug this surfaced.** A *syntactic* parse cannot distinguish `Color(0xFF…)` from a function
+call, so implicit-const constructor invocations arrive as `MethodInvocation` rather than
+`InstanceCreationExpression`. The first implementation only handled the latter and silently missed
+the most common way anyone writes a colour. Both shapes are now handled, and both are tested.

@@ -136,7 +136,7 @@ and must never gain a `NEXT_PUBLIC_` prefix.
 ./tools/verify.sh
 ```
 
-Format check, analysis, every Dart and Flutter test, and the design-system lints. CI runs this
+Format check, analysis, every Dart and Flutter test, and the design-system checks. CI runs this
 exact script, so a green local run is a green CI run.
 
 Then the database suites, which need Supabase running:
