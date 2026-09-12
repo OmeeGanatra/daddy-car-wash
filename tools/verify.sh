@@ -49,6 +49,19 @@ else
   printf '\n\033[33mSkipping Edge Function checks: deno is not installed.\033[0m\n'
 fi
 
+# The ops console is TypeScript and has its own toolchain. Skipped rather than
+# failed when its dependencies are not installed, so a Flutter-only checkout
+# does not have to run pnpm to verify the Dart.
+if [[ -d web/ops/node_modules ]]; then
+  step "Ops console typecheck"
+  (cd web/ops && pnpm typecheck) || FAILED=1
+
+  step "Ops console lint"
+  (cd web/ops && pnpm lint) || FAILED=1
+else
+  printf '\n\033[33mSkipping ops console checks: run `pnpm --dir web/ops install` first.\033[0m\n'
+fi
+
 step "Design-system lints"
 dart run dcw_lints || FAILED=1
 

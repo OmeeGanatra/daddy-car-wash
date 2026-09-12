@@ -704,3 +704,32 @@ are strings. Only running them can.
 **Reason.** A dashboard of revenue and booking totals answers "how are we doing", which nobody opens
 an operations console to ask at nine in the morning. "Two bookings need a washer in the next two
 hours" is the thing that needs someone.
+
+### D086 — Every tax rate is configuration, never a literal — 2026-09-13
+**Decision.** `washer_commission_bps`, `washer_tcs_bps`, `washer_tds_194o_bps` and
+`washer_employee_rate_bps` live in `app_config`.
+**Reason.** TCS under CGST §52 has already moved from 1% to 0.5%, and TDS under §194-O from 1% to
+0.1%. A rate compiled into a function is a rate that needs a migration and a deploy to obey a
+notification that took effect last week — and the change is always retroactive to a date that has
+passed.
+
+### D087 — The washer is paid out of the taxable value, never the total — 2026-09-13
+**Decision.** `record_earning` computes from `subtotal_paise`, not `total_paise`.
+**Reason.** The GST on a booking is collected for the government. Paying a washer a share of the
+total would be paying them out of tax, and would overstate every commission and withholding
+calculation downstream. Asserted directly.
+
+### D088 — Cash collected is a ledger debit, not a deduction from the earning — 2026-09-13
+**Decision.** A COD job books the full earning and separately debits the washer for the cash they
+took, including its GST, because that is what is physically in their pocket.
+**Reason.** Netting the cash off the earning would make `washer_earnings` a record of what was paid
+rather than what the job was worth, and the two need to be different rows for any later dispute or
+tax return to be answerable.
+
+### D089 — A payout settles a period against that period's cash — 2026-09-13
+**Decision.** `build_payout` subtracts only cash collected on jobs within the same IST date range.
+**Reason.** The first version subtracted every outstanding collection, which let a job in a later
+period reduce this payout and then reduce the later one as well — the same rupee withheld twice. A
+test that should have produced ₹699 produced nothing, which is how it was found. The period is
+explicitly IST, because a range computed in the server's timezone silently misses every job after
+6:30pm.
