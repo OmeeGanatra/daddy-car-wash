@@ -1,0 +1,15 @@
+name: daddy_car_wash_workspace
+description: Daddy Car Wash — monorepo workspace root. Not published.
+publish_to: none
+
+environment:
+  sdk: ^3.12.0
+
+# Dart pub workspace: one shared resolution and one lockfile for every member.
+# Members are added here as each package is actually built, not up front —
+# an empty package is a placeholder, and placeholders are forbidden by the spec.
+workspace:
+  - packages/dcw_core
+
+dev_dependencies:
+  very_good_analysis: ^10.0.0
