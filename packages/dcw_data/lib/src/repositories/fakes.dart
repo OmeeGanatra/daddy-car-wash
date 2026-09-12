@@ -296,6 +296,10 @@ class FakeBookingRepository implements BookingRepository {
     return failure != null ? Result.err(failure) : Result.ok(_slots);
   }
 
+  /// Adds a booking this fake will return. Tests seed rather than construct
+  /// the fake with a list so they can add one after an initial failure.
+  void seed(Booking booking) => _bookings.add(booking);
+
   @override
   Future<Result<List<Booking>>> listMine() async {
     final failure = _take();

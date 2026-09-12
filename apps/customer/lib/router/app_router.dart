@@ -5,6 +5,7 @@ import 'package:customer/features/auth/phone_screen.dart';
 import 'package:customer/features/auth/profile_screen.dart';
 import 'package:customer/features/booking/booking_funnel_screen.dart';
 import 'package:customer/features/bookings/booking_detail_screen.dart';
+import 'package:customer/features/bookings/bookings_screen.dart';
 import 'package:customer/features/home/home_screen.dart';
 import 'package:customer/features/onboarding/onboarding_screen.dart';
 import 'package:customer/features/vehicles/add_vehicle_screen.dart';
@@ -111,6 +112,10 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.book,
         builder: (context, state) => const BookingFunnelScreen(),
+      ),
+      GoRoute(
+        path: Routes.bookings,
+        builder: (context, state) => const BookingsScreen(),
       ),
       GoRoute(
         path: '${Routes.bookings}/:id',

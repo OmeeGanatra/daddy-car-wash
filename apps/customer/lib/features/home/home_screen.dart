@@ -98,13 +98,14 @@ class HomeScreen extends ConsumerWidget {
                   isFullWidth: true,
                 ),
                 const SizedBox(height: DcwSpacing.xxxl),
-                const Expanded(
-                  child: DcwEmptyState(
-                    title: 'No bookings yet',
-                    message: 'Booking arrives in the next milestone.',
-                    icon: Icons.local_car_wash_outlined,
-                  ),
+                DcwButton(
+                  label: 'Your bookings',
+                  onPressed: () => context.push(Routes.bookings),
+                  variant: DcwButtonVariant.secondary,
+                  icon: Icons.receipt_long_rounded,
+                  isFullWidth: true,
                 ),
+                const Spacer(),
               ],
             ),
           );
