@@ -180,3 +180,41 @@ below host headroom means a runaway container fails inside the VM instead of wed
 **Watch.** Total projected consumption (Supabase images ~6 GB, pub cache ~2 GB, node_modules
 ~0.5 GB, build artifacts ~4 GB) is most of the remaining headroom. Freeing ~30 GB is recommended
 before M2.
+
+### D025 — D003 spike result: third-party auth is **hosted-only**
+**Verified 2026-09-12.** Two halves, two outcomes.
+
+*Works.* The D004 identity bridge is confirmed against local Postgres. With
+`request.jwt.claims` carrying a Firebase-shaped `sub`, `app.current_user_id()` resolves it to the
+internal uuid and RLS isolates rows correctly. Critically it **fails closed**: an unknown Firebase
+UID makes the helper return `NULL`, the predicate `customer_id = NULL` evaluates to NULL rather
+than true, and the row is denied. Verified with three cases — two users seeing only their own
+booking, and a stranger seeing nothing.
+
+*Does not work locally.* The local stack cannot validate Firebase-issued RS256 tokens. Local
+PostgREST is configured with a symmetric `PGRST_JWT_SECRET` and no JWKS endpoint, and
+`supabase config push` confirms `[auth.third_party.firebase]` is a property of a **linked hosted
+project**, not of the local containers.
+
+**Consequence.** RLS *policy logic* is fully testable locally, so pgTAP and CI need no cloud
+dependency and no secrets — which is better for CI than the original plan. But running the Flutter
+apps end-to-end against authenticated endpoints requires a **hosted Supabase dev project**. That is
+an M1 need, not an M0 blocker.
+
+**Considered and rejected.** A token-exchange Edge Function would work identically local and
+hosted, giving a fully offline dev loop. Rejected because it means owning security-critical JWT
+minting — JWKS caching, key rotation, expiry, and a second refresh path in the client — to avoid a
+free hosted project. Revisit only if the hosted dependency becomes painful.
+
+### D026 — Postgres 17.6, not 15
+**Decision.** The Supabase CLI provisions Postgres 17.6.1. The spec said 15; we take 17.
+**Reason.** Newer is strictly better here — improved partitioning (relevant to `washer_locations`)
+and no downside for anything we need. Extensions verified present: postgis 3.3.7, btree_gist 1.7,
+pgtap 1.3.3, pg_cron 1.6.4, pg_net 0.20.4, pgcrypto 1.3. pg_cron at 1.6 confirms the sub-minute
+scheduling assumption in D017.
+
+### D027 — Test strategy follows from D025
+**Decision.** RLS correctness is proven by pgTAP against the local stack with claims injected
+directly. End-to-end token validation is proven once, in M1, against a hosted dev project.
+**Reason.** Separates *our* logic (policies — tested exhaustively, offline, every PR) from
+*Supabase's* logic (token validation — verified once, not re-tested per commit).
