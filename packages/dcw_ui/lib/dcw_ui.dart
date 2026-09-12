@@ -1,0 +1,13 @@
+/// Daddy Car Wash design system.
+///
+/// Screens compose from here and never define their own colours or text
+/// styles — enforced by the `dcw_no_raw_color` and `dcw_no_raw_text_style`
+/// rules in `packages/dcw_lints`.
+library;
+
+export 'src/theme/dcw_theme.dart';
+export 'src/tokens/dcw_colors.dart';
+export 'src/tokens/dcw_money.dart';
+export 'src/tokens/dcw_motion.dart';
+export 'src/tokens/dcw_spacing.dart';
+export 'src/tokens/dcw_typography.dart';
