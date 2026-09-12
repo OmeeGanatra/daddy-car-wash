@@ -52,6 +52,13 @@ class DesignSystemCheck {
     '.freezed.dart',
     '/.dart_tool/',
     '/build/',
+    // Third-party code vendored into the platform folders. Flutter symlinks
+    // plugin sources under ios/.symlinks, and their example apps are full of
+    // raw colours that are none of our business.
+    '/.symlinks/',
+    '/ios/Pods/',
+    '/android/.gradle/',
+    '/Pods/',
   ];
 
   final List<String> exemptSegments;

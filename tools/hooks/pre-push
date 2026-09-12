@@ -21,4 +21,11 @@ if ! dart analyze --fatal-infos --fatal-warnings . ; then
   exit 1
 fi
 
+# Cheap enough for a hook, and it caught a violation that format and analyze
+# both waved through.
+if ! dart run dcw_lints ; then
+  printf '\033[31mDesign-system violations.\033[0m\n'
+  exit 1
+fi
+
 printf '\033[32mpre-push checks passed\033[0m\n'

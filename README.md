@@ -72,7 +72,7 @@ conflicts with `custom_lint`'s — and nothing in the build depends on it. See D
 ./tools/install-hooks.sh
 ```
 
-Runs format and analyze before a push. Branch protection is unavailable on the current GitHub plan
+Runs format, analyze and the design-system checks before a push. Branch protection is unavailable on the current GitHub plan
 (D039), so this is the only pre-merge gate that exists today.
 
 ### 3. Resolve the workspace

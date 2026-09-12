@@ -106,6 +106,19 @@ void main() {
       expect(checker.isExempt('/repo/lib/models.g.dart'), isTrue);
     });
 
+    test('vendored plugin sources are not ours to police', () {
+      // Flutter symlinks plugin sources under ios/.symlinks, and their example
+      // apps are full of raw colours. Scanning them produced a false positive
+      // that failed a real build.
+      expect(
+        checker.isExempt(
+          '/repo/apps/customer/ios/.symlinks/plugins/x/example/lib/main.dart',
+        ),
+        isTrue,
+      );
+      expect(checker.isExempt('/repo/apps/customer/ios/Pods/x/y.dart'), isTrue);
+    });
+
     test('ordinary app code is not exempt', () {
       expect(
         checker.isExempt('/repo/apps/customer/lib/booking_screen.dart'),
