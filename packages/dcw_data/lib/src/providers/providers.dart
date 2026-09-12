@@ -1,14 +1,18 @@
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/src/auth/auth_service.dart';
 import 'package:dcw_data/src/models/address.dart';
+import 'package:dcw_data/src/models/catalog.dart';
 import 'package:dcw_data/src/models/profile.dart';
 import 'package:dcw_data/src/models/vehicle.dart';
 import 'package:dcw_data/src/models/washer_profile.dart';
 import 'package:dcw_data/src/repositories/address_repository.dart';
+import 'package:dcw_data/src/repositories/booking_repository.dart';
 import 'package:dcw_data/src/repositories/profile_repository.dart';
 import 'package:dcw_data/src/repositories/vehicle_repository.dart';
 import 'package:dcw_data/src/repositories/washer_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+// Riverpod 3 exports the family types from misc, not the main barrel.
+import 'package:riverpod/misc.dart' show FutureProviderFamily;
 // Supabase exports its own AuthUser. Ours is the domain type and keeps the
 // natural name, so theirs is hidden here rather than aliasing ours.
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
@@ -198,3 +202,57 @@ final washerStageProvider = Provider<WasherStage>((ref) {
       ? WasherStage.ready
       : WasherStage.notActive;
 });
+
+// ---------------------------------------------------------------------------
+// The booking funnel
+// ---------------------------------------------------------------------------
+
+final bookingRepositoryProvider = Provider<BookingRepository>(
+  (ref) => SupabaseBookingRepository(ref.watch(supabaseClientProvider)),
+);
+
+/// Services offered for a vehicle class, with that class's price.
+///
+/// Keyed by class rather than fetched once and filtered: the price differs per
+/// class, so a shared list would have to carry every price and pick one at the
+/// UI edge — which is exactly where a pricing bug hides best.
+final FutureProviderFamily<List<ServiceOffering>, VehicleClass>
+servicesForClassProvider =
+    FutureProvider.family<List<ServiceOffering>, VehicleClass>(
+      (ref, vehicleClass) async {
+        final result = await ref
+            .watch(bookingRepositoryProvider)
+            .servicesFor(vehicleClass);
+        return result.fold((services) => services, (failure) => throw failure);
+      },
+    );
+
+/// Add-ons offered for a service and vehicle class.
+final FutureProviderFamily<
+  List<AddonOffering>,
+  ({String serviceId, VehicleClass vehicleClass})
+>
+addonsForProvider =
+    FutureProvider.family<
+      List<AddonOffering>,
+      ({String serviceId, VehicleClass vehicleClass})
+    >(
+      (ref, args) async {
+        final result = await ref
+            .watch(bookingRepositoryProvider)
+            .addonsFor(args.serviceId, args.vehicleClass);
+        return result.fold((addons) => addons, (failure) => throw failure);
+      },
+    );
+
+/// Bookable slots for a zone over the next week.
+final FutureProviderFamily<List<BookingSlot>, String> slotsForZoneProvider =
+    FutureProvider.family<List<BookingSlot>, String>((
+      ref,
+      zoneId,
+    ) async {
+      final result = await ref
+          .watch(bookingRepositoryProvider)
+          .slotsFor(zoneId);
+      return result.fold((slots) => slots, (failure) => throw failure);
+    });

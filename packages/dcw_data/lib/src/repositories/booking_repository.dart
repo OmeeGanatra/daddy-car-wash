@@ -1,0 +1,198 @@
+import 'package:dcw_core/dcw_core.dart';
+import 'package:dcw_data/src/models/catalog.dart';
+import 'package:dcw_data/src/models/quote.dart';
+import 'package:dcw_data/src/repositories/error_mapping.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+/// The booking funnel's data.
+abstract interface class BookingRepository {
+  /// Services available for [vehicleClass], with the price for that class.
+  ///
+  /// A class with no price for a service simply does not get the service —
+  /// the funnel cannot offer something the server would refuse to quote.
+  Future<Result<List<ServiceOffering>>> servicesFor(VehicleClass vehicleClass);
+
+  /// Add-ons offered alongside [serviceId] for [vehicleClass].
+  Future<Result<List<AddonOffering>>> addonsFor(
+    String serviceId,
+    VehicleClass vehicleClass,
+  );
+
+  /// Bookable slots in [zoneId] over the next [days].
+  Future<Result<List<BookingSlot>>> slotsFor(String zoneId, {int days = 7});
+
+  /// The server's price for a proposed booking.
+  Future<Result<Quote>> quote({
+    required String serviceId,
+    required String vehicleId,
+    required String addressId,
+    required List<String> addonIds,
+    required DateTime scheduledStart,
+    String? couponCode,
+  });
+
+  /// Creates the booking. Returns its id, code and the snapshot that was
+  /// stored, which the caller can compare against what it displayed.
+  Future<Result<CreatedBooking>> create({
+    required String serviceId,
+    required String vehicleId,
+    required String addressId,
+    required List<String> addonIds,
+    required String slotId,
+    required PaymentMode paymentMode,
+    String? couponCode,
+    String? customerNotes,
+  });
+}
+
+/// What `create_booking` returns.
+class CreatedBooking {
+  const CreatedBooking({
+    required this.bookingId,
+    required this.bookingCode,
+    required this.status,
+    required this.quote,
+  });
+
+  factory CreatedBooking.fromJson(Map<String, dynamic> json) => CreatedBooking(
+    bookingId: json['booking_id'] as String,
+    bookingCode: json['booking_code'] as String,
+    status: BookingStatus.fromWire(json['status'] as String),
+    quote: Quote.fromJson(json['quote'] as Map<String, dynamic>),
+  );
+
+  final String bookingId;
+  final String bookingCode;
+  final BookingStatus status;
+
+  /// The snapshot the server actually stored.
+  final Quote quote;
+}
+
+class SupabaseBookingRepository implements BookingRepository {
+  const SupabaseBookingRepository(this._client);
+
+  final SupabaseClient _client;
+
+  @override
+  Future<Result<List<ServiceOffering>>> servicesFor(
+    VehicleClass vehicleClass,
+  ) => guard(() async {
+    final rows = await _client
+        .from('service_prices')
+        .select(
+          'base_price_paise, services!inner(id, name, slug, description, '
+          'duration_minutes, water_litres_estimate, image_url, sort_order, '
+          'is_active)',
+        )
+        .eq('vehicle_class', vehicleClass.wireName)
+        .eq('services.is_active', true);
+
+    final offerings = rows.map((row) {
+      final service = row['services']! as Map<String, dynamic>;
+      return ServiceOffering.fromJson({
+        ...service,
+        'base_price': row['base_price_paise'],
+      });
+    }).toList()..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+    return offerings;
+  });
+
+  @override
+  Future<Result<List<AddonOffering>>> addonsFor(
+    String serviceId,
+    VehicleClass vehicleClass,
+  ) => guard(() async {
+    final rows = await _client
+        .from('service_addons')
+        .select(
+          'sort_order, addons!inner(id, name, slug, description, '
+          'price_paise, duration_minutes, applicable_vehicle_classes, '
+          'is_active)',
+        )
+        .eq('service_id', serviceId)
+        .eq('addons.is_active', true);
+
+    return rows
+        .map((row) => row['addons']! as Map<String, dynamic>)
+        // Filtered client-side because PostgREST cannot express "this
+        // array column contains this value" through an embedded join.
+        // The server refuses to price a mismatched add-on anyway, so this
+        // is about not offering it rather than about enforcement.
+        .where(
+          (addon) => (addon['applicable_vehicle_classes'] as List<dynamic>)
+              .cast<String>()
+              .contains(vehicleClass.wireName),
+        )
+        .map(AddonOffering.fromJson)
+        .toList();
+  });
+
+  @override
+  Future<Result<List<BookingSlot>>> slotsFor(String zoneId, {int days = 7}) =>
+      guard(() async {
+        final today = Ist.startOfDay(Ist.now());
+        final until = today.add(Duration(days: days));
+
+        final rows = await _client
+            .from('slots')
+            .select()
+            .eq('zone_id', zoneId)
+            .gte('slot_date', Ist.dateKey(today))
+            .lt('slot_date', Ist.dateKey(until))
+            .order('slot_date')
+            .order('start_time');
+
+        return rows.map(BookingSlot.fromJson).toList();
+      });
+
+  @override
+  Future<Result<Quote>> quote({
+    required String serviceId,
+    required String vehicleId,
+    required String addressId,
+    required List<String> addonIds,
+    required DateTime scheduledStart,
+    String? couponCode,
+  }) => guard(() async {
+    final json = await _client.rpc<Map<String, dynamic>>(
+      'quote_booking',
+      params: {
+        'p_service_id': serviceId,
+        'p_vehicle_id': vehicleId,
+        'p_address_id': addressId,
+        'p_addon_ids': addonIds,
+        'p_scheduled_start': scheduledStart.toUtc().toIso8601String(),
+        'p_coupon_code': couponCode,
+      },
+    );
+    return Quote.fromJson(json);
+  });
+
+  @override
+  Future<Result<CreatedBooking>> create({
+    required String serviceId,
+    required String vehicleId,
+    required String addressId,
+    required List<String> addonIds,
+    required String slotId,
+    required PaymentMode paymentMode,
+    String? couponCode,
+    String? customerNotes,
+  }) => guard(() async {
+    final json = await _client.rpc<Map<String, dynamic>>(
+      'create_booking',
+      params: {
+        'p_service_id': serviceId,
+        'p_vehicle_id': vehicleId,
+        'p_address_id': addressId,
+        'p_addon_ids': addonIds,
+        'p_slot_id': slotId,
+        'p_payment_mode': paymentMode.wireName,
+        'p_coupon_code': couponCode,
+        'p_customer_notes': customerNotes,
+      },
+    );
+    return CreatedBooking.fromJson(json);
+  });
+}
