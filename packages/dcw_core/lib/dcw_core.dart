@@ -6,6 +6,7 @@ library;
 
 export 'src/auth/otp_rate_limiter.dart';
 export 'src/booking/booking_status.dart';
+export 'src/booking/cancellation_policy.dart';
 export 'src/config/flavor.dart';
 export 'src/enums/domain_enums.dart';
 export 'src/money/paise.dart';
