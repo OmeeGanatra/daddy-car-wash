@@ -359,3 +359,22 @@ What is lost is the squiggle as you type; violations now surface at pre-push and
 call, so implicit-const constructor invocations arrive as `MethodInvocation` rather than
 `InstanceCreationExpression`. The first implementation only handled the latter and silently missed
 the most common way anyone writes a colour. Both shapes are now handled, and both are tested.
+
+### D041 — The apps run against `FakeAuthService` until Firebase Auth is enabled
+**Decision.** `bootstrap()` wires `FakeAuthService`. Swapping in the Firebase implementation is one
+line, at one place.
+**Reason.** Firebase Auth cannot be initialised until someone opens the console once (D039's
+sibling blocker), and waiting on that would have stalled every screen behind it. The fake behaves
+identically from the app's point of view — codes expire, wrong codes fail, a signed-out user has no
+token — so routing, rate limiting, error rendering and the profile flow are all exercised for real
+rather than mocked around.
+**Risk, stated.** What is *not* exercised is Firebase's own behaviour: reCAPTCHA on iOS, Play
+Integrity on Android, and real SMS delivery in India. Those are verified once, on a device, when
+the console is enabled — which is also when D025's hosted-Supabase dependency gets settled.
+
+### D042 — Riverpod 3 removed `StateProvider` and `AsyncValue.valueOrNull`
+**Decision.** Typed `Notifier` subclasses replace `StateProvider`; `.value` replaces
+`.valueOrNull`.
+**Reason.** Not a choice — the API changed. Recorded because both produce confusing errors
+(`AsyncValue<InvalidType>` rather than "this getter is gone"), and the next person to hit them
+should not have to re-derive the cause.

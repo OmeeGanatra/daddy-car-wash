@@ -4,11 +4,14 @@
 /// above this layer touches `Map<String, dynamic>`.
 library;
 
+export 'src/auth/auth_controller.dart';
 export 'src/auth/auth_service.dart';
+export 'src/client/backend.dart';
 export 'src/converters/json_converters.dart';
 export 'src/models/address.dart';
 export 'src/models/profile.dart';
 export 'src/models/vehicle.dart';
+export 'src/providers/providers.dart';
 export 'src/repositories/address_repository.dart';
 export 'src/repositories/error_mapping.dart';
 export 'src/repositories/profile_repository.dart';

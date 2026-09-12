@@ -5,8 +5,12 @@ import 'package:meta/meta.dart';
 /// Failures carry a stable [code] for logs and a [messageKey] for the ARB
 /// catalogue. They never carry a user-facing string: localisation happens at
 /// the UI edge, and a failure that hardcodes English cannot be shown in Hindi.
+/// Implements [Exception] so a failure can be thrown where an async boundary
+/// demands it — a Riverpod provider, for instance — without tripping
+/// `only_throw_errors`. Throwing remains the exception: the normal path is to
+/// return it inside a `Result`.
 @immutable
-sealed class DcwFailure {
+sealed class DcwFailure implements Exception {
   const DcwFailure();
 
   /// Stable identifier for logs, metrics and Sentry grouping.

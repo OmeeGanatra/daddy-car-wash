@@ -1,0 +1,87 @@
+import 'package:dcw_data/dcw_data.dart';
+import 'package:dcw_ui/dcw_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// The signed-in shell.
+///
+/// M1 scope: proves the session resolved and the profile loaded. The booking
+/// funnel lands here in M2.
+class HomeScreen extends ConsumerWidget {
+  const HomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colors = context.colors;
+    final profile = ref.watch(myProfileProvider);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Daddy Car Wash'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.logout_rounded),
+            tooltip: 'Sign out',
+            onPressed: () => ref.read(authServiceProvider).signOut(),
+          ),
+        ],
+      ),
+      body: DcwAsyncView(
+        isLoading: profile.isLoading,
+        hasError: profile.hasError,
+        isEmpty:
+            !profile.isLoading && !profile.hasError && profile.value == null,
+        loading: (context) => const Padding(
+          padding: EdgeInsets.all(DcwSpacing.xxl),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              DcwShimmer(width: 220, height: 28),
+              SizedBox(height: DcwSpacing.md),
+              DcwShimmer(width: 160),
+              SizedBox(height: DcwSpacing.xxl),
+              DcwShimmer(height: 96),
+            ],
+          ),
+        ),
+        error: (context) => DcwErrorState(
+          title: 'Could not load your account',
+          message: 'Check your connection and try again.',
+          onRetry: () => ref.invalidate(myProfileProvider),
+        ),
+        empty: (context) => const DcwEmptyState(
+          title: 'No profile found',
+          message: 'Sign out and back in to finish setting up.',
+        ),
+        loaded: (context) {
+          final me = profile.value!;
+          return Padding(
+            padding: const EdgeInsets.all(DcwSpacing.xxl),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Hello, ${me.fullName ?? 'there'}',
+                  style: context.text.headingLarge,
+                ),
+                const SizedBox(height: DcwSpacing.xs),
+                Text(
+                  me.maskedPhone,
+                  style: context.text.bodyMedium.copyWith(
+                    color: colors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: DcwSpacing.xxxl),
+                const DcwEmptyState(
+                  title: 'No bookings yet',
+                  message: 'Booking arrives in the next milestone.',
+                  icon: Icons.local_car_wash_outlined,
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
