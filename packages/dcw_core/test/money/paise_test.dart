@@ -145,15 +145,12 @@ void main() {
     test('a full booking reconciles to the paisa', () {
       // Lines round individually; subtotal is their sum, never re-rounded.
       //
-      // NOTE: totals ₹798.39, not the ₹809 in the build spec's worked
-      // example. The spec contradicts itself — its rule text says surge
-      // applies to (base + addons) and "NOT to travel", but its example
-      // surges (base + addons + travel) to reach ₹139. We follow the rule,
-      // not the example. Pending confirmation; see DECISIONS.md D028.
+      // Reproduces the build spec's §4.2 worked example. Surge applies to
+      // base + addons + travel, per the owner's call on D028.
       const base = Paise(49900); // Foam Wash (Sedan)  ₹499.00
       const addon = Paise(14900); // Interior Vacuum    ₹149.00
-      const travel = Paise(4900); // Travel fee         ₹ 49.00
-      final surge = Paise.sum([base, addon]).surgeUplift(12000);
+      const travel = Paise(4900); // Travel fee (Zone 3) ₹49.00
+      final surge = Paise.sum([base, addon, travel]).surgeUplift(12000);
       final discount = -Paise.fromRupees(150);
 
       final lines = [base, addon, travel, surge, discount];
@@ -161,13 +158,19 @@ void main() {
       final gst = subtotal.scaleBps(1800);
       final total = subtotal + gst;
 
-      expect(surge, const Paise(12960)); // ₹129.60
-      expect(subtotal, const Paise(67660)); // ₹676.60
-      expect(gst, const Paise(12179)); // ₹121.788 -> ₹121.79
-      expect(total, const Paise(79839)); // ₹798.39
+      expect(surge, const Paise(13940)); // ₹139.40
+      expect(subtotal, const Paise(68640)); // ₹686.40
+      expect(gst, const Paise(12355)); // ₹123.552 -> ₹123.55
+      expect(total, const Paise(80995)); // ₹809.95
 
       // The invariant the spec demands, holding by construction.
       expect(total, Paise.sum([...lines, gst]));
+
+      // D007: the invoice rounds up to the whole rupee, and the adjustment
+      // is shown as its own line rather than silently absorbed.
+      final roundOff = total.roundUpToRupeeAdjustment();
+      expect(roundOff, const Paise(5)); // ₹0.05
+      expect(total + roundOff, Paise.fromRupees(810));
     });
   });
 

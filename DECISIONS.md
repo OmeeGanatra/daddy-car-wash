@@ -221,7 +221,7 @@ directly. End-to-end token validation is proven once, in M1, against a hosted de
 
 ## 2026-09-12 — M0 build
 
-### D028 — The build spec contradicts itself on the surge base ⚠️ NEEDS YOUR CALL
+### D028 — Surge applies to base + addons + travel (spec contradiction, resolved)
 **Found while writing the money tests.** §4.3 states the rule as:
 
 > `surge = zone.surge_multiplier applied to (base + addons)` — **NOT** to travel or GST
@@ -230,14 +230,15 @@ But §4.2's worked example reaches its ₹139 surge line by surging
 `base + addons + travel` (₹697 × 0.2 = ₹139.40). Surging only `base + addons` gives
 ₹648 × 0.2 = **₹129.60**. The two cannot both be right.
 
-**Taken for now:** the rule text, not the example — surge applies to `base + addons` only.
-Reasoning: the travel fee is cost recovery for getting a washer to the door, not service margin,
-and multiplying it at peak charges the customer twice for the same scarcity.
+**Resolved 2026-09-12 — owner's call: follow the worked example.** Surge applies to
+`base + addons + travel`. The recommendation was the rule text (travel is cost recovery for
+reaching the door, not service margin, so surging it charges twice for the same scarcity); the
+owner chose the example. It earns ~₹10.61 more per surged booking and matches the ₹809 the spec
+prints, which is what customers were shown.
 
-**Consequence.** The spec's worked example totals ₹809. The same inputs under the rule total
-**₹798.39**. The delta is ₹10.61 on a single booking, and it compounds across every surged order.
-Flagged to the owner; one-line change to `quote-booking` either way, but it must be settled before
-M2 ships since it is customer-visible.
+**Implemented.** `paise_test.dart` reproduces §4.2 end to end: surge ₹139.40, subtotal ₹686.40,
+GST ₹123.55, total ₹809.95, rounding up to ₹810 with a ₹0.05 round-off line per D007. The §4.3
+rule text is now wrong and must be corrected when the spec is next revised.
 
 ### D029 — `Paise` is an extension type over `int`, with rates in basis points
 **Decision.** Money is `extension type Paise(int)`. Every rate — GST, surge, percentage coupons —
