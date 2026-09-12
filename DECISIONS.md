@@ -559,3 +559,48 @@ is right to. `booking_events` is what a customer's timeline and an ops dispute a
 row that is not a transition either corrupts the ordering or has to be filtered out at every read —
 and "the dispatcher could not find anybody" is not something a customer's history should carry.
 Fixed by replacing both functions in a new migration, since the originals had already run.
+
+### D066 — Notifications hang off the status change, not off each RPC — 2026-09-13
+**Decision.** One `after update of status` trigger decides what every transition tells the customer
+and the washer. `app.notify()` is the only way a row reaches the queue.
+**Reason.** A booking's status is the single fact all these messages describe. Hanging them off the
+transition means a status change can never happen without the people involved being told — including
+the ones ops makes by hand, which no RPC would have covered. `app.notify()` returns null rather than
+raising for an unknown or suppressed template, so a typo in a trigger cannot roll back the transition
+it was describing.
+
+### D067 — Postgres knocks; the Edge Function reads the queue — 2026-09-13
+**Decision.** `app.dispatch_push()` posts an empty body to `send-push`, which then queries
+`notifications` itself with the service role.
+**Reason.** The alternative is Postgres holding the Firebase service account and calling FCM per
+row. A database that can send push notifications is a database whose compromise sends push
+notifications — to every user, with any content. The knock carries a shared secret that grants
+nothing except "drain the queue you were going to drain anyway".
+
+### D068 — Transactional categories cannot be turned off — 2026-09-13
+**Decision.** `set_notification_preference` accepts only `marketing`. Everything else raises.
+**Reason.** DPDP makes the marketing/transactional split a consent question rather than a courtesy,
+and it cuts both ways: marketing must be refusable, and "your washer has arrived" must not be. A
+crafted request that could silence arrival notices is a request that could silence them and then
+dispute the visit.
+
+### D069 — The live position is broadcast; the stored track is downsampled server-side — 2026-09-13
+**Decision.** `record_location` keeps at most one point per 15 seconds per booking, and only while
+the booking is `washer_en_route`, `washer_arrived` or `in_progress`.
+**Reason.** The client is not trusted to throttle itself — a buggy build at 1Hz would fill a
+partition a day — and the status check is what stops a stuck timer logging where a washer went on
+their evening off. The customer's live view comes from Realtime Broadcast (D015); this is the record
+kept for disputes.
+
+### D070 — Tracking is visible for the length of one job and no longer — 2026-09-13
+**Decision.** `booking_washer_position_v` returns the single most recent point, to the booking's
+customer, its washer, or an admin, and only while the job is live.
+**Reason.** "Most recent row" is not a row-level predicate, so this cannot be an RLS policy — the
+same reason `washer_job_v` exists (D013). Ending visibility at completion is deliberate: that is the
+moment a washer's location stops being the customer's business.
+
+### D071 — A test that counts queue rows must empty the queue first — 2026-09-13
+**Decision.** `12_jobs_test` deletes `job_queue` inside its transaction before asserting.
+**Reason.** pg_cron fills that table on a real schedule against the seeded bookings, so the test
+passed only while the database was young enough. It failed the first time a reset was followed by
+more than five minutes of work — the kind of failure that looks like a flake and is not.

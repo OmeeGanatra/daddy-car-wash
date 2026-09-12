@@ -17,7 +17,8 @@ select set_eq(
     'dcw-roll-location-partitions',
     'dcw-prune-idempotency',
     'dcw-expire-offers',
-    'dcw-dispatch-pending'
+    'dcw-dispatch-pending',
+    'dcw-dispatch-push'
   ],
   'every scheduled job is registered, and no others');
 
@@ -29,6 +30,11 @@ select ok(
 -- ===========================================================================
 -- The queue
 -- ===========================================================================
+-- The queue is a live table and pg_cron fills it on a real schedule, so a
+-- test that counts what a worker claims has to start from a known queue.
+-- Deleting inside the transaction is safe; the whole file rolls back.
+delete from job_queue;
+
 select ok(app.enqueue('test_job', '{"a":1}') is not null,
   'work can be enqueued');
 
