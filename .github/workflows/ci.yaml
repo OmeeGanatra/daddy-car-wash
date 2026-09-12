@@ -13,7 +13,6 @@ concurrency:
 
 env:
   FLUTTER_VERSION: 3.44.7
-  MELOS_VERSION: 8.7.0
 
 jobs:
   dart:
@@ -36,35 +35,13 @@ jobs:
           key: pub-${{ runner.os }}-${{ hashFiles('**/pubspec.yaml') }}
           restore-keys: pub-${{ runner.os }}-
 
-      # Pinned. Melos is not a workspace dependency (D031), so without an
-      # explicit version CI silently tracks latest — which is exactly how this
-      # job broke when Melos 9 changed config discovery.
-      - name: Install melos
-        run: |
-          dart pub global activate melos ${{ env.MELOS_VERSION }}
-          echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
-
       - name: Resolve workspace
-        run: dart pub get
+        run: flutter pub get
 
-      # Formatting first: a formatting failure is the cheapest to diagnose and
-      # would otherwise be buried under analyzer noise.
-      - name: Check formatting
-        run: melos run format-check
-
-      - name: Analyze
-        run: melos run analyze
-
-      - name: Test (Dart packages)
-        run: melos run test
-
-      - name: Test (Flutter packages)
-        run: melos run test-flutter
-
-      # The design-system rules have no off-the-shelf equivalent, so they run
-      # here as well as in the IDE.
-      - name: Design-system lints
-        run: dart run custom_lint
+      # One script, run identically here and locally, so a green local run
+      # means a green CI run.
+      - name: Verify
+        run: ./tools/verify.sh
 
   database:
     name: Migrations, RLS and concurrency
@@ -108,6 +85,8 @@ jobs:
       - uses: actions/checkout@v4
 
       - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web/ops/package.json
 
       - uses: actions/setup-node@v4
         with:

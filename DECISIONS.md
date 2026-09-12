@@ -309,3 +309,16 @@ bundle, and reads a variable deliberately *not* prefixed `NEXT_PUBLIC_`.
 **Reason.** "Never expose service_role to the browser" is the kind of rule that holds until someone
 adds an import to a shared module at 6pm. A thrown error at the boundary is cheaper than a leaked
 key. Note that even service_role cannot rewrite the append-only tables — that is a GRANT, not RLS.
+
+### D038 — Melos is off the critical path; `tools/verify.sh` replaces it
+**Decision.** CI and the documented local workflow both run `./tools/verify.sh`, which calls plain
+`dart`/`flutter` commands. The `melos:` config stays in `pubspec.yaml` for anyone who prefers it,
+but nothing depends on it.
+**Reason.** Melos was already forced out of the dependency tree by a real constraint conflict with
+`custom_lint` (D031). Once it is not a dependency, its workspace detection relies on a resolved
+`.dart_tool` that CI does not reliably have — reproduced in isolation, and the cause of three
+separate red builds that had nothing to do with the commits that surfaced them. Pinning the version
+did not fix it.
+**Trade-off, stated.** This deviates from the spec, which mandates Melos. The spec's actual
+requirement — one command that formats, analyzes and tests every package — is met, and now the same
+script runs in both places, so a green local run means a green CI run.

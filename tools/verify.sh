@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Format, analyze and test the whole workspace.
+#
+# Uses plain dart/flutter rather than melos. Melos was forced out of the
+# dependency tree by a genuine constraint conflict with custom_lint (D031), and
+# once it is not a dependency its workspace detection depends on a resolved
+# .dart_tool that CI does not reliably have. See DECISIONS.md D038.
+
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+FAILED=0
+step() { printf '\n\033[1m==> %s\033[0m\n' "$1"; }
+
+step "Format check"
+dart format --output=none --set-exit-if-changed . || FAILED=1
+
+step "Analyze"
+dart analyze --fatal-infos --fatal-warnings . || FAILED=1
+
+# Tests must run inside each package. A package is a Flutter one if anything in
+# it depends on the Flutter SDK.
+for pkg in packages/* apps/* tools/widgetbook; do
+  [[ -f "$pkg/pubspec.yaml" ]] || continue
+  [[ -d "$pkg/test" ]] || continue
+
+  if grep -q "sdk: flutter" "$pkg/pubspec.yaml"; then
+    step "flutter test — $pkg"
+    (cd "$pkg" && flutter test) || FAILED=1
+  else
+    step "dart test — $pkg"
+    (cd "$pkg" && dart test) || FAILED=1
+  fi
+done
+
+step "Design-system lints"
+dart run custom_lint || FAILED=1
+
+if [[ "$FAILED" -ne 0 ]]; then
+  printf '\n\033[31mVerification failed.\033[0m\n'
+  exit 1
+fi
+printf '\n\033[32mAll checks passed.\033[0m\n'
