@@ -1,6 +1,7 @@
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/src/auth/auth_service.dart';
 import 'package:dcw_data/src/models/address.dart';
+import 'package:dcw_data/src/models/booking.dart';
 import 'package:dcw_data/src/models/catalog.dart';
 import 'package:dcw_data/src/models/profile.dart';
 import 'package:dcw_data/src/models/vehicle.dart';
@@ -255,4 +256,43 @@ final FutureProviderFamily<List<BookingSlot>, String> slotsForZoneProvider =
           .watch(bookingRepositoryProvider)
           .slotsFor(zoneId);
       return result.fold((slots) => slots, (failure) => throw failure);
+    });
+
+/// Runtime configuration, read from `app_config`.
+///
+/// Policy values live in the database rather than in the bundle so ops can
+/// change a cancellation window or a lead time without shipping to two app
+/// stores. The defaults here are a fallback for a cold start, not a source of
+/// truth.
+final FutureProvider<Map<String, dynamic>> appConfigProvider =
+    FutureProvider<Map<String, dynamic>>((ref) async {
+      final rows = await ref
+          .watch(supabaseClientProvider)
+          .from('app_config')
+          .select('key, value');
+      return {
+        for (final row in rows) row['key'] as String: row['value'],
+      };
+    });
+
+/// Minimum notice before a slot can be booked.
+final Provider<Duration> bookingLeadTimeProvider = Provider<Duration>((ref) {
+  final config = ref.watch(appConfigProvider).value;
+  final minutes = config?['booking_lead_time_minutes'];
+  return Duration(minutes: minutes is int ? minutes : 60);
+});
+
+/// The caller's bookings, newest first.
+final FutureProvider<List<Booking>> myBookingsProvider =
+    FutureProvider<List<Booking>>((ref) async {
+      ref.watch(authStateProvider);
+      final result = await ref.watch(bookingRepositoryProvider).listMine();
+      return result.fold((bookings) => bookings, (failure) => throw failure);
+    });
+
+/// One booking.
+final FutureProviderFamily<Booking, String> bookingByIdProvider =
+    FutureProvider.family<Booking, String>((ref, id) async {
+      final result = await ref.watch(bookingRepositoryProvider).byId(id);
+      return result.fold((booking) => booking, (failure) => throw failure);
     });

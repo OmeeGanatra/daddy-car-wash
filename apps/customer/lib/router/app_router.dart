@@ -3,6 +3,8 @@ import 'package:customer/features/addresses/addresses_screen.dart';
 import 'package:customer/features/auth/otp_screen.dart';
 import 'package:customer/features/auth/phone_screen.dart';
 import 'package:customer/features/auth/profile_screen.dart';
+import 'package:customer/features/booking/booking_funnel_screen.dart';
+import 'package:customer/features/bookings/booking_detail_screen.dart';
 import 'package:customer/features/home/home_screen.dart';
 import 'package:customer/features/onboarding/onboarding_screen.dart';
 import 'package:customer/features/vehicles/add_vehicle_screen.dart';
@@ -18,6 +20,13 @@ import 'package:go_router/go_router.dart';
 ///
 /// A typed Notifier rather than StateProvider, which Riverpod 3 removed.
 /// Overridden at app start from persisted storage.
+/// Locations a resolved session must leave: the sign-in screens, the profile
+/// step, and the splash it was parked on while resolving.
+bool _isTransient(String location) =>
+    Routes.publicRoutes.contains(location) ||
+    location == Routes.profile ||
+    location == Routes.splash;
+
 class HasSeenOnboarding extends Notifier<bool> {
   @override
   bool build() => false;
@@ -67,11 +76,11 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
           // shell to someone who has not told us their name yet.
           return location == Routes.profile ? null : Routes.profile;
         case SessionStage.ready:
-          // A signed-in user has no business back on the sign-in screens.
-          return Routes.publicRoutes.contains(location) ||
-                  location == Routes.profile
-              ? Routes.home
-              : null;
+          // A signed-in user has no business on the sign-in screens — nor on
+          // the splash, which is where they were parked while the session
+          // resolved. Omitting splash here strands them there forever, since
+          // nothing else ever redirects away from it.
+          return _isTransient(location) ? Routes.home : null;
       }
     },
     routes: [
@@ -98,6 +107,15 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.home,
         builder: (context, state) => const HomeScreen(),
+      ),
+      GoRoute(
+        path: Routes.book,
+        builder: (context, state) => const BookingFunnelScreen(),
+      ),
+      GoRoute(
+        path: '${Routes.bookings}/:id',
+        builder: (context, state) =>
+            BookingDetailScreen(bookingId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: Routes.addresses,

@@ -12,6 +12,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// environment, so an entry point cannot be built against the wrong backend by
 /// forgetting a --dart-define.
 Future<void> bootstrap(DcwFlavor flavor) async {
+  // Everything runs inside the guarded zone, binding initialisation included.
+  // Initialising the binding in one zone and calling runApp in another makes
+  // zone-specific configuration — which is to say our error handling — apply
+  // inconsistently, and Flutter warns about exactly that.
+  await runZonedGuarded(
+    () => _run(flavor),
+    (error, stack) {
+      debugPrintStack(stackTrace: stack, label: error.toString());
+    },
+  );
+}
+
+Future<void> _run(DcwFlavor flavor) async {
   WidgetsFlutterBinding.ensureInitialized();
 
   final config = DcwConfig(
@@ -36,29 +49,25 @@ Future<void> bootstrap(DcwFlavor flavor) async {
     return;
   }
 
-  final client = await DcwBackend.initialize(config);
+  // The auth service is created first because the Supabase client needs its
+  // token callback: Postgres validates the JWT and resolves RLS from its
+  // `sub`. Firebase plugs into the same callback, so none of this wiring
+  // changes when the real provider replaces the dev one.
+  final authService = _authServiceFor(config);
+  final client = await DcwBackend.initialize(
+    config,
+    accessToken: () async => (await authService.idToken()).valueOrNull,
+  );
 
-  // Firebase phone auth is not reachable until the project's Authentication
-  // section has been initialised in the console. Until then the flow runs
-  // against the fake, which behaves identically from the app's point of view —
-  // so the screens, routing and rate limiting are all exercised for real.
-  // Swapped for the Firebase implementation in one line; see DECISIONS.md D041.
-  final authService = FakeAuthService();
-
-  runZonedGuarded(
-    () => runApp(
-      ProviderScope(
-        overrides: [
-          configProvider.overrideWithValue(config),
-          supabaseClientProvider.overrideWithValue(client),
-          authServiceProvider.overrideWithValue(authService),
-        ],
-        child: const CustomerApp(),
-      ),
+  runApp(
+    ProviderScope(
+      overrides: [
+        configProvider.overrideWithValue(config),
+        supabaseClientProvider.overrideWithValue(client),
+        authServiceProvider.overrideWithValue(authService),
+      ],
+      child: const CustomerApp(),
     ),
-    (error, stack) {
-      debugPrintStack(stackTrace: stack, label: error.toString());
-    },
   );
 }
 
@@ -86,4 +95,22 @@ class _MisconfiguredApp extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Which authentication provider a build uses.
+///
+/// Dev signs in as a seeded profile so the whole app is exercisable against a
+/// real local database; without a token the client is `anon`, RLS hides
+/// everything, and every screen renders its empty state. Staging and prod get
+/// the fake until the Firebase console is initialised (D041), and the real
+/// provider after that — a one-line change here.
+AuthService _authServiceFor(DcwConfig config) {
+  if (config.flavor == DcwFlavor.dev) {
+    return LocalDevAuthService(
+      flavor: config.flavor,
+      firebaseUid: 'fb_seed_customer_00000001',
+      phone: '+919876510001',
+    );
+  }
+  return FakeAuthService();
 }

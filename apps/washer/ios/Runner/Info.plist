@@ -66,5 +66,15 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<!-- iOS blocks cleartext HTTP by default, which silently stalls every
+	     request to a local Supabase stack rather than reporting an error.
+	     NSAllowsLocalNetworking permits local-network connections ONLY; it
+	     does not open arbitrary cleartext to the internet. See DECISIONS.md
+	     D044. -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 </dict>
 </plist>

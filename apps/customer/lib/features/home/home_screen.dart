@@ -75,6 +75,14 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: DcwSpacing.xxl),
                 DcwButton(
+                  label: 'Book a wash',
+                  onPressed: () => context.push(Routes.book),
+                  size: DcwButtonSize.lg,
+                  icon: Icons.local_car_wash_rounded,
+                  isFullWidth: true,
+                ),
+                const SizedBox(height: DcwSpacing.md),
+                DcwButton(
                   label: 'Your vehicles',
                   onPressed: () => context.push(Routes.vehicles),
                   variant: DcwButtonVariant.secondary,

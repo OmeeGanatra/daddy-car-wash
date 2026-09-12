@@ -11,6 +11,8 @@ abstract final class Routes {
   static const home = '/';
   static const vehicles = '/vehicles';
   static const addVehicle = '/vehicles/add';
+  static const book = '/book';
+  static const bookings = '/bookings';
   static const addresses = '/addresses';
   static const addAddress = '/addresses/add';
 

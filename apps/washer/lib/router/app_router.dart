@@ -36,11 +36,9 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
           // told why rather than meeting an empty list.
           return location == Routes.status ? null : Routes.status;
         case WasherStage.ready:
-          return Routes.publicRoutes.contains(location) ||
-                  location == Routes.profile ||
-                  location == Routes.status
-              ? Routes.jobs
-              : null;
+          // Splash included: it is where the washer was parked while the
+          // session resolved, and nothing else redirects away from it.
+          return _isTransient(location) ? Routes.jobs : null;
       }
     },
     routes: [
@@ -71,6 +69,13 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
     ],
   );
 });
+
+/// Locations a cleared washer must leave.
+bool _isTransient(String location) =>
+    Routes.publicRoutes.contains(location) ||
+    location == Routes.profile ||
+    location == Routes.status ||
+    location == Routes.splash;
 
 class _StageListenable extends ChangeNotifier {
   _StageListenable(this._ref) {

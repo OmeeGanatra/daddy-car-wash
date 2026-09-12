@@ -35,7 +35,8 @@ select
   (array['Home','Work','Parents'])[n],
   (array['A-','B-','C-'])[n] || (100 + c * n) || ', ' ||
     (array['Sunrise Apartments','Orchid Towers','Sea Breeze CHS'])[n],
-  (array['Near D-Mart','Opposite Metro station','Behind the temple'])[n],
+  -- No leading 'Near': Address.singleLine already prefixes 'near'.
+  (array['D-Mart','the Metro station','the temple'])[n],
   'Mumbai', 'Maharashtra',
   (array['400080','400076','400005'])[((c + n) % 3) + 1],
   st_point(

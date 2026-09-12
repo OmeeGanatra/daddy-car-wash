@@ -8,11 +8,20 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// an app that will eventually bypass a repository.
 abstract final class DcwBackend {
   /// Brings up the Supabase client for [config] and returns it.
-  static Future<SupabaseClient> initialize(DcwConfig config) async {
+  ///
+  /// [accessToken] supplies the caller's JWT on every request. This is the
+  /// third-party auth hook: Postgres validates the token and resolves RLS from
+  /// its `sub`. Firebase plugs into exactly this callback, so the wiring does
+  /// not change when the real provider replaces the dev one.
+  static Future<SupabaseClient> initialize(
+    DcwConfig config, {
+    Future<String?> Function()? accessToken,
+  }) async {
     await Supabase.initialize(
       url: config.supabaseUrl,
       // The publishable key is public by design and defended by RLS. See D019.
       publishableKey: config.supabasePublishableKey,
+      accessToken: accessToken,
     );
     return Supabase.instance.client;
   }

@@ -22,7 +22,7 @@ class SupabaseVehicleRepository implements VehicleRepository {
         .from('vehicles')
         .select()
         .order('is_default', ascending: false)
-        .order('created_at');
+        .order('created_at', ascending: true);
     return rows.map(Vehicle.fromJson).toList();
   });
 

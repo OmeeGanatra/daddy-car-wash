@@ -378,3 +378,26 @@ the console is enabled — which is also when D025's hosted-Supabase dependency 
 **Reason.** Not a choice — the API changed. Recorded because both produce confusing errors
 (`AsyncValue<InvalidType>` rather than "this getter is gone"), and the next person to hit them
 should not have to re-derive the cause.
+
+### D043 — A dev-only auth service that mints a local Supabase JWT
+**Decision.** `LocalDevAuthService` signs the dev build in as a seeded profile and mints an HS256
+token the local stack accepts. Wired through `DcwBackend.initialize(accessToken:)` — the same hook
+Firebase will use.
+**Reason.** Without a token the client is `anon`, RLS hides everything, and every screen renders its
+empty state. That tells you nothing about whether a screen works, and it made the whole booking
+funnel unexercisable before Firebase Auth exists.
+**Why it is not a hole.** The token is signed with Supabase's well-known *local development*
+secret, which no deployed environment uses, so a token minted here is worthless anywhere else. The
+constructor throws outside the dev flavor regardless.
+
+### D044 — iOS needs `NSAllowsLocalNetworking` to reach a local Supabase
+**Decision.** Both apps' `Info.plist` declare `NSAllowsLocalNetworking`.
+**Reason.** iOS blocks cleartext HTTP by default and does so *silently* — the request simply never
+completes, with no error in the log, which reads exactly like a hung future. The key permits
+local-network connections only; it does not open arbitrary cleartext to the internet.
+
+### D045 — `.order()` in supabase_dart defaults to DESCENDING
+**Decision.** Every `.order()` call passes `ascending:` explicitly.
+**Reason.** The default is descending, not ascending. It listed a day's booking slots backwards —
+3pm first, 8am last — which looked like a sorting bug in our code and was not. Recorded because the
+next person will hit it too.

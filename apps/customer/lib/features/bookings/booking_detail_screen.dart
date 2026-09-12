@@ -1,0 +1,185 @@
+import 'package:dcw_core/dcw_core.dart';
+import 'package:dcw_data/dcw_data.dart';
+import 'package:dcw_ui/dcw_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// A single booking, and the confirmation a customer lands on after booking.
+class BookingDetailScreen extends ConsumerWidget {
+  const BookingDetailScreen({required this.bookingId, super.key});
+
+  final String bookingId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colors = context.colors;
+    final booking = ref.watch(bookingByIdProvider(bookingId));
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Your booking')),
+      body: DcwAsyncView(
+        isLoading: booking.isLoading,
+        hasError: booking.hasError,
+        isEmpty: false,
+        loading: (context) => const Padding(
+          padding: EdgeInsets.all(DcwSpacing.lg),
+          child: Column(
+            children: [
+              DcwShimmer(height: 88),
+              SizedBox(height: DcwSpacing.lg),
+              DcwShimmer(height: 200),
+            ],
+          ),
+        ),
+        error: (context) => DcwErrorState(
+          title: 'Could not load this booking',
+          onRetry: () => ref.invalidate(bookingByIdProvider(bookingId)),
+        ),
+        empty: (context) => const SizedBox.shrink(),
+        loaded: (context) {
+          final b = booking.value!;
+          return ListView(
+            padding: const EdgeInsets.all(DcwSpacing.lg),
+            children: [
+              _Header(booking: b),
+              const SizedBox(height: DcwSpacing.xl),
+
+              // The stored snapshot, rendered from the same columns the
+              // database holds — so what a customer sees here is literally
+              // what was agreed, not a recomputation.
+              Text('Price', style: context.text.headingSmall),
+              const SizedBox(height: DcwSpacing.sm),
+              DcwPriceRow(
+                label: b.serviceName ?? 'Wash',
+                amount: b.basePricePaise,
+              ),
+              if (b.addonsPricePaise.isPositive)
+                DcwPriceRow(label: 'Add-ons', amount: b.addonsPricePaise),
+              if (b.travelFeePaise.isPositive)
+                DcwPriceRow(label: 'Travel fee', amount: b.travelFeePaise),
+              if (b.surgeUpliftPaise.isPositive)
+                DcwPriceRow(
+                  label: 'Surge',
+                  amount: b.surgeUpliftPaise,
+                  caption:
+                      '${(b.surgeMultiplierBps / 10000).toStringAsFixed(1)}x',
+                  style: DcwPriceRowStyle.subtle,
+                ),
+              if (b.discountPaise.isPositive)
+                DcwPriceRow(
+                  label: 'Coupon',
+                  amount: b.discountPaise,
+                  style: DcwPriceRowStyle.discount,
+                ),
+              Divider(color: colors.border),
+              DcwPriceRow(
+                label: 'Subtotal',
+                amount: b.subtotalPaise,
+                style: DcwPriceRowStyle.subtle,
+              ),
+              DcwPriceRow(
+                label: 'GST @${(b.gstRateBps / 100).toStringAsFixed(0)}%',
+                amount: b.gstPaise,
+                style: DcwPriceRowStyle.subtle,
+                showExactPaise: true,
+              ),
+              if (b.roundOffPaise.isPositive)
+                DcwPriceRow(
+                  label: 'Round off',
+                  amount: b.roundOffPaise,
+                  style: DcwPriceRowStyle.subtle,
+                  showExactPaise: true,
+                ),
+              DcwPriceRow(
+                label: 'Total',
+                amount: b.totalPaise,
+                style: DcwPriceRowStyle.total,
+              ),
+
+              if (b.needsPayment) ...[
+                const SizedBox(height: DcwSpacing.xl),
+                Container(
+                  padding: const EdgeInsets.all(DcwSpacing.lg),
+                  decoration: BoxDecoration(
+                    color: colors.onWarning,
+                    borderRadius: DcwRadius.allMd,
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.info_outline_rounded, color: colors.warning),
+                      const SizedBox(width: DcwSpacing.md),
+                      Expanded(
+                        child: Text(
+                          'Payment is not wired up yet — that is the next '
+                          'milestone. Your booking is held.',
+                          style: context.text.bodySmall.copyWith(
+                            color: colors.warning,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({required this.booking});
+
+  final Booking booking;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Container(
+      padding: const EdgeInsets.all(DcwSpacing.lg),
+      decoration: BoxDecoration(
+        color: colors.surfaceSunken,
+        borderRadius: DcwRadius.allLg,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                booking.status == BookingStatus.confirmed
+                    ? Icons.check_circle_rounded
+                    : Icons.schedule_rounded,
+                color: booking.status == BookingStatus.confirmed
+                    ? colors.success
+                    : colors.warning,
+              ),
+              const SizedBox(width: DcwSpacing.sm),
+              Text(booking.statusLabel, style: context.text.headingSmall),
+            ],
+          ),
+          const SizedBox(height: DcwSpacing.md),
+          Text(
+            booking.bookingCode,
+            style: context.text.mono.copyWith(color: colors.textSecondary),
+          ),
+          if (booking.vehicleLabel != null) ...[
+            const SizedBox(height: DcwSpacing.xs),
+            Text(booking.vehicleLabel!, style: context.text.bodyMedium),
+          ],
+          if (booking.addressLine != null) ...[
+            const SizedBox(height: DcwSpacing.xs),
+            Text(
+              booking.addressLine!,
+              style: context.text.bodySmall.copyWith(
+                color: colors.textSecondary,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}

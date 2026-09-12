@@ -1,4 +1,5 @@
 import 'package:dcw_core/dcw_core.dart';
+import 'package:dcw_data/src/models/booking.dart';
 import 'package:dcw_data/src/models/catalog.dart';
 import 'package:dcw_data/src/models/quote.dart';
 import 'package:dcw_data/src/repositories/error_mapping.dart';
@@ -30,6 +31,12 @@ abstract interface class BookingRepository {
     required DateTime scheduledStart,
     String? couponCode,
   });
+
+  /// The caller's bookings, newest first.
+  Future<Result<List<Booking>>> listMine();
+
+  /// One booking.
+  Future<Result<Booking>> byId(String id);
 
   /// Creates the booking. Returns its id, code and the snapshot that was
   /// stored, which the caller can compare against what it displayed.
@@ -140,11 +147,65 @@ class SupabaseBookingRepository implements BookingRepository {
             .eq('zone_id', zoneId)
             .gte('slot_date', Ist.dateKey(today))
             .lt('slot_date', Ist.dateKey(until))
-            .order('slot_date')
-            .order('start_time');
+            // ascending is explicit everywhere: supabase_dart's .order()
+            // defaults to DESCENDING, which silently listed the day's slots
+            // backwards — 3pm first, 8am last.
+            .order('slot_date', ascending: true)
+            .order('start_time', ascending: true);
 
         return rows.map(BookingSlot.fromJson).toList();
       });
+
+  /// Joined so a list row can name the service and vehicle without a second
+  /// round trip per booking.
+  static const _columns = '''
+    id, booking_code, status, scheduled_start, scheduled_end,
+    payment_mode, payment_status, customer_notes, rating,
+    base_price_paise, addons_price_paise, travel_fee_paise,
+    surge_uplift_paise, discount_paise, subtotal_paise, gst_paise,
+    round_off_paise, total_paise, surge_multiplier_bps, gst_rate_bps,
+    services(name), vehicles(make, model), addresses(label, line1, city)
+  ''';
+
+  Booking _toBooking(Map<String, dynamic> row) {
+    final service = row['services'] as Map<String, dynamic>?;
+    final vehicle = row['vehicles'] as Map<String, dynamic>?;
+    final address = row['addresses'] as Map<String, dynamic>?;
+    return Booking.fromJson({
+      ...row,
+      'service_name': service?['name'],
+      'vehicle_label': vehicle == null
+          ? null
+          : '${vehicle['make']} ${vehicle['model']}',
+      'address_line': address == null
+          ? null
+          : [
+              address['label'],
+              address['line1'],
+              address['city'],
+            ].whereType<String>().join(', '),
+    });
+  }
+
+  @override
+  Future<Result<List<Booking>>> listMine() => guard(() async {
+    final rows = await _client
+        .from('bookings')
+        .select(_columns)
+        .order('scheduled_start', ascending: false)
+        .limit(20);
+    return rows.map(_toBooking).toList();
+  });
+
+  @override
+  Future<Result<Booking>> byId(String id) => guard(() async {
+    final row = await _client
+        .from('bookings')
+        .select(_columns)
+        .eq('id', id)
+        .single();
+    return _toBooking(row);
+  });
 
   @override
   Future<Result<Quote>> quote({

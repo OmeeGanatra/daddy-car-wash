@@ -9,6 +9,7 @@ environment:
   flutter: ">=3.44.0"
 
 dependencies:
+  crypto: ^3.0.6
   dcw_core:
     path: ../dcw_core
   flutter:

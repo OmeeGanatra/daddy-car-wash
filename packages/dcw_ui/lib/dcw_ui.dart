@@ -9,6 +9,7 @@ export 'src/components/dcw_button.dart';
 export 'src/components/dcw_countdown_ring.dart';
 export 'src/components/dcw_otp_field.dart';
 export 'src/components/dcw_price_row.dart';
+export 'src/components/dcw_service_card.dart';
 export 'src/components/dcw_slot_chip.dart';
 export 'src/components/dcw_splash.dart';
 export 'src/components/dcw_text_field.dart';
