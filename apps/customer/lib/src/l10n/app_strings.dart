@@ -1975,6 +1975,54 @@ abstract class AppStrings {
   /// In en, this message translates to:
   /// **'Cash is not available for this booking.'**
   String get errorCodNotAllowed;
+
+  /// No description provided for @commonRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get commonRemove;
+
+  /// No description provided for @commonKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get commonKeep;
+
+  /// No description provided for @addressesRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this address?'**
+  String get addressesRemoveTitle;
+
+  /// No description provided for @addressesRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Washes you have already had keep it. It will not be offered when you book again.'**
+  String get addressesRemoveBody;
+
+  /// No description provided for @vehiclesRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this car?'**
+  String get vehiclesRemoveTitle;
+
+  /// No description provided for @vehiclesRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Washes you have already had keep it. It will not be offered when you book again.'**
+  String get vehiclesRemoveBody;
+
+  /// No description provided for @errorInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'A booking that has not finished still needs this. Cancel or finish it first.'**
+  String get errorInUse;
+
+  /// No description provided for @removeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not remove that. Try again.'**
+  String get removeFailed;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

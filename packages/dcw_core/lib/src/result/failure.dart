@@ -159,6 +159,14 @@ final class ConflictFailure extends DcwFailure {
     : code = 'conflict.illegal_transition',
       messageKey = 'errorIllegalTransition';
 
+  /// The row is referenced by something still running.
+  ///
+  /// The only conflict in this list a customer can clear themselves, by
+  /// waiting for the wash or cancelling it.
+  const ConflictFailure.inUse()
+    : code = 'conflict.in_use',
+      messageKey = 'errorInUse';
+
   const ConflictFailure.couponExhausted()
     : code = 'conflict.coupon_exhausted',
       messageKey = 'errorCouponExhausted';

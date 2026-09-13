@@ -1063,4 +1063,31 @@ class AppStringsEn extends AppStrings {
 
   @override
   String get errorCodNotAllowed => 'Cash is not available for this booking.';
+
+  @override
+  String get commonRemove => 'Remove';
+
+  @override
+  String get commonKeep => 'Keep it';
+
+  @override
+  String get addressesRemoveTitle => 'Remove this address?';
+
+  @override
+  String get addressesRemoveBody =>
+      'Washes you have already had keep it. It will not be offered when you book again.';
+
+  @override
+  String get vehiclesRemoveTitle => 'Remove this car?';
+
+  @override
+  String get vehiclesRemoveBody =>
+      'Washes you have already had keep it. It will not be offered when you book again.';
+
+  @override
+  String get errorInUse =>
+      'A booking that has not finished still needs this. Cancel or finish it first.';
+
+  @override
+  String get removeFailed => 'Could not remove that. Try again.';
 }

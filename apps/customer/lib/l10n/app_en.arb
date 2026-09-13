@@ -510,5 +510,13 @@
   "errorPaymentDeclined": "That payment did not go through. Nothing has been charged.",
   "errorPaymentCancelled": "The payment was cancelled.",
   "errorPaymentVerification": "We could not verify that payment. If money has left your account, contact support and we will trace it.",
-  "errorCodNotAllowed": "Cash is not available for this booking."
+  "errorCodNotAllowed": "Cash is not available for this booking.",
+  "commonRemove": "Remove",
+  "commonKeep": "Keep it",
+  "addressesRemoveTitle": "Remove this address?",
+  "addressesRemoveBody": "Washes you have already had keep it. It will not be offered when you book again.",
+  "vehiclesRemoveTitle": "Remove this car?",
+  "vehiclesRemoveBody": "Washes you have already had keep it. It will not be offered when you book again.",
+  "errorInUse": "A booking that has not finished still needs this. Cancel or finish it first.",
+  "removeFailed": "Could not remove that. Try again."
 }

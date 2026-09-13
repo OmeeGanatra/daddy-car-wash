@@ -103,6 +103,10 @@ DcwFailure _fromPostgrest(PostgrestException error) {
       return const ConflictFailure.illegalTransition();
     case '23503':
       return const NotFoundFailure('related record');
+    // object_in_use, raised when something still running references the row —
+    // an address a washer is on the way to, or the car being washed.
+    case '55006':
+      return const ConflictFailure.inUse();
     // PL/pgSQL's no_data_found. Raised by create_booking when a slot is taken
     // and by every washer RPC for a job that is not the caller's — both of
     // which were reaching the user as "something went wrong" before this.

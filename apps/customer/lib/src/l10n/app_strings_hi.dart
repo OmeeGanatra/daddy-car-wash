@@ -1058,4 +1058,31 @@ class AppStringsHi extends AppStrings {
   @override
   String get errorCodNotAllowed =>
       'इस बुकिंग के लिए नकद भुगतान उपलब्ध नहीं है।';
+
+  @override
+  String get commonRemove => 'हटाएँ';
+
+  @override
+  String get commonKeep => 'रहने दें';
+
+  @override
+  String get addressesRemoveTitle => 'यह पता हटाएँ?';
+
+  @override
+  String get addressesRemoveBody =>
+      'पहले हो चुकी वॉश में यह बना रहेगा। अगली बार बुक करते समय यह नहीं दिखेगा।';
+
+  @override
+  String get vehiclesRemoveTitle => 'यह गाड़ी हटाएँ?';
+
+  @override
+  String get vehiclesRemoveBody =>
+      'पहले हो चुकी वॉश में यह बनी रहेगी। अगली बार बुक करते समय यह नहीं दिखेगी।';
+
+  @override
+  String get errorInUse =>
+      'एक बुकिंग अभी चल रही है जिसे इसकी ज़रूरत है। पहले उसे पूरा करें या रद्द करें।';
+
+  @override
+  String get removeFailed => 'यह हटाया नहीं जा सका। फिर कोशिश करें।';
 }

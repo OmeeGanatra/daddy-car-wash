@@ -149,6 +149,8 @@ class FakeAddressRepository implements AddressRepository {
 
   @override
   Future<Result<void>> softDelete(String id) async {
+    final failure = _takeFailure();
+    if (failure != null) return Result.err(failure);
     _addresses.removeWhere((a) => a.id == id);
     return const Result.ok(null);
   }
@@ -217,6 +219,8 @@ class FakeVehicleRepository implements VehicleRepository {
 
   @override
   Future<Result<void>> softDelete(String id) async {
+    final failure = _takeFailure();
+    if (failure != null) return Result.err(failure);
     _vehicles.removeWhere((v) => v.id == id);
     return const Result.ok(null);
   }

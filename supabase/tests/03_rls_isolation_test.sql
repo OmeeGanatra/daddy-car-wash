@@ -2,7 +2,7 @@
 -- catalogue. Every policy the spec names gets a positive and a negative case.
 
 begin;
-select plan(19);
+select plan(25);
 
 -- ---- fixtures (inserted as superuser, before any role switch) -------------
 insert into profiles (id, firebase_uid, phone, full_name, role) values
@@ -232,6 +232,71 @@ select ok(
   ),
   'only a first name, because the surname is somebody''s and recognising a '
   'stranger at your gate does not need it');
+
+-- =========================================================================
+-- Removing an address or a vehicle
+-- =========================================================================
+-- Soft deletes, so nothing referential breaks — the row stays and the booking
+-- still resolves it. What would break is the person: deleting the address a
+-- washer is driving to, and then asking that washer to deliver to it, reads
+-- as a bug from every side at once.
+set local role authenticated;
+set local request.jwt.claims =
+  '{"sub":"fb_asha_0000000000000000","role":"authenticated"}';
+
+select throws_ok(
+  $$ update addresses set deleted_at = now()
+      where id = 'e0000000-0000-0000-0000-000000000001' $$,
+  '55006',
+  null,
+  'an address a live booking needs cannot be removed'
+);
+
+select throws_ok(
+  $$ update vehicles set deleted_at = now()
+      where id = 'f0000000-0000-0000-0000-000000000001' $$,
+  '55006',
+  null,
+  'nor the car that is about to be washed'
+);
+
+-- Renaming is not removing.
+select lives_ok(
+  $$ update addresses set label = 'Home again'
+      where id = 'e0000000-0000-0000-0000-000000000001' $$,
+  'but the address can still be edited while it is in use'
+);
+
+reset role;
+-- Cancelled rather than completed: an earlier case in this file assigns this
+-- booking, and assigned -> completed is not a legal move. Terminal is what
+-- matters here, not which terminal.
+update bookings set status = 'cancelled_by_ops'
+ where id = '33330000-0000-0000-0000-000000000001';
+
+set local role authenticated;
+set local request.jwt.claims =
+  '{"sub":"fb_asha_0000000000000000","role":"authenticated"}';
+
+select lives_ok(
+  $$ update addresses set deleted_at = now()
+      where id = 'e0000000-0000-0000-0000-000000000001' $$,
+  'once the booking is over the address can go — history keeps pointing at '
+  'the row it always did'
+);
+
+select lives_ok(
+  $$ update vehicles set deleted_at = now()
+      where id = 'f0000000-0000-0000-0000-000000000001' $$,
+  'and so can the car'
+);
+
+-- Soft, not hard: the row has to survive or the completed booking that points
+-- at it loses its address.
+select is(
+  (select count(*)::int from addresses
+    where id = 'e0000000-0000-0000-0000-000000000001'),
+  1, 'a removed address is still there for the bookings that used it');
 
 reset role;
 

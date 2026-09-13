@@ -1,3 +1,4 @@
+import 'package:customer/features/settings/remove_sheet.dart';
 import 'package:customer/router/routes.dart';
 import 'package:customer/src/l10n/app_strings.dart';
 import 'package:dcw_data/dcw_data.dart';
@@ -69,6 +70,24 @@ class VehiclesScreen extends ConsumerWidget {
                       .makeDefault(vehicle.id);
                   ref.invalidate(myVehiclesProvider);
                 },
+                // Deliberately not a swipe: a swipe that deletes is a swipe
+                // somebody makes by accident while scrolling.
+                trailing: IconButton(
+                  icon: const Icon(Icons.delete_outline_rounded),
+                  color: context.colors.textSecondary,
+                  tooltip: s.commonRemove,
+                  onPressed: () async {
+                    final removed = await RemoveSheet.show(
+                      context,
+                      title: s.vehiclesRemoveTitle,
+                      body: s.vehiclesRemoveBody,
+                      remove: () => ref
+                          .read(vehicleRepositoryProvider)
+                          .softDelete(vehicle.id),
+                    );
+                    if (removed) ref.invalidate(myVehiclesProvider);
+                  },
+                ),
               );
             },
           );

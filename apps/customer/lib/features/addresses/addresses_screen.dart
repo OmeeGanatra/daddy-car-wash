@@ -1,3 +1,4 @@
+import 'package:customer/features/settings/remove_sheet.dart';
 import 'package:customer/router/routes.dart';
 import 'package:customer/src/l10n/app_strings.dart';
 import 'package:dcw_data/dcw_data.dart';
@@ -68,6 +69,17 @@ class AddressesScreen extends ConsumerWidget {
                       .makeDefault(address.id);
                   ref.invalidate(myAddressesProvider);
                 },
+                onRemove: () async {
+                  final removed = await RemoveSheet.show(
+                    context,
+                    title: s.addressesRemoveTitle,
+                    body: s.addressesRemoveBody,
+                    remove: () => ref
+                        .read(addressRepositoryProvider)
+                        .softDelete(address.id),
+                  );
+                  if (removed) ref.invalidate(myAddressesProvider);
+                },
               );
             },
           );
@@ -78,10 +90,15 @@ class AddressesScreen extends ConsumerWidget {
 }
 
 class _AddressCard extends StatelessWidget {
-  const _AddressCard({required this.address, required this.onMakeDefault});
+  const _AddressCard({
+    required this.address,
+    required this.onMakeDefault,
+    required this.onRemove,
+  });
 
   final Address address;
   final VoidCallback onMakeDefault;
+  final VoidCallback onRemove;
 
   @override
   Widget build(BuildContext context) {
@@ -158,6 +175,14 @@ class _AddressCard extends StatelessWidget {
                 ),
                 if (address.isDefault)
                   Icon(Icons.check_circle_rounded, color: colors.brand),
+                // Deliberately not a swipe: a swipe that deletes is a swipe
+                // somebody makes by accident while scrolling.
+                IconButton(
+                  icon: const Icon(Icons.delete_outline_rounded),
+                  color: colors.textSecondary,
+                  tooltip: s.commonRemove,
+                  onPressed: onRemove,
+                ),
               ],
             ),
           ),

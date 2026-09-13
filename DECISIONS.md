@@ -1038,3 +1038,15 @@ exists to find, and `enqueue_payment_reconciliation` queued a provider check wit
 `payment_orders` (D120) has the id from the moment the checkout starts, which is exactly the window
 this covers. The separate abandoned-orders report went with it: reconciliation answers that question
 now, and an admin-only function nobody calls is dead code with a grant on it.
+
+### D124 — An address or a car can be removed, unless something needs it — 2026-09-13
+**Decision.** Both lists get a remove action behind a confirmation sheet. The server refuses the
+removal with `55006` while a non-terminal booking references the row; the app maps that to
+`ConflictFailure.inUse` and says what to do about it.
+**Reason.** `softDelete` was implemented on both repositories and called by nothing, so the lists
+could be added to and never pruned — they filled with sold cars and old flats that the booking
+funnel then made you scroll past. The guard is a trigger rather than a function the client calls,
+because `authenticated` holds UPDATE on both tables and would otherwise go straight around it. It
+allows terminal bookings: removal is soft, the row survives, and a customer who has moved should not
+have to keep last year's flat on their list forever. Not a swipe-to-delete — a swipe that deletes is
+a swipe somebody makes by accident while scrolling.
