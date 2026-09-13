@@ -44,6 +44,7 @@ void main() {
     WidgetTester tester, {
     required BookingStatus status,
     CheckoutLauncher? launch,
+    double textScale = 1.0,
   }) async {
     deps = TestDeps(profile: completeProfile());
     deps.bookings.seed(booking(status: status));
@@ -51,6 +52,7 @@ void main() {
       harness(
         const BookingDetailScreen(bookingId: 'b1'),
         deps: deps,
+        textScale: textScale,
         extraOverrides: [checkoutLauncherProvider.overrideWithValue(launch)],
       ),
     );
@@ -246,6 +248,26 @@ void main() {
 
       expect(find.text('Pay now'), findsOneWidget);
       expect(find.textContaining('did not go through'), findsNothing);
+    });
+
+    testWidgets('survives 200% text scale with a refusal showing', (
+      tester,
+    ) async {
+      // The refusal adds a line above the button, which is the state most
+      // likely to overflow.
+      await open(
+        tester,
+        status: BookingStatus.pendingPayment,
+        launch: checkout(const CheckoutRefused()).launch,
+        textScale: 2,
+      );
+      // At this scale the button is below the fold, and a scroll view does
+      // not build what it has not scrolled to.
+      await tester.scrollUntilVisible(find.text('Pay now'), 200);
+      await tester.tap(find.text('Pay now'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('a refused payment says so, and offers another go', (

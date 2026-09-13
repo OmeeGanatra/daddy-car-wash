@@ -147,4 +147,27 @@ void main() {
       expect(find.textContaining('has not finished'), findsOneWidget);
     });
   });
+
+  testWidgets('the sheet survives 200% text scale, refusal included', (
+    tester,
+  ) async {
+    // It overflowed the first time: the sheet was a fixed-height Column, and
+    // the refusal adds a line. A sheet that breaks when somebody has large
+    // text set is a sheet that breaks for the people most likely to be using
+    // large text.
+    deps = TestDeps(profile: completeProfile());
+    await deps.addresses.create(address);
+    await tester.pumpWidget(
+      harness(const AddressesScreen(), deps: deps, textScale: 2),
+    );
+    await deps.signIn(tester);
+    await tester.pumpAndSettle();
+
+    deps.addresses.nextFailure = const ConflictFailure.inUse();
+    await tapRemove(tester);
+    await tester.tap(find.text('Remove'));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+  });
 }

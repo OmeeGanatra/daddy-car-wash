@@ -4,6 +4,7 @@ import 'package:customer/features/map/tracking_map.dart';
 import 'package:customer/router/app_router.dart';
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/dcw_data.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -26,17 +27,21 @@ void main() {
   Future<void> open(
     WidgetTester tester, {
     List<Booking> seed = const [],
+    double textScale = 1.0,
   }) async {
     deps = TestDeps(profile: completeProfile());
     seed.forEach(deps.bookings.seed);
     await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: deps.containerWith([
-          // The carousel is not what these tests are about.
-          hasSeenOnboardingProvider.overrideWith(_Seen.new),
-          trackingMapBuilderProvider.overrideWithValue(null),
-        ]),
-        child: const CustomerApp(),
+      MediaQuery(
+        data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
+        child: UncontrolledProviderScope(
+          container: deps.containerWith([
+            // The carousel is not what these tests are about.
+            hasSeenOnboardingProvider.overrideWith(_Seen.new),
+            trackingMapBuilderProvider.overrideWithValue(null),
+          ]),
+          child: const CustomerApp(),
+        ),
       ),
     );
     await deps.signIn(tester);
@@ -143,6 +148,24 @@ void main() {
       await open(tester);
 
       expect(find.textContaining('Asha Menon'), findsOneWidget);
+    });
+  });
+
+  group('at 200% text scale', () {
+    // The bar is 56 high with a one-word label under a glyph, which is the
+    // shape most likely to overflow when somebody turns text up.
+    testWidgets('the bar and home survive it', (tester) async {
+      await open(tester, seed: [booking()], textScale: 2);
+
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('so does the account tab', (tester) async {
+      await open(tester, textScale: 2);
+      await tester.tap(find.text('Account'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
     });
   });
 

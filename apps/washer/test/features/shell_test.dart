@@ -1,4 +1,5 @@
 import 'package:dcw_core/dcw_core.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:washer/app.dart';
@@ -22,12 +23,16 @@ void main() {
   Future<void> open(
     WidgetTester tester, {
     WasherStatus status = WasherStatus.active,
+    double textScale = 1.0,
   }) async {
     deps = TestDeps(profile: completeProfile(), washer: washerWith(status));
     await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: deps.container,
-        child: const WasherApp(),
+      MediaQuery(
+        data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
+        child: UncontrolledProviderScope(
+          container: deps.container,
+          child: const WasherApp(),
+        ),
       ),
     );
     await deps.signIn(tester);
@@ -87,5 +92,16 @@ void main() {
 
     expect(find.text('Identity verified'), findsOneWidget);
     expect(find.text('Approved to work'), findsOneWidget);
+  });
+
+  testWidgets('survives 200% text scale', (tester) async {
+    // A 56-high bar with a one-word label under a glyph is the shape most
+    // likely to overflow when somebody turns text up — and a washer working
+    // outdoors is somebody likely to have turned it up.
+    await open(tester, textScale: 2);
+    await tester.tap(find.text('Account'));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
   });
 }
