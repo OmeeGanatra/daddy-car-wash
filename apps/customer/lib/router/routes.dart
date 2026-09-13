@@ -9,6 +9,7 @@ abstract final class Routes {
   static const otp = '/auth/otp';
   static const profile = '/auth/profile';
   static const home = '/';
+  static const account = '/account';
   static const vehicles = '/vehicles';
   static const addVehicle = '/vehicles/add';
   static const book = '/book';

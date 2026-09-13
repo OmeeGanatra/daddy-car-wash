@@ -7,6 +7,7 @@ library;
 
 export 'src/components/dcw_button.dart';
 export 'src/components/dcw_countdown_ring.dart';
+export 'src/components/dcw_nav_bar.dart';
 export 'src/components/dcw_otp_field.dart';
 export 'src/components/dcw_price_row.dart';
 export 'src/components/dcw_service_card.dart';

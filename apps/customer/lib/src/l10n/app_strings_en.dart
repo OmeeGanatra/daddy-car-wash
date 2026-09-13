@@ -1090,4 +1090,31 @@ class AppStringsEn extends AppStrings {
 
   @override
   String get removeFailed => 'Could not remove that. Try again.';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navBookings => 'Bookings';
+
+  @override
+  String get navAccount => 'Account';
+
+  @override
+  String get accountTitle => 'Your account';
+
+  @override
+  String get homeThere => 'there';
+
+  @override
+  String get homeNextWash => 'Your next wash';
+
+  @override
+  String get homeNoBookingTitle => 'No wash booked';
+
+  @override
+  String get homeNoBookingBody => 'Book one and we will come to your car.';
+
+  @override
+  String get homeQuickTitle => 'Quick actions';
 }

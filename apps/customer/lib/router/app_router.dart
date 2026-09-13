@@ -1,3 +1,4 @@
+import 'package:customer/features/account/account_screen.dart';
 import 'package:customer/features/addresses/add_address_screen.dart';
 import 'package:customer/features/addresses/addresses_screen.dart';
 import 'package:customer/features/auth/otp_screen.dart';
@@ -12,6 +13,7 @@ import 'package:customer/features/home/home_screen.dart';
 import 'package:customer/features/notifications/notification_settings_screen.dart';
 import 'package:customer/features/onboarding/onboarding_screen.dart';
 import 'package:customer/features/settings/language_screen.dart';
+import 'package:customer/features/shell/home_shell.dart';
 import 'package:customer/features/support/support_screen.dart';
 import 'package:customer/features/vehicles/add_vehicle_screen.dart';
 import 'package:customer/features/vehicles/vehicles_screen.dart';
@@ -134,18 +136,71 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
         path: Routes.profile,
         builder: (context, state) => const ProfileScreen(),
       ),
-      GoRoute(
-        path: Routes.home,
-        builder: (context, state) => const HomeScreen(),
+      // The three tabs. Their own navigators, so each keeps its place while
+      // the others are hidden — switching to Bookings and back does not throw
+      // away the booking you had opened.
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => HomeShell(shell: shell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.home,
+                builder: (context, state) => const HomeScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.bookings,
+                builder: (context, state) => const BookingsScreen(),
+                routes: [
+                  // Children rather than siblings, so a booking opened from
+                  // the list is inside the Bookings tab and the bar stays put.
+                  GoRoute(
+                    path: ':id',
+                    builder: (context, state) => BookingDetailScreen(
+                      bookingId: state.pathParameters['id']!,
+                    ),
+                    routes: [
+                      GoRoute(
+                        path: 'track',
+                        builder: (context, state) => TrackingScreen(
+                          bookingId: state.pathParameters['id']!,
+                        ),
+                      ),
+                      GoRoute(
+                        path: Routes.invoiceSuffix,
+                        builder: (context, state) => InvoiceScreen(
+                          bookingId: state.pathParameters['id']!,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.account,
+                builder: (context, state) => const AccountScreen(),
+              ),
+            ],
+          ),
+        ],
       ),
+
       GoRoute(
         path: Routes.book,
         builder: (context, state) => const BookingFunnelScreen(),
       ),
-      GoRoute(
-        path: Routes.bookings,
-        builder: (context, state) => const BookingsScreen(),
-      ),
+
+      // Over the bar, on the root navigator. Errands and flows, not places:
+      // a funnel with a tab bar under it invites somebody to wander off
+      // halfway through and lose the draft.
       GoRoute(
         path: Routes.language,
         builder: (context, state) => const LanguageScreen(),
@@ -157,21 +212,6 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.notificationSettings,
         builder: (context, state) => const NotificationSettingsScreen(),
-      ),
-      GoRoute(
-        path: '${Routes.bookings}/:id/${Routes.invoiceSuffix}',
-        builder: (context, state) =>
-            InvoiceScreen(bookingId: state.pathParameters['id']!),
-      ),
-      GoRoute(
-        path: '${Routes.bookings}/:id/track',
-        builder: (context, state) =>
-            TrackingScreen(bookingId: state.pathParameters['id']!),
-      ),
-      GoRoute(
-        path: '${Routes.bookings}/:id',
-        builder: (context, state) =>
-            BookingDetailScreen(bookingId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: Routes.addresses,

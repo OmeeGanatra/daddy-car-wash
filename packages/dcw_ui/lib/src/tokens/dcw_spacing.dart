@@ -57,4 +57,10 @@ abstract final class DcwSize {
   static const double avatarSm = 32;
   static const double avatarMd = 44;
   static const double avatarLg = 64;
+
+  /// Bottom navigation, above the home indicator.
+  ///
+  /// 56 rather than Material's 80: the labels here are one short word and the
+  /// extra 24 is a band of empty surface at the bottom of every screen.
+  static const double navBar = 56;
 }

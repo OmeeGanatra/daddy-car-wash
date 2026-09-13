@@ -2023,6 +2023,60 @@ abstract class AppStrings {
   /// In en, this message translates to:
   /// **'Could not remove that. Try again.'**
   String get removeFailed;
+
+  /// No description provided for @navHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// No description provided for @navBookings.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookings'**
+  String get navBookings;
+
+  /// No description provided for @navAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get navAccount;
+
+  /// No description provided for @accountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account'**
+  String get accountTitle;
+
+  /// No description provided for @homeThere.
+  ///
+  /// In en, this message translates to:
+  /// **'there'**
+  String get homeThere;
+
+  /// No description provided for @homeNextWash.
+  ///
+  /// In en, this message translates to:
+  /// **'Your next wash'**
+  String get homeNextWash;
+
+  /// No description provided for @homeNoBookingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No wash booked'**
+  String get homeNoBookingTitle;
+
+  /// No description provided for @homeNoBookingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Book one and we will come to your car.'**
+  String get homeNoBookingBody;
+
+  /// No description provided for @homeQuickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick actions'**
+  String get homeQuickTitle;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

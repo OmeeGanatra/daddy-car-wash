@@ -1061,3 +1061,25 @@ own booking saw nothing happen when their washer set out. The tracking screen ha
 and does not need this; the lists and the detail screens have none, and this is the only thing that
 moves them. Ignoring a message with no booking id matters: a marketing push must not set every list
 in the app re-fetching.
+
+### D126 — Three tabs, and everything else pushed over them — 2026-09-14
+**Decision.** The customer app is a `StatefulShellRoute.indexedStack` with Home, Bookings and
+Account. Cars, addresses, language, notifications, help and the booking funnel are root-level routes
+that cover the bar. `DcwNavBar` is the design system's own rather than Material's `NavigationBar`.
+**Reason.** Home was a column of nine buttons whose own comment said "M1 scope". A bottom bar is a
+promise that an app has a small number of top-level things in it, and this one genuinely does: book
+a wash, see your washes, change your details. The rest are errands somebody does a handful of times
+a year and they belong one tap down. The funnel is pushed over the bar deliberately — a funnel with
+a tab bar under it invites somebody to wander off halfway through and lose the draft. Material's bar
+was not used because it brings its own colours, indicator and 80dp height, none of which come from
+these tokens and none of which the raw-colour lint can see inside.
+
+### D127 — Home leads with the next wash, on a map when there is one — 2026-09-14
+**Decision.** Home shows the soonest booking that has not happened yet, with the washer's live
+position underneath it when a washer is assigned and the fix is fresh.
+**Reason.** One question — when is my car being washed — and one action when the answer is "it is
+not". The map reuses the tracking screen's builder and its two-minute staleness rule, so a dot that
+has not moved is not shown here either. Watching a position from Home means holding a Realtime
+channel open, which is bounded by the same autoDispose as the tracking screen (D109) and only ever
+for one booking. The greeting also stopped being an inline English literal sitting beside the
+`homeGreeting` key that had been translated for weeks.

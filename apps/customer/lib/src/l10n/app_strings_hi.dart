@@ -1085,4 +1085,31 @@ class AppStringsHi extends AppStrings {
 
   @override
   String get removeFailed => 'यह हटाया नहीं जा सका। फिर कोशिश करें।';
+
+  @override
+  String get navHome => 'होम';
+
+  @override
+  String get navBookings => 'बुकिंग';
+
+  @override
+  String get navAccount => 'अकाउंट';
+
+  @override
+  String get accountTitle => 'आपका अकाउंट';
+
+  @override
+  String get homeThere => 'आप';
+
+  @override
+  String get homeNextWash => 'आपकी अगली वॉश';
+
+  @override
+  String get homeNoBookingTitle => 'कोई वॉश बुक नहीं है';
+
+  @override
+  String get homeNoBookingBody => 'एक बुक करें, हम आपकी गाड़ी तक आएँगे।';
+
+  @override
+  String get homeQuickTitle => 'झटपट काम';
 }

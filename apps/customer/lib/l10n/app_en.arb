@@ -518,5 +518,14 @@
   "vehiclesRemoveTitle": "Remove this car?",
   "vehiclesRemoveBody": "Washes you have already had keep it. It will not be offered when you book again.",
   "errorInUse": "A booking that has not finished still needs this. Cancel or finish it first.",
-  "removeFailed": "Could not remove that. Try again."
+  "removeFailed": "Could not remove that. Try again.",
+  "navHome": "Home",
+  "navBookings": "Bookings",
+  "navAccount": "Account",
+  "accountTitle": "Your account",
+  "homeThere": "there",
+  "homeNextWash": "Your next wash",
+  "homeNoBookingTitle": "No wash booked",
+  "homeNoBookingBody": "Book one and we will come to your car.",
+  "homeQuickTitle": "Quick actions"
 }
