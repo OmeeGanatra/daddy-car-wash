@@ -1,5 +1,6 @@
 import 'package:customer/features/booking/booking_controller.dart';
 import 'package:customer/router/routes.dart';
+import 'package:customer/src/l10n/app_strings.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
 import 'package:flutter/material.dart';
@@ -12,6 +13,7 @@ class VehicleStep extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppStrings.of(context);
     final vehicles = ref.watch(myVehiclesProvider);
     final draft = ref.watch(bookingControllerProvider);
 
@@ -29,14 +31,14 @@ class VehicleStep extends ConsumerWidget {
         itemBuilder: (context, index) => const DcwShimmer(height: 96),
       ),
       error: (context) => DcwErrorState(
-        title: 'Could not load your vehicles',
+        title: s.vehiclesLoadFailed,
         onRetry: () => ref.invalidate(myVehiclesProvider),
       ),
       empty: (context) => DcwEmptyState(
-        title: 'Add a vehicle first',
-        message: 'We need to know what we are washing.',
+        title: s.vehiclesEmptyTitle,
+        message: s.vehiclesEmptyBody,
         icon: Icons.directions_car_outlined,
-        actionLabel: 'Add vehicle',
+        actionLabel: s.vehiclesAdd,
         onAction: () => context.push(Routes.addVehicle),
       ),
       loaded: (context) {
@@ -48,7 +50,7 @@ class VehicleStep extends ConsumerWidget {
           itemBuilder: (context, index) {
             if (index == list.length) {
               return DcwButton(
-                label: 'Add another vehicle',
+                label: s.vehiclesAddAnother,
                 onPressed: () => context.push(Routes.addVehicle),
                 variant: DcwButtonVariant.ghost,
                 icon: Icons.add_rounded,

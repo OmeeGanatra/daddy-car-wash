@@ -1,3 +1,4 @@
+import 'package:customer/src/l10n/app_strings.dart';
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
@@ -38,6 +39,7 @@ class _RateSheetState extends ConsumerState<RateSheet> {
   }
 
   Future<void> _submit() async {
+    final s = AppStrings.of(context);
     setState(() {
       _submitting = true;
       _error = null;
@@ -62,10 +64,9 @@ class _RateSheetState extends ConsumerState<RateSheet> {
       (failure) => setState(() {
         _submitting = false;
         _error = switch (failure) {
-          final ConflictFailure _ => 'This wash has already been rated.',
-          final DcwFailure f when f.code.startsWith('network') =>
-            'No connection. Try again in a moment.',
-          _ => 'Could not save that. Try again.',
+          final ConflictFailure _ => s.rateAlready,
+          final DcwFailure f when f.code.startsWith('network') => s.rateOffline,
+          _ => s.commonSaveFailed,
         };
       }),
     );
@@ -73,6 +74,7 @@ class _RateSheetState extends ConsumerState<RateSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final colors = context.colors;
 
     return Padding(
@@ -88,12 +90,12 @@ class _RateSheetState extends ConsumerState<RateSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('How was the wash?', style: context.text.headingMedium),
+            Text(s.rateTitle, style: context.text.headingMedium),
             const SizedBox(height: DcwSpacing.xs),
             Text(
               widget.booking.washerName == null
-                  ? 'Your rating is shared with your washer.'
-                  : '${widget.booking.washerName} will see this.',
+                  ? s.rateSubtitleAnon
+                  : s.rateSubtitleNamed(widget.booking.washerName!),
               style: context.text.bodySmall.copyWith(
                 color: colors.textSecondary,
               ),
@@ -105,7 +107,7 @@ class _RateSheetState extends ConsumerState<RateSheet> {
                 for (var star = 1; star <= 5; star++)
                   Semantics(
                     button: true,
-                    label: '$star star${star == 1 ? '' : 's'}',
+                    label: s.rateStars(star),
                     selected: _stars == star,
                     excludeSemantics: true,
                     child: IconButton(
@@ -129,7 +131,7 @@ class _RateSheetState extends ConsumerState<RateSheet> {
             const SizedBox(height: DcwSpacing.md),
             DcwTextField(
               controller: _comment,
-              label: 'Anything to add? (optional)',
+              label: s.rateComment,
               maxLines: 3,
               enabled: !_submitting,
             ),
@@ -144,14 +146,14 @@ class _RateSheetState extends ConsumerState<RateSheet> {
 
             const SizedBox(height: DcwSpacing.lg),
             Text(
-              'You can rate a wash once.',
+              s.rateOnce,
               style: context.text.bodySmall.copyWith(
                 color: colors.textSecondary,
               ),
             ),
             const SizedBox(height: DcwSpacing.sm),
             DcwButton(
-              label: 'Send rating',
+              label: s.rateSend,
               isFullWidth: true,
               isLoading: _submitting,
               onPressed: _stars == 0 || _submitting ? null : _submit,

@@ -1,3 +1,4 @@
+import 'package:customer/src/l10n/app_strings.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
 import 'package:flutter/material.dart';
@@ -23,6 +24,7 @@ class _NotificationSettingsScreenState
   String? _error;
 
   Future<void> _setMarketing({required bool enabled}) async {
+    final s = AppStrings.of(context);
     final previous = _marketing;
     setState(() {
       _marketing = enabled;
@@ -43,19 +45,20 @@ class _NotificationSettingsScreenState
         _marketing = previous;
         _saving = false;
         _error = failure.code.startsWith('network')
-            ? 'No connection. Your choice was not saved.'
-            : 'Could not save that. Try again.';
+            ? s.notifyNotSaved
+            : s.commonSaveFailed;
       }),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final colors = context.colors;
     final registration = ref.watch(pushRegistrarProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Notifications')),
+      appBar: AppBar(title: Text(s.notifySettingsTitle)),
       body: ListView(
         padding: const EdgeInsets.all(DcwSpacing.lg),
         children: [
@@ -67,9 +70,7 @@ class _NotificationSettingsScreenState
                 borderRadius: DcwRadius.allMd,
               ),
               child: Text(
-                'Notifications are switched off for this app in your phone’s '
-                'settings. Nothing below will reach you until you turn them '
-                'back on there.',
+                s.notifyBlockedByOs,
                 style: context.text.bodySmall.copyWith(color: colors.warning),
               ),
             ),
@@ -81,9 +82,9 @@ class _NotificationSettingsScreenState
             onChanged: _saving
                 ? null
                 : (value) => _setMarketing(enabled: value),
-            title: Text('Offers and news', style: context.text.bodyLarge),
+            title: Text(s.notifyMarketingTitle, style: context.text.bodyLarge),
             subtitle: Text(
-              'Discounts and occasional updates. Never during the night.',
+              s.notifyMarketingBody,
               style: context.text.bodySmall.copyWith(
                 color: colors.textSecondary,
               ),
@@ -103,13 +104,10 @@ class _NotificationSettingsScreenState
           const Divider(height: 1),
           const SizedBox(height: DcwSpacing.lg),
 
-          Text('Always on', style: context.text.headingSmall),
+          Text(s.notifyAlwaysOnTitle, style: context.text.headingSmall),
           const SizedBox(height: DcwSpacing.xs),
           Text(
-            'We will always tell you when your washer is on the way, when they '
-            'arrive, when the wash is done, and about anything to do with your '
-            'money. These are part of the service rather than marketing, so '
-            'there is no switch for them.',
+            s.notifyAlwaysOnBody,
             style: context.text.bodyMedium.copyWith(
               color: colors.textSecondary,
             ),

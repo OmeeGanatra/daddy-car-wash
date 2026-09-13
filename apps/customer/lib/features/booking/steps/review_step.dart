@@ -1,5 +1,6 @@
 import 'package:customer/features/booking/booking_controller.dart';
 import 'package:customer/router/routes.dart';
+import 'package:customer/src/l10n/app_strings.dart';
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
@@ -37,6 +38,7 @@ class _ReviewStepState extends ConsumerState<ReviewStep> {
   }
 
   Future<void> _confirm(Quote quote) async {
+    final s = AppStrings.of(context);
     final draft = ref.read(bookingControllerProvider);
     setState(() {
       _isConfirming = true;
@@ -67,13 +69,10 @@ class _ReviewStepState extends ConsumerState<ReviewStep> {
       },
       (failure) => setState(
         () => _confirmError = switch (failure) {
-          ConflictFailure(code: 'conflict.slot_full') =>
-            'That time was just taken. Please pick another.',
-          ConflictFailure() =>
-            'That time is no longer available. Please pick another.',
-          final f when f.code.startsWith('network') =>
-            'No connection. Check your network and try again.',
-          _ => 'Could not confirm your booking. Please try again.',
+          ConflictFailure(code: 'conflict.slot_full') => s.reviewSlotTaken,
+          ConflictFailure() => s.reviewSlotGone,
+          final f when f.code.startsWith('network') => s.commonOffline,
+          _ => s.reviewConfirmFailed,
         },
       ),
     );
@@ -81,6 +80,7 @@ class _ReviewStepState extends ConsumerState<ReviewStep> {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final colors = context.colors;
     final draft = ref.watch(bookingControllerProvider);
     final quote = ref.watch(currentQuoteProvider);
@@ -104,17 +104,17 @@ class _ReviewStepState extends ConsumerState<ReviewStep> {
         ),
       ),
       error: (context) => DcwErrorState(
-        title: 'Could not price your booking',
-        message: 'Check your connection and try again.',
+        title: s.reviewPriceFailed,
+        message: s.commonTryAgain,
         onRetry: () => ref.invalidate(currentQuoteProvider),
       ),
       empty: (context) => const SizedBox.shrink(),
       loaded: (context) {
         final q = quote.value;
         if (q == null) {
-          return const DcwEmptyState(
-            title: 'Something is missing',
-            message: 'Go back and complete the earlier steps.',
+          return DcwEmptyState(
+            title: s.reviewIncompleteTitle,
+            message: s.reviewIncompleteBody,
           );
         }
 
@@ -128,12 +128,12 @@ class _ReviewStepState extends ConsumerState<ReviewStep> {
                   const SizedBox(height: DcwSpacing.xl),
 
                   // ---- the breakdown, line for line --------------------
-                  Text('Price', style: context.text.headingSmall),
+                  Text(s.commonPrice, style: context.text.headingSmall),
                   const SizedBox(height: DcwSpacing.sm),
                   DcwPriceRow(
                     label:
                         '${q.serviceName} '
-                        '(${_className(draft.vehicle!.vehicleClass)})',
+                        '(${draft.vehicle!.vehicleClass.label(context)})',
                     amount: q.basePricePaise,
                   ),
                   for (final addon in q.addons)
@@ -143,45 +143,45 @@ class _ReviewStepState extends ConsumerState<ReviewStep> {
                     ),
                   if (q.hasTravelFee)
                     DcwPriceRow(
-                      label: 'Travel fee',
+                      label: s.commonTravelFee,
                       amount: q.travelFeePaise,
                       caption: q.zoneName,
                     ),
                   if (q.isSurging)
                     DcwPriceRow(
-                      label: 'Surge',
+                      label: s.commonSurge,
                       amount: q.surgeUpliftPaise,
                       caption: '${q.surgeLabel} peak',
                       style: DcwPriceRowStyle.subtle,
                     ),
                   if (q.hasDiscount)
                     DcwPriceRow(
-                      label: 'Coupon ${q.couponCode}',
+                      label: s.reviewCouponLine(q.couponCode!),
                       amount: q.discountPaise,
                       style: DcwPriceRowStyle.discount,
                     ),
                   const SizedBox(height: DcwSpacing.sm),
                   Divider(color: colors.border),
                   DcwPriceRow(
-                    label: 'Subtotal',
+                    label: s.commonSubtotal,
                     amount: q.subtotalPaise,
                     style: DcwPriceRowStyle.subtle,
                   ),
                   DcwPriceRow(
-                    label: 'GST @${q.gstLabel}',
+                    label: s.gstAt(q.gstLabel),
                     amount: q.gstPaise,
                     style: DcwPriceRowStyle.subtle,
                     showExactPaise: true,
                   ),
                   if (q.hasRoundOff)
                     DcwPriceRow(
-                      label: 'Round off',
+                      label: s.commonRoundOff,
                       amount: q.roundOffPaise,
                       style: DcwPriceRowStyle.subtle,
                       showExactPaise: true,
                     ),
                   DcwPriceRow(
-                    label: 'Total',
+                    label: s.commonTotal,
                     amount: q.totalPaise,
                     style: DcwPriceRowStyle.total,
                   ),
@@ -195,7 +195,7 @@ class _ReviewStepState extends ConsumerState<ReviewStep> {
 
                   const SizedBox(height: DcwSpacing.xl),
                   Text(
-                    'How would you like to pay?',
+                    s.reviewPayHow,
                     style: context.text.headingSmall,
                   ),
                   const SizedBox(height: DcwSpacing.md),
@@ -203,9 +203,7 @@ class _ReviewStepState extends ConsumerState<ReviewStep> {
 
                   const SizedBox(height: DcwSpacing.xl),
                   Text(
-                    'By confirming you agree to our Terms of Service and '
-                    'Privacy Policy. Free cancellation until 2 hours before '
-                    'your slot.',
+                    s.reviewTerms,
                     style: context.text.labelSmall.copyWith(
                       color: colors.textSecondary,
                     ),
@@ -229,8 +227,8 @@ class _ReviewStepState extends ConsumerState<ReviewStep> {
                   // The total is on the button, so nobody confirms without
                   // having seen what they are agreeing to pay.
                   label: draft.paymentMode == PaymentMode.cod
-                      ? 'Confirm · pay ${DcwMoney.format(q.totalPaise)} in cash'
-                      : 'Pay ${DcwMoney.format(q.totalPaise)}',
+                      ? s.reviewConfirmCash(DcwMoney.format(q.totalPaise))
+                      : s.reviewPayNow(DcwMoney.format(q.totalPaise)),
                   onPressed: () => _confirm(q),
                   size: DcwButtonSize.lg,
                   isFullWidth: true,
@@ -243,14 +241,6 @@ class _ReviewStepState extends ConsumerState<ReviewStep> {
       },
     );
   }
-
-  String _className(VehicleClass c) => switch (c) {
-    VehicleClass.hatchback => 'Hatchback',
-    VehicleClass.sedan => 'Sedan',
-    VehicleClass.suv => 'SUV',
-    VehicleClass.luxury => 'Luxury',
-    VehicleClass.bike => 'Two wheeler',
-  };
 }
 
 class _Summary extends StatelessWidget {
@@ -261,6 +251,7 @@ class _Summary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final colors = context.colors;
     return Container(
       padding: const EdgeInsets.all(DcwSpacing.lg),
@@ -279,7 +270,7 @@ class _Summary extends StatelessWidget {
           const SizedBox(height: DcwSpacing.md),
           _SummaryRow(
             icon: Icons.location_on_rounded,
-            text: draft.address!.label ?? 'Address',
+            text: draft.address!.label ?? s.commonAddress,
             detail: draft.address!.singleLine,
           ),
           const SizedBox(height: DcwSpacing.md),
@@ -345,16 +336,17 @@ class _CouponField extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppStrings.of(context);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
           child: DcwTextField(
-            label: 'Have a coupon?',
+            label: s.reviewCouponPrompt,
             controller: controller,
-            hint: 'FIRST50',
+            hint: s.reviewCouponHint,
             errorText: error,
-            helperText: isApplied ? 'Applied' : null,
+            helperText: isApplied ? s.reviewCouponApplied : null,
             textInputAction: TextInputAction.done,
             onSubmitted: (value) =>
                 ref.read(bookingControllerProvider.notifier).applyCoupon(value),
@@ -364,7 +356,7 @@ class _CouponField extends ConsumerWidget {
         Padding(
           padding: const EdgeInsets.only(top: DcwSpacing.xxl),
           child: DcwButton(
-            label: isApplied ? 'Remove' : 'Apply',
+            label: isApplied ? s.reviewCouponRemove : s.reviewCouponApply,
             onPressed: () {
               if (isApplied) {
                 controller.clear();
@@ -390,14 +382,15 @@ class _PaymentToggle extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppStrings.of(context);
     return Row(
       children: [
         for (final mode in PaymentMode.values) ...[
           Expanded(
             child: DcwSlotChip(
               label: mode == PaymentMode.online
-                  ? 'Pay online'
-                  : 'Cash on completion',
+                  ? s.reviewPayOnline
+                  : s.reviewPayCash,
               isSelected: selected == mode,
               onTap: () => ref
                   .read(bookingControllerProvider.notifier)

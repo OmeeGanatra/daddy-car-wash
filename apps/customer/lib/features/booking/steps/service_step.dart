@@ -1,4 +1,5 @@
 import 'package:customer/features/booking/booking_controller.dart';
+import 'package:customer/src/l10n/app_strings.dart';
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
@@ -14,12 +15,13 @@ class ServiceStep extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppStrings.of(context);
     final colors = context.colors;
     final draft = ref.watch(bookingControllerProvider);
     final vehicleClass = draft.vehicle?.vehicleClass;
 
     if (vehicleClass == null) {
-      return const DcwEmptyState(title: 'Choose a vehicle first');
+      return DcwEmptyState(title: s.serviceChooseVehicleFirst);
     }
 
     final services = ref.watch(servicesForClassProvider(vehicleClass));
@@ -38,11 +40,11 @@ class ServiceStep extends ConsumerWidget {
         itemBuilder: (context, index) => const DcwShimmer(height: 104),
       ),
       error: (context) => DcwErrorState(
-        title: 'Could not load our services',
+        title: s.serviceLoadFailed,
         onRetry: () => ref.invalidate(servicesForClassProvider(vehicleClass)),
       ),
       empty: (context) => DcwEmptyState(
-        title: 'Nothing available for this vehicle',
+        title: s.serviceNoneTitle,
         message:
             'We do not currently wash a '
             '${vehicleClass.wireName}. Try another vehicle.',
@@ -68,10 +70,10 @@ class ServiceStep extends ConsumerWidget {
             ],
             if (draft.service != null) ...[
               const SizedBox(height: DcwSpacing.lg),
-              Text('Add anything else?', style: context.text.headingSmall),
+              Text(s.serviceAddonsTitle, style: context.text.headingSmall),
               const SizedBox(height: DcwSpacing.xs),
               Text(
-                'Optional extras, priced for your vehicle.',
+                s.serviceAddonsBody,
                 style: context.text.bodySmall.copyWith(
                   color: colors.textSecondary,
                 ),

@@ -1,4 +1,6 @@
+import 'package:customer/features/settings/locale_controller.dart';
 import 'package:customer/router/app_router.dart';
+import 'package:customer/src/l10n/app_strings.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
 import 'package:flutter/material.dart';
@@ -13,6 +15,7 @@ class CustomerApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final config = ref.watch(configProvider);
     final router = ref.watch(routerProvider);
+    final locale = ref.watch(localeProvider);
 
     // Held here rather than in a screen: a tapped notification can arrive
     // while any screen is on top, including none at all during a cold start,
@@ -31,7 +34,13 @@ class CustomerApp extends ConsumerWidget {
       darkTheme: DcwTheme.dark(),
       routerConfig: router,
       debugShowCheckedModeBanner: false,
+      // Null follows the phone. Flutter resolves it against supportedLocales,
+      // so a device set to a language we do not have falls back to the first
+      // entry rather than to whatever Flutter's default happens to be.
+      locale: locale,
       localizationsDelegates: const [
+        AppStrings.delegate,
+        DcwStrings.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,

@@ -23,6 +23,7 @@ dependencies:
   go_router: ^17.2.1
   intl: ^0.20.2
   meta: ^1.16.0
+  shared_preferences: ^2.5.3
 
 dev_dependencies:
   flutter_test:
@@ -32,4 +33,5 @@ dev_dependencies:
   riverpod: ^3.0.3
 
 flutter:
+  generate: true
   uses-material-design: true

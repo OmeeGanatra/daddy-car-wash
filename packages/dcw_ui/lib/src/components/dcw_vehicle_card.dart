@@ -42,7 +42,7 @@ class DcwVehicleCard extends StatelessWidget {
       // Read as one phrase. The registration is spelled out rather than
       // announced as a word, since "MH12AB1234" is meaningless spoken whole.
       label:
-          '$title, $vehicleClass.label, '
+          '$title, $vehicleClass.label(context), '
           '${registration.split('').join(' ')}'
           '${isDefault ? ', default' : ''}',
       excludeSemantics: true,
@@ -105,7 +105,7 @@ class DcwVehicleCard extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        subtitle ?? vehicleClass.label,
+                        subtitle ?? vehicleClass.label(context),
                         style: context.text.labelSmall.copyWith(
                           color: colors.textSecondary,
                         ),

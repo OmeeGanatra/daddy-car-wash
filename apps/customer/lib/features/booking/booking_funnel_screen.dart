@@ -4,6 +4,7 @@ import 'package:customer/features/booking/steps/review_step.dart';
 import 'package:customer/features/booking/steps/service_step.dart';
 import 'package:customer/features/booking/steps/slot_step.dart';
 import 'package:customer/features/booking/steps/vehicle_step.dart';
+import 'package:customer/src/l10n/app_strings.dart';
 import 'package:dcw_ui/dcw_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -42,6 +43,7 @@ class _BookingFunnelScreenState extends ConsumerState<BookingFunnelScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final colors = context.colors;
     final draft = ref.watch(bookingControllerProvider);
     final canContinue = draft.canLeave(_step);
@@ -74,7 +76,9 @@ class _BookingFunnelScreenState extends ConsumerState<BookingFunnelScreen> {
                   ),
                   const SizedBox(height: DcwSpacing.xs),
                   Text(
-                    'Step ${_step.number} of ${BookingStepX.total}',
+                    DcwStrings.of(
+                      context,
+                    ).stepOf(_step.number, BookingStepX.total),
                     style: context.text.labelSmall.copyWith(
                       color: colors.textSecondary,
                     ),
@@ -102,7 +106,7 @@ class _BookingFunnelScreenState extends ConsumerState<BookingFunnelScreen> {
                 child: Padding(
                   padding: const EdgeInsets.all(DcwSpacing.lg),
                   child: DcwButton(
-                    label: 'Continue',
+                    label: s.commonContinue,
                     onPressed: canContinue ? _next : null,
                     size: DcwButtonSize.lg,
                     isFullWidth: true,

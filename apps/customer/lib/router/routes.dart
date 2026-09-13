@@ -17,6 +17,7 @@ abstract final class Routes {
   static const addAddress = '/addresses/add';
   static const notificationSettings = '/settings/notifications';
   static const support = '/help';
+  static const language = '/settings/language';
 
   /// `$bookings/:id/invoice`.
   static const invoiceSuffix = 'invoice';

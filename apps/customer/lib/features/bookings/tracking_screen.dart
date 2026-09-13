@@ -1,3 +1,4 @@
+import 'package:customer/src/l10n/app_strings.dart';
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
@@ -17,11 +18,12 @@ class TrackingScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppStrings.of(context);
     final booking = ref.watch(bookingByIdProvider(bookingId));
     final position = ref.watch(washerPositionProvider(bookingId));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Track your wash')),
+      appBar: AppBar(title: Text(s.trackTitle)),
       body: DcwAsyncView(
         isLoading: booking.isLoading && booking.value == null,
         hasError: booking.hasError && booking.value == null,
@@ -31,8 +33,8 @@ class TrackingScreen extends ConsumerWidget {
           child: DcwShimmer(height: 200),
         ),
         error: (context) => DcwErrorState(
-          title: 'Could not load this booking',
-          message: 'Check your connection and try again.',
+          title: s.bookingLoadFailed,
+          message: s.commonTryAgain,
           onRetry: () => ref.invalidate(bookingByIdProvider(bookingId)),
         ),
         empty: (context) => const SizedBox.shrink(),
@@ -53,6 +55,7 @@ class _Body extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final colors = context.colors;
 
     return ListView(
@@ -86,7 +89,7 @@ class _Body extends StatelessWidget {
                     children: [
                       Text(booking.washerName!, style: context.text.bodyLarge),
                       Text(
-                        'Your washer',
+                        s.trackYourWasher,
                         style: context.text.bodySmall.copyWith(
                           color: colors.textSecondary,
                         ),
@@ -112,7 +115,7 @@ class _Headline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final (headline, detail) = _copy();
+    final (headline, detail) = _copy(AppStrings.of(context));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -131,24 +134,24 @@ class _Headline extends StatelessWidget {
     );
   }
 
-  (String, String?) _copy() {
+  (String, String?) _copy(AppStrings s) {
     switch (booking.status) {
       case BookingStatus.washerEnRoute:
         final fix = position;
         if (fix == null) {
-          return ('On the way', 'Waiting for your washer’s location.');
+          return (s.trackStepEnRoute, 'Waiting for your washer’s location.');
         }
         if (fix.isStale()) {
           // A dot that keeps being drawn as current has the customer conclude
           // the washer has stopped, when the phone has lost signal. Saying so
           // is better than a confident lie.
           return (
-            'On the way',
+            s.trackStepEnRoute,
             'Last seen ${_ago(fix.age())} ago. Their signal may have dropped.',
           );
         }
         final metres = fix.distanceMetres;
-        if (metres == null) return ('On the way', 'Moving towards you.');
+        if (metres == null) return (s.trackStepEnRoute, 'Moving towards you.');
         return (
           metres < 300
               ? 'Arriving now'
@@ -161,7 +164,7 @@ class _Headline extends StatelessWidget {
       case BookingStatus.inProgress:
         return ('Wash in progress', 'We will let you know when it is done.');
       case BookingStatus.assigned:
-        return ('Washer assigned', 'They will set out shortly.');
+        return (s.trackStepAssigned, 'They will set out shortly.');
       case BookingStatus.completed || BookingStatus.closed:
         return ('All done', 'Thanks for using Daddy Car Wash.');
       case _:
@@ -186,17 +189,21 @@ class _Timeline extends StatelessWidget {
 
   final BookingStatus status;
 
-  static const List<(BookingStatus, String)> _steps = [
-    (BookingStatus.confirmed, 'Booked'),
-    (BookingStatus.assigned, 'Washer assigned'),
-    (BookingStatus.washerEnRoute, 'On the way'),
-    (BookingStatus.washerArrived, 'Arrived'),
-    (BookingStatus.inProgress, 'Washing'),
-    (BookingStatus.completed, 'Done'),
+  /// The steps, in order, with the words for this reader's language.
+  ///
+  /// A method rather than a static const: the statuses are constant and the
+  /// words are not, and a static field cannot know what language it is in.
+  static List<(BookingStatus, String)> _stepsFor(AppStrings s) => [
+    (BookingStatus.confirmed, s.trackStepBooked),
+    (BookingStatus.assigned, s.trackStepAssigned),
+    (BookingStatus.washerEnRoute, s.trackStepEnRoute),
+    (BookingStatus.washerArrived, s.trackStepArrived),
+    (BookingStatus.inProgress, s.trackStepWashing),
+    (BookingStatus.completed, s.trackStepDone),
   ];
 
-  int get _currentIndex {
-    final index = _steps.indexWhere((step) => step.$1 == status);
+  int _currentIndexIn(List<(BookingStatus, String)> steps) {
+    final index = steps.indexWhere((step) => step.$1 == status);
     // A cancelled or disputed booking matches nothing, and marking every step
     // complete would be a lie. Nothing is marked instead.
     return index < 0 ? -1 : index;
@@ -205,20 +212,22 @@ class _Timeline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final steps = _stepsFor(AppStrings.of(context));
+    final currentIndex = _currentIndexIn(steps);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (var i = 0; i < _steps.length; i++)
+        for (var i = 0; i < steps.length; i++)
           Semantics(
             // container, so each step is its own node. Without it the labels
             // merge into one run-on announcement and a screen reader user
             // cannot tell which step the job is on — which is the only thing
             // this widget exists to say.
             container: true,
-            label: i <= _currentIndex && _currentIndex >= 0
-                ? '${_steps[i].$2}, done'
-                : '${_steps[i].$2}, not yet',
+            label: i <= currentIndex && currentIndex >= 0
+                ? AppStrings.of(context).trackStepDoneState(steps[i].$2)
+                : AppStrings.of(context).trackStepPendingState(steps[i].$2),
             excludeSemantics: true,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -226,19 +235,19 @@ class _Timeline extends StatelessWidget {
                 Column(
                   children: [
                     Icon(
-                      i <= _currentIndex
+                      i <= currentIndex
                           ? Icons.check_circle_rounded
                           : Icons.radio_button_unchecked_rounded,
                       size: 20,
-                      color: i <= _currentIndex
+                      color: i <= currentIndex
                           ? colors.success
                           : colors.textDisabled,
                     ),
-                    if (i < _steps.length - 1)
+                    if (i < steps.length - 1)
                       Container(
                         width: 2,
                         height: 24,
-                        color: i < _currentIndex
+                        color: i < currentIndex
                             ? colors.success
                             : colors.border,
                       ),
@@ -248,9 +257,9 @@ class _Timeline extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(top: 1),
                   child: Text(
-                    _steps[i].$2,
+                    steps[i].$2,
                     style: context.text.bodyMedium.copyWith(
-                      color: i <= _currentIndex
+                      color: i <= currentIndex
                           ? colors.textPrimary
                           : colors.textSecondary,
                     ),

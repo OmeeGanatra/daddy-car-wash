@@ -1,12 +1,14 @@
+// Riverpod 3 moved Override out of the main barrel.
 import 'package:customer/router/app_router.dart';
+import 'package:customer/src/l10n/app_strings.dart';
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-// Riverpod 3 moved Override out of the main barrel.
 import 'package:riverpod/misc.dart' show Override;
 
 /// Everything a screen needs, faked.
@@ -114,10 +116,26 @@ Widget harness(
   required TestDeps deps,
   Brightness brightness = Brightness.light,
   double textScale = 1.0,
+  Locale locale = const Locale('en'),
 }) {
   return UncontrolledProviderScope(
     container: deps.container,
     child: MaterialApp(
+      // The real delegates, so a test asserting "No bookings yet" is
+      // asserting what the catalogue says rather than a literal that has
+      // drifted from it.
+      localizationsDelegates: const [
+        AppStrings.delegate,
+        DcwStrings.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        // The real app carries this too. Without it a Hindi test warns that
+        // the locale is unsupported, which is a warning about the test rather
+        // than about the app.
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: const [Locale('en'), Locale('hi')],
+      locale: locale,
       theme: brightness == Brightness.light
           ? DcwTheme.light()
           : DcwTheme.dark(),
@@ -155,6 +173,7 @@ Widget routedHarness(
   Widget child, {
   required TestDeps deps,
   Map<String, String> stubDestinations = const {},
+  Locale locale = const Locale('en'),
 }) {
   final router = GoRouter(
     initialLocation: '/',
@@ -173,6 +192,21 @@ Widget routedHarness(
   return UncontrolledProviderScope(
     container: deps.container,
     child: MaterialApp.router(
+      // The real delegates, so a test asserting "No bookings yet" is
+      // asserting what the catalogue says rather than a literal that has
+      // drifted from it.
+      localizationsDelegates: const [
+        AppStrings.delegate,
+        DcwStrings.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        // The real app carries this too. Without it a Hindi test warns that
+        // the locale is unsupported, which is a warning about the test rather
+        // than about the app.
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: const [Locale('en'), Locale('hi')],
+      locale: locale,
       theme: DcwTheme.light(),
       routerConfig: router,
     ),

@@ -1,4 +1,5 @@
 import 'package:customer/router/routes.dart';
+import 'package:customer/src/l10n/app_strings.dart';
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
@@ -66,10 +67,11 @@ class _AddAddressScreenState extends ConsumerState<AddAddressScreen> {
   };
 
   Future<void> _checkServiceability() async {
+    final s = AppStrings.of(context);
     final pincode = Validators.pincode(_pincode.text);
     if (pincode.isErr) {
       setState(() {
-        _pincodeError = 'Enter a six-digit PIN code';
+        _pincodeError = s.addAddressPincodeInvalid;
         _checkedServiceability = false;
       });
       return;
@@ -96,11 +98,12 @@ class _AddAddressScreenState extends ConsumerState<AddAddressScreen> {
   }
 
   Future<void> _save() async {
+    final s = AppStrings.of(context);
     final pincode = Validators.pincode(_pincode.text);
 
     setState(() {
-      _line1Error = _line1.text.trim().isEmpty ? 'Required' : null;
-      _pincodeError = pincode.isErr ? 'Enter a six-digit PIN code' : null;
+      _line1Error = _line1.text.trim().isEmpty ? s.addAddressRequired : null;
+      _pincodeError = pincode.isErr ? s.addAddressPincodeInvalid : null;
       _generalError = null;
     });
     if (_line1Error != null || pincode.isErr) return;
@@ -157,18 +160,19 @@ class _AddAddressScreenState extends ConsumerState<AddAddressScreen> {
       },
       (failure) => setState(
         () => _generalError = failure.code.startsWith('network')
-            ? 'No connection. Check your network and try again.'
-            : 'Could not save this address. Please try again.',
+            ? s.commonOffline
+            : s.addAddressSaveFailed,
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final colors = context.colors;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Add address')),
+      appBar: AppBar(title: Text(s.addressesAdd)),
       body: SafeArea(
         child: Column(
           children: [
@@ -179,13 +183,13 @@ class _AddAddressScreenState extends ConsumerState<AddAddressScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     DcwTextField(
-                      label: 'Label',
+                      label: s.addAddressLabel,
                       controller: _label,
                       hint: 'Home',
                       textInputAction: TextInputAction.next,
                     ),
                     DcwTextField(
-                      label: 'Flat, building, street',
+                      label: s.addAddressLine1,
                       controller: _line1,
                       hint: '12 Hill Road',
                       textInputAction: TextInputAction.next,
@@ -193,20 +197,20 @@ class _AddAddressScreenState extends ConsumerState<AddAddressScreen> {
                       autofillHints: const [AutofillHints.streetAddressLine1],
                     ),
                     DcwTextField(
-                      label: 'Area (optional)',
+                      label: s.addAddressArea,
                       controller: _line2,
-                      hint: 'Bandra West',
+                      hint: s.addAddressAreaHint,
                       textInputAction: TextInputAction.next,
                     ),
                     DcwTextField(
-                      label: 'Landmark (optional)',
+                      label: s.addAddressLandmark,
                       controller: _landmark,
-                      hint: 'Near Mehboob Studio',
+                      hint: s.addAddressLandmarkHint,
                       textInputAction: TextInputAction.next,
-                      helperText: 'Helps your washer find you faster.',
+                      helperText: s.addAddressLandmarkHelper,
                     ),
                     DcwTextField(
-                      label: 'PIN code',
+                      label: s.addAddressPincode,
                       controller: _pincode,
                       hint: '400050',
                       keyboardType: TextInputType.number,
@@ -227,11 +231,11 @@ class _AddAddressScreenState extends ConsumerState<AddAddressScreen> {
                       ),
                     const SizedBox(height: DcwSpacing.md),
                     DcwTextField(
-                      label: 'Parking notes (optional)',
+                      label: s.addAddressParking,
                       controller: _parking,
-                      hint: 'Basement 2, pillar 14',
+                      hint: s.addAddressParkingHint,
                       maxLines: 2,
-                      helperText: 'Only shared once a washer is on the way.',
+                      helperText: s.addAddressParkingHelper,
                     ),
                     if (_generalError != null) ...[
                       const SizedBox(height: DcwSpacing.sm),
@@ -249,7 +253,7 @@ class _AddAddressScreenState extends ConsumerState<AddAddressScreen> {
             Padding(
               padding: const EdgeInsets.all(DcwSpacing.xxl),
               child: DcwButton(
-                label: 'Save address',
+                label: s.addAddressSave,
                 onPressed: _save,
                 size: DcwButtonSize.lg,
                 isFullWidth: true,
@@ -272,6 +276,7 @@ class _ServiceabilityBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final colors = context.colors;
     final isServiceable = zone != null;
 
@@ -295,7 +300,7 @@ class _ServiceabilityBanner extends StatelessWidget {
           Expanded(
             child: Text(
               isServiceable
-                  ? 'We wash in ${zone!.name}.'
+                  ? s.addAddressServed(zone!.name)
                   : 'We do not wash here yet. '
                         'Save it anyway and we will tell you when we do.',
               style: context.text.bodySmall.copyWith(

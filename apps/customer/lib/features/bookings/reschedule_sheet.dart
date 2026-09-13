@@ -1,3 +1,4 @@
+import 'package:customer/src/l10n/app_strings.dart';
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
@@ -40,6 +41,7 @@ class _RescheduleSheetState extends ConsumerState<RescheduleSheet> {
   String? _error;
 
   Future<void> _submit() async {
+    final s = AppStrings.of(context);
     setState(() {
       _submitting = true;
       _error = null;
@@ -63,14 +65,11 @@ class _RescheduleSheetState extends ConsumerState<RescheduleSheet> {
       (failure) => setState(() {
         _submitting = false;
         _error = switch (failure) {
-          final ConflictFailure _ =>
-            'That time cannot be used for this booking. It may be full, cost '
-                'more than you paid, or this booking may already have been '
-                'moved once.',
-          final NotFoundFailure _ => 'That time has just gone.',
+          final ConflictFailure _ => s.rescheduleRefused,
+          final NotFoundFailure _ => s.rescheduleSlotGone,
           final DcwFailure f when f.code.startsWith('network') =>
-            'No connection. Nothing was changed.',
-          _ => 'Could not move it. Nothing was changed.',
+            s.rescheduleOffline,
+          _ => s.rescheduleFailed,
         };
       }),
     );
@@ -89,6 +88,7 @@ class _RescheduleSheetState extends ConsumerState<RescheduleSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final colors = context.colors;
     final slots = ref.watch(slotsForZoneProvider(widget.zoneId));
 
@@ -98,11 +98,10 @@ class _RescheduleSheetState extends ConsumerState<RescheduleSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Move this wash', style: context.text.headingMedium),
+          Text(s.rescheduleTitle, style: context.text.headingMedium),
           const SizedBox(height: DcwSpacing.xs),
           Text(
-            'You keep the same price and the same booking code. One move per '
-            'booking, up to two hours before your slot.',
+            s.rescheduleTerms,
             style: context.text.bodySmall.copyWith(
               color: colors.textSecondary,
             ),
@@ -116,14 +115,14 @@ class _RescheduleSheetState extends ConsumerState<RescheduleSheet> {
               isEmpty: (slots.value ?? const []).isEmpty && !slots.isLoading,
               loading: (context) => const DcwShimmer(height: 120),
               error: (context) => DcwErrorState(
-                title: 'Could not load times',
-                message: 'Check your connection and try again.',
+                title: s.rescheduleLoadFailed,
+                message: s.commonTryAgain,
                 onRetry: () =>
                     ref.invalidate(slotsForZoneProvider(widget.zoneId)),
               ),
-              empty: (context) => const DcwEmptyState(
-                title: 'No other times',
-                message: 'Nothing else is open in your area right now.',
+              empty: (context) => DcwEmptyState(
+                title: s.rescheduleNoneTitle,
+                message: s.rescheduleNoneBody,
                 icon: Icons.event_busy_outlined,
               ),
               loaded: (context) {
@@ -168,7 +167,7 @@ class _RescheduleSheetState extends ConsumerState<RescheduleSheet> {
 
           const SizedBox(height: DcwSpacing.lg),
           DcwButton(
-            label: 'Move to this time',
+            label: s.rescheduleConfirm,
             isFullWidth: true,
             isLoading: _submitting,
             onPressed: _slotId == null || _submitting ? null : _submit,

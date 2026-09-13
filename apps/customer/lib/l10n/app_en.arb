@@ -1,0 +1,450 @@
+{
+  "@@locale": "en",
+  "appTitle": "Daddy Car Wash",
+  "commonContinue": "Continue",
+  "commonTryAgain": "Check your connection and try again.",
+  "commonOffline": "No connection. Check your network and try again.",
+  "commonSaveFailed": "Could not save that. Try again.",
+  "commonAddress": "Address",
+  "commonTotal": "Total",
+  "commonSubtotal": "Subtotal",
+  "commonRoundOff": "Round off",
+  "commonTravelFee": "Travel fee",
+  "commonSurge": "Surge",
+  "commonPrice": "Price",
+  "commonAddons": "Add-ons",
+  "commonCoupon": "Coupon",
+  "gstAt": "GST @{rate}%",
+  "@gstAt": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "authPhoneTitle": "What is your number?",
+  "authPhoneSubtitle": "We will text you a code to confirm it is you.",
+  "authPhoneLabel": "Mobile number",
+  "authPhoneSend": "Send code",
+  "authPhoneInvalid": "Enter a valid Indian mobile number",
+  "authPhoneRateLimited": "Too many attempts. Try again shortly.",
+  "authPhoneRateLimitedIn": "Too many attempts. Try again in {seconds}s.",
+  "@authPhoneRateLimitedIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "authPhoneTerms": "By continuing you agree to our Terms and Privacy Policy.",
+  "authOtpTitle": "Enter the code",
+  "authOtpSentTo": "Sent to {phone}",
+  "@authOtpSentTo": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "authOtpResend": "Resend code",
+  "authOtpWrong": "That code is not right.",
+  "authOtpExpired": "That code has expired. Request a new one.",
+  "authOtpWait": "Please wait before requesting another code.",
+  "authOtpAnotherIn": "Another code in {seconds}s.",
+  "@authOtpAnotherIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "authOtpOffline": "No connection. Check your network.",
+  "profileTitle": "Almost there",
+  "profileSubtitle": "Your washer will greet you by name.",
+  "profileNameLabel": "Your name",
+  "profileNameHint": "Asha Menon",
+  "profileNameRequired": "Please enter your name",
+  "profileEmailLabel": "Email (optional)",
+  "profileEmailHelper": "For invoices and receipts.",
+  "profileSessionExpired": "Your session expired. Please sign in again.",
+  "profileSaveFailed": "Could not save your details. Please try again.",
+  "onboardTitle1": "We come to your car",
+  "onboardBody1": "No queues, no drive to a wash centre. Book at your address and stay where you are.",
+  "onboardTitle2": "Pick a time that suits",
+  "onboardBody2": "Choose a slot up to a week ahead. We tell you exactly who is coming, and when.",
+  "onboardTitle3": "Watch them arrive",
+  "onboardBody3": "Follow your washer on the map, with a live estimate of when they will reach you.",
+  "onboardTitle4": "See the difference",
+  "onboardBody4": "Every wash is documented with before and after photos, from four angles.",
+  "onboardTitle5": "Pay how you like",
+  "onboardBody5": "UPI, card or cash when the job is done.",
+  "homeGreeting": "Hello, {name}",
+  "@homeGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeBookWash": "Book a wash",
+  "homeVehicles": "Your vehicles",
+  "homeAddresses": "Your addresses",
+  "homeBookings": "Your bookings",
+  "homeNotifications": "Notifications",
+  "homeHelp": "Help",
+  "homeSignOut": "Sign out",
+  "homeLoadFailed": "Could not load your account",
+  "homeNoProfile": "No profile found",
+  "homeNoProfileBody": "Sign out and back in to finish setting up.",
+  "vehiclesTitle": "Your vehicles",
+  "vehiclesAdd": "Add vehicle",
+  "vehiclesAddAnother": "Add another vehicle",
+  "vehiclesLoadFailed": "Could not load your vehicles",
+  "vehiclesEmptyTitle": "Add a vehicle first",
+  "vehiclesEmptyBody": "We need to know what we are washing.",
+  "addressesTitle": "Your addresses",
+  "addressesAdd": "Add address",
+  "addressesAddAnother": "Add another address",
+  "addressesLoadFailed": "Could not load your addresses",
+  "addressesEmptyTitle": "No addresses yet",
+  "addressesEmptyBody": "Add where you would like your car washed.",
+  "addressesStepEmptyTitle": "Add an address first",
+  "addressesStepEmptyBody": "We come to you, so we need to know where.",
+  "addAddressLabel": "Label",
+  "addAddressLine1": "Flat, building, street",
+  "addAddressArea": "Area (optional)",
+  "addAddressAreaHint": "Bandra West",
+  "addAddressLandmark": "Landmark (optional)",
+  "addAddressLandmarkHint": "Near Mehboob Studio",
+  "addAddressLandmarkHelper": "Helps your washer find you faster.",
+  "addAddressPincode": "PIN code",
+  "addAddressPincodeInvalid": "Enter a six-digit PIN code",
+  "addAddressParking": "Parking notes (optional)",
+  "addAddressParkingHint": "Basement 2, pillar 14",
+  "addAddressParkingHelper": "Only shared once a washer is on the way.",
+  "addAddressSave": "Save address",
+  "addAddressRequired": "Required",
+  "addAddressServed": "We wash in {zone}.",
+  "@addAddressServed": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "addAddressNotServed": "We do not wash here yet.",
+  "addAddressNotServedSave": "Save it anyway and we will tell you when we do.",
+  "addAddressNotServedNotify": "We will let you know when we do.",
+  "addAddressSaveFailed": "Could not save this address. Please try again.",
+  "bookStepVehicle": "Which car?",
+  "bookStepService": "What kind of wash?",
+  "bookStepAddress": "Where are you?",
+  "bookStepSlot": "When suits you?",
+  "bookStepReview": "Review and pay",
+  "serviceLoadFailed": "Could not load our services",
+  "serviceNoneTitle": "Nothing available for this vehicle",
+  "serviceNoneBody": "We do not currently wash a {vehicleClass}.",
+  "@serviceNoneBody": {
+    "placeholders": {
+      "vehicleClass": {
+        "type": "String"
+      }
+    }
+  },
+  "serviceChooseVehicleFirst": "Choose a vehicle first",
+  "serviceAddonsTitle": "Add anything else?",
+  "serviceAddonsBody": "Optional extras, priced for your vehicle.",
+  "slotChooseAddressFirst": "Choose an address first",
+  "slotNotServedTitle": "We do not wash here yet",
+  "slotNotServedBody": "Pick another address, or let us know and we will tell you when we reach you.",
+  "slotLoadFailed": "Could not load available times",
+  "slotNoneTitle": "No times available",
+  "slotNoneBody": "We are fully booked here for the next week.",
+  "slotNoneTodayTitle": "Nothing on this day",
+  "slotNoneTodayBody": "Try another date.",
+  "slotArrivalWindow": "Your washer will arrive between {from} and {to}.",
+  "@slotArrivalWindow": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "dayToday": "Today",
+  "dayTomorrow": "Tomorrow",
+  "dayYesterday": "Yesterday",
+  "reviewPriceFailed": "Could not price your booking",
+  "reviewIncompleteTitle": "Something is missing",
+  "reviewIncompleteBody": "Go back and complete the earlier steps.",
+  "reviewCouponPrompt": "Have a coupon?",
+  "reviewCouponHint": "FIRST50",
+  "reviewCouponApply": "Apply",
+  "reviewCouponApplied": "Applied",
+  "reviewCouponRemove": "Remove",
+  "reviewCouponLine": "Coupon {code}",
+  "@reviewCouponLine": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewPayHow": "How would you like to pay?",
+  "reviewPayOnline": "Pay online",
+  "reviewPayCash": "Cash on completion",
+  "reviewTerms": "By confirming you agree to our Terms of Service and Privacy Policy. Free cancellation until 2 hours before your slot.",
+  "reviewConfirmCash": "Confirm · pay {amount} in cash",
+  "@reviewConfirmCash": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewPayNow": "Pay {amount}",
+  "@reviewPayNow": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewSlotTaken": "That time was just taken. Please pick another.",
+  "reviewSlotGone": "That time is no longer available. Please pick another.",
+  "reviewConfirmFailed": "Could not confirm your booking. Please try again.",
+  "bookingsTitle": "Your bookings",
+  "bookingsLoadFailed": "Could not load your bookings",
+  "bookingsEmptyTitle": "No bookings yet",
+  "bookingsEmptyBody": "Your washes will appear here once you book one.",
+  "bookingsAtTime": "{day}, {time}",
+  "@bookingsAtTime": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingTitle": "Your booking",
+  "bookingLoadFailed": "Could not load this booking",
+  "bookingMove": "Move to another time",
+  "bookingCancel": "Cancel booking",
+  "bookingInvoice": "View invoice",
+  "bookingRate": "Rate this wash",
+  "bookingRated": "You rated this wash",
+  "bookingPaymentPending": "Payment is not wired up yet — that is the next milestone. Your booking is held.",
+  "cancelTitle": "Cancel this booking?",
+  "cancelRefund": "Refunded to you",
+  "cancelFee": "Cancellation fee",
+  "cancelWalletCredit": "Wallet credit",
+  "cancelKeep": "Keep booking",
+  "cancelConfirm": "Cancel it",
+  "cancelTooLate": "This booking can no longer be cancelled.",
+  "cancelFailed": "Could not cancel. Please try again.",
+  "rescheduleTitle": "Move this wash",
+  "rescheduleTerms": "You keep the same price and the same booking code. One move per booking, up to two hours before your slot.",
+  "rescheduleLoadFailed": "Could not load times",
+  "rescheduleNoneTitle": "No other times",
+  "rescheduleNoneBody": "Nothing else is open in your area right now.",
+  "rescheduleConfirm": "Move to this time",
+  "rescheduleRefused": "That time cannot be used for this booking. It may be full, cost more than you paid, or this booking may already have been moved once.",
+  "rescheduleSlotGone": "That time has just gone.",
+  "rescheduleOffline": "No connection. Nothing was changed.",
+  "rescheduleFailed": "Could not move it. Nothing was changed.",
+  "rateTitle": "How was the wash?",
+  "rateSubtitleNamed": "{name} will see this.",
+  "@rateSubtitleNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rateSubtitleAnon": "Your rating is shared with your washer.",
+  "rateComment": "Anything to add? (optional)",
+  "rateOnce": "You can rate a wash once.",
+  "rateSend": "Send rating",
+  "rateStars": "{count, plural, =1{1 star} other{{count} stars}}",
+  "@rateStars": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rateAlready": "This wash has already been rated.",
+  "rateOffline": "No connection. Try again in a moment.",
+  "trackTitle": "Track your wash",
+  "trackYourWasher": "Your washer",
+  "trackOnTheWay": "On the way",
+  "trackWaitingForLocation": "Waiting for your washer’s location.",
+  "trackLastSeen": "Last seen {ago} ago. Their signal may have dropped.",
+  "@trackLastSeen": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "trackMovingTowards": "Moving towards you.",
+  "trackArrivingNow": "Arriving now",
+  "trackMinutesAway": "About {minutes} minutes away",
+  "@trackMinutesAway": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "trackMetresAway": "{metres} m away",
+  "@trackMetresAway": {
+    "placeholders": {
+      "metres": {
+        "type": "int"
+      }
+    }
+  },
+  "trackKmAway": "{km} km away",
+  "@trackKmAway": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "trackArrivedTitle": "Your washer is here",
+  "trackArrivedBody": "Share your start code to begin.",
+  "trackInProgressTitle": "Wash in progress",
+  "trackInProgressBody": "We will let you know when it is done.",
+  "trackAssignedTitle": "Washer assigned",
+  "trackAssignedBody": "They will set out shortly.",
+  "trackDoneTitle": "All done",
+  "trackDoneBody": "Thanks for using Daddy Car Wash.",
+  "trackStepBooked": "Booked",
+  "trackStepAssigned": "Washer assigned",
+  "trackStepEnRoute": "On the way",
+  "trackStepArrived": "Arrived",
+  "trackStepWashing": "Washing",
+  "trackStepDone": "Done",
+  "trackStepDoneState": "{step}, done",
+  "@trackStepDoneState": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "trackStepPendingState": "{step}, not yet",
+  "@trackStepPendingState": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "agoMoments": "moments",
+  "agoMinutes": "{minutes} min",
+  "@agoMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "agoHours": "{hours} h",
+  "@agoHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "invoiceTitle": "Invoice",
+  "invoiceLoadFailed": "Could not load your invoice",
+  "invoiceNoneTitle": "No invoice yet",
+  "invoiceNoneBody": "An invoice is issued when the wash is finished.",
+  "invoiceTaxInvoice": "Tax invoice",
+  "invoiceCreditNote": "Credit note",
+  "invoiceNumberCopied": "Invoice number copied",
+  "invoiceCancelled": "Cancelled by a later credit note.",
+  "invoiceFrom": "From",
+  "invoiceTo": "To",
+  "invoiceGstin": "GSTIN",
+  "invoiceYourGstin": "Your GSTIN",
+  "invoicePlaceOfSupply": "Place of supply",
+  "invoiceSac": "SAC",
+  "invoiceFinancialYear": "Financial year",
+  "invoiceTaxableValue": "Taxable value",
+  "invoiceCgst": "CGST",
+  "invoiceSgst": "SGST",
+  "invoiceIgst": "IGST",
+  "invoiceReverseCharge": "Tax payable under reverse charge.",
+  "notifyPromptTitle": "Know when we arrive",
+  "notifyPromptBody": "We will tell you when your washer sets out, arrives and finishes. Nothing else.",
+  "notifyPromptAction": "Turn on notifications",
+  "notifySettingsTitle": "Notifications",
+  "notifyBlockedByOs": "Notifications are switched off for this app in your phone’s settings. Nothing below will reach you until you turn them back on there.",
+  "notifyMarketingTitle": "Offers and news",
+  "notifyMarketingBody": "Discounts and occasional updates. Never during the night.",
+  "notifyAlwaysOnTitle": "Always on",
+  "notifyAlwaysOnBody": "We will always tell you when your washer is on the way, when they arrive, when the wash is done, and about anything to do with your money. These are part of the service rather than marketing, so there is no switch for them.",
+  "notifyNotSaved": "No connection. Your choice was not saved.",
+  "supportTitle": "Help",
+  "supportAsk": "Ask for help",
+  "supportLoadFailed": "Could not load your messages",
+  "supportEmptyTitle": "Nothing to see here",
+  "supportEmptyBody": "If something goes wrong with a wash, ask us here and we will answer in this app.",
+  "supportAddMessage": "Add a message",
+  "supportSend": "Send",
+  "supportClosed": "This conversation is closed.",
+  "supportClosedRefused": "This conversation is closed. Start a new one.",
+  "supportNotSent": "No connection. Your message was not sent.",
+  "supportSendFailed": "Could not send that.",
+  "supportNewTitle": "What has happened?",
+  "supportCategoryJob": "Something about a wash",
+  "supportCategoryBilling": "A charge or a refund",
+  "supportCategoryAccount": "My account",
+  "supportCategoryOther": "Something else",
+  "supportSubject": "In a few words",
+  "supportBody": "Tell us what happened",
+  "supportTooMany": "You already have several conversations open. Reply on one of those instead — we read them all.",
+  "supportStatusOpen": "Open",
+  "supportStatusPending": "We have replied",
+  "supportStatusResolved": "Resolved",
+  "supportStatusClosed": "Closed",
+  "languageTitle": "Language",
+  "languageSystem": "Match my phone",
+  "languageEnglish": "English",
+  "languageHindi": "हिन्दी",
+  "vehiclesEmptyListTitle": "No vehicles yet",
+  "vehiclesEmptyListBody": "Add the car you would like washed.",
+  "addVehicleMake": "Make",
+  "addVehicleMakeHint": "Honda",
+  "addVehicleModel": "Model",
+  "addVehicleModelHint": "City",
+  "addVehicleRegistration": "Registration number",
+  "addVehicleRegistrationHint": "MH12AB1234",
+  "addVehicleRegistrationInvalid": "Use the format MH12AB1234 or 22BH1234A",
+  "addVehicleColour": "Colour (optional)",
+  "addVehicleColourHint": "White",
+  "addVehicleType": "Vehicle type",
+  "addVehicleTypeHelper": "This decides the price of every service.",
+  "addVehicleSave": "Save vehicle",
+  "addVehicleDuplicate": "You have already added this vehicle.",
+  "addVehicleSaveFailed": "Could not save this vehicle. Please try again.",
+  "onboardBody5Full": "UPI, card or cash when the job is done. A GST invoice either way.",
+  "onboardStart": "Get started",
+  "authOtpWrongWithAttempts": "That code is not right. {attempts} attempts left.",
+  "@authOtpWrongWithAttempts": {
+    "placeholders": {
+      "attempts": {
+        "type": "int"
+      }
+    }
+  }
+}

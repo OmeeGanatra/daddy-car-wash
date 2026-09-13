@@ -1,0 +1,19 @@
+{
+  "@@locale": "hi",
+
+  "vehicleHatchback": "हैचबैक",
+  "vehicleSedan": "सेडान",
+  "vehicleSuv": "एसयूवी",
+  "vehicleLuxury": "लग्ज़री",
+  "vehicleBike": "दोपहिया",
+
+  "slotFullyBooked": "पूरा भर चुका है",
+  "slotPast": "समय निकल गया",
+  "slotTooSoon": "बहुत जल्दी है",
+  "slotPlacesLeft": "{count, plural, =1{1 जगह बाकी} other{{count} जगह बाकी}}",
+
+  "addressDefault": "मुख्य",
+  "loading": "लोड हो रहा है",
+  "stepOf": "चरण {current}, कुल {total}",
+  "tryAgain": "फिर कोशिश करें"
+}

@@ -1,3 +1,4 @@
+import 'package:customer/src/l10n/app_strings.dart';
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
@@ -13,14 +14,15 @@ class SupportScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppStrings.of(context);
     final tickets = ref.watch(myTicketsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Help')),
+      appBar: AppBar(title: Text(s.supportTitle)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => NewTicketSheet.show(context),
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Ask for help'),
+        label: Text(s.supportAsk),
       ),
       body: DcwAsyncView(
         isLoading: tickets.isLoading && tickets.value == null,
@@ -31,15 +33,13 @@ class SupportScreen extends ConsumerWidget {
           child: DcwShimmer(height: 120),
         ),
         error: (context) => DcwErrorState(
-          title: 'Could not load your messages',
-          message: 'Check your connection and try again.',
+          title: s.supportLoadFailed,
+          message: s.commonTryAgain,
           onRetry: () => ref.invalidate(myTicketsProvider),
         ),
-        empty: (context) => const DcwEmptyState(
-          title: 'Nothing to see here',
-          message:
-              'If something goes wrong with a wash, ask us here and we '
-              'will answer in this app.',
+        empty: (context) => DcwEmptyState(
+          title: s.supportEmptyTitle,
+          message: s.supportEmptyBody,
           icon: Icons.support_agent_rounded,
         ),
         loaded: (context) => RefreshIndicator(
@@ -78,6 +78,7 @@ class _TicketCardState extends ConsumerState<_TicketCard> {
   }
 
   Future<void> _send() async {
+    final s = AppStrings.of(context);
     setState(() {
       _sending = true;
       _error = null;
@@ -97,11 +98,10 @@ class _TicketCardState extends ConsumerState<_TicketCard> {
       (failure) => setState(() {
         _sending = false;
         _error = switch (failure) {
-          final ConflictFailure _ =>
-            'This conversation is closed. Start a new one.',
+          final ConflictFailure _ => s.supportClosedRefused,
           final DcwFailure f when f.code.startsWith('network') =>
-            'No connection. Your message was not sent.',
-          _ => 'Could not send that.',
+            s.supportNotSent,
+          _ => s.supportSendFailed,
         };
       }),
     );
@@ -109,6 +109,7 @@ class _TicketCardState extends ConsumerState<_TicketCard> {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final colors = context.colors;
     final ticket = widget.ticket;
 
@@ -165,7 +166,7 @@ class _TicketCardState extends ConsumerState<_TicketCard> {
             const SizedBox(height: DcwSpacing.md),
             DcwTextField(
               controller: _reply,
-              label: 'Add a message',
+              label: s.supportAddMessage,
               enabled: !_sending,
               maxLines: 2,
               onChanged: (_) => setState(() {}),
@@ -179,14 +180,14 @@ class _TicketCardState extends ConsumerState<_TicketCard> {
             ],
             const SizedBox(height: DcwSpacing.sm),
             DcwButton(
-              label: 'Send',
+              label: s.supportSend,
               isLoading: _sending,
               onPressed: _reply.text.trim().isEmpty || _sending ? null : _send,
             ),
           ] else ...[
             const SizedBox(height: DcwSpacing.sm),
             Text(
-              'This conversation is closed.',
+              s.supportClosed,
               style: context.text.bodySmall.copyWith(
                 color: colors.textSecondary,
               ),
@@ -216,11 +217,14 @@ class NewTicketSheet extends ConsumerStatefulWidget {
 }
 
 class _NewTicketSheetState extends ConsumerState<NewTicketSheet> {
-  static const _categories = {
-    'job': 'Something about a wash',
-    'billing': 'A charge or a refund',
-    'account': 'My account',
-    'other': 'Something else',
+  /// A method rather than a static map: the wire values are constant, the
+  /// words are not — they depend on the reader's language, which a static
+  /// field has no way to know.
+  static Map<String, String> _categories(AppStrings s) => {
+    'job': s.supportCategoryJob,
+    'billing': s.supportCategoryBilling,
+    'account': s.supportCategoryAccount,
+    'other': s.supportCategoryOther,
   };
 
   String _category = 'job';
@@ -237,6 +241,7 @@ class _NewTicketSheetState extends ConsumerState<NewTicketSheet> {
   }
 
   Future<void> _send() async {
+    final s = AppStrings.of(context);
     setState(() {
       _sending = true;
       _error = null;
@@ -260,12 +265,10 @@ class _NewTicketSheetState extends ConsumerState<NewTicketSheet> {
       (failure) => setState(() {
         _sending = false;
         _error = switch (failure) {
-          final ConflictFailure _ =>
-            'You already have several conversations open. Reply on one of '
-                'those instead — we read them all.',
+          final ConflictFailure _ => s.supportTooMany,
           final DcwFailure f when f.code.startsWith('network') =>
-            'No connection. Nothing was sent.',
-          _ => 'Could not send that.',
+            s.rescheduleOffline,
+          _ => s.supportSendFailed,
         };
       }),
     );
@@ -273,6 +276,7 @@ class _NewTicketSheetState extends ConsumerState<NewTicketSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final ready =
         _subject.text.trim().isNotEmpty && _body.text.trim().isNotEmpty;
 
@@ -288,14 +292,14 @@ class _NewTicketSheetState extends ConsumerState<NewTicketSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('What has happened?', style: context.text.headingMedium),
+            Text(s.supportNewTitle, style: context.text.headingMedium),
             const SizedBox(height: DcwSpacing.lg),
 
             Wrap(
               spacing: DcwSpacing.sm,
               runSpacing: DcwSpacing.sm,
               children: [
-                for (final entry in _categories.entries)
+                for (final entry in _categories(s).entries)
                   ChoiceChip(
                     label: Text(entry.value),
                     selected: _category == entry.key,
@@ -309,14 +313,14 @@ class _NewTicketSheetState extends ConsumerState<NewTicketSheet> {
             const SizedBox(height: DcwSpacing.lg),
             DcwTextField(
               controller: _subject,
-              label: 'In a few words',
+              label: s.supportSubject,
               enabled: !_sending,
               onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: DcwSpacing.md),
             DcwTextField(
               controller: _body,
-              label: 'Tell us what happened',
+              label: s.supportBody,
               maxLines: 4,
               enabled: !_sending,
               onChanged: (_) => setState(() {}),
@@ -334,7 +338,7 @@ class _NewTicketSheetState extends ConsumerState<NewTicketSheet> {
 
             const SizedBox(height: DcwSpacing.lg),
             DcwButton(
-              label: 'Send',
+              label: s.supportSend,
               isFullWidth: true,
               isLoading: _sending,
               onPressed: !ready || _sending ? null : _send,

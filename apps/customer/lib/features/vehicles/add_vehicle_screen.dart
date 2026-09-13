@@ -1,4 +1,5 @@
 import 'package:customer/router/routes.dart';
+import 'package:customer/src/l10n/app_strings.dart';
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
@@ -42,13 +43,14 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
   }
 
   Future<void> _save() async {
+    final s = AppStrings.of(context);
     final registration = Validators.registrationNumber(_registration.text);
 
     setState(() {
-      _makeError = _make.text.trim().isEmpty ? 'Required' : null;
-      _modelError = _model.text.trim().isEmpty ? 'Required' : null;
+      _makeError = _make.text.trim().isEmpty ? s.addAddressRequired : null;
+      _modelError = _model.text.trim().isEmpty ? s.addAddressRequired : null;
       _registrationError = registration.isErr
-          ? 'Use the format MH12AB1234 or 22BH1234A'
+          ? s.addVehicleRegistrationInvalid
           : null;
       _generalError = null;
     });
@@ -91,11 +93,9 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
       },
       (failure) => setState(
         () => _generalError = switch (failure.code) {
-          '23505' ||
-          'conflict.slot_full' => 'You have already added this vehicle.',
-          final code when code.startsWith('network') =>
-            'No connection. Check your network and try again.',
-          _ => 'Could not save this vehicle. Please try again.',
+          '23505' || 'conflict.slot_full' => s.addVehicleDuplicate,
+          final code when code.startsWith('network') => s.commonOffline,
+          _ => s.addVehicleSaveFailed,
         },
       ),
     );
@@ -103,10 +103,11 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final colors = context.colors;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Add vehicle')),
+      appBar: AppBar(title: Text(s.vehiclesAdd)),
       body: SafeArea(
         child: Column(
           children: [
@@ -119,22 +120,22 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
                     DcwTextField(
                       label: 'Make',
                       controller: _make,
-                      hint: 'Honda',
+                      hint: s.addVehicleMakeHint,
                       autofocus: true,
                       textInputAction: TextInputAction.next,
                       errorText: _makeError,
                     ),
                     DcwTextField(
-                      label: 'Model',
+                      label: s.addVehicleModel,
                       controller: _model,
                       hint: 'City',
                       textInputAction: TextInputAction.next,
                       errorText: _modelError,
                     ),
                     DcwTextField(
-                      label: 'Registration number',
+                      label: s.addVehicleRegistration,
                       controller: _registration,
-                      hint: 'MH12AB1234',
+                      hint: s.addVehicleRegistrationHint,
                       textInputAction: TextInputAction.next,
                       errorText: _registrationError,
                       inputFormatters: [
@@ -143,22 +144,22 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
                       ],
                     ),
                     DcwTextField(
-                      label: 'Colour (optional)',
+                      label: s.addVehicleColour,
                       controller: _color,
-                      hint: 'White',
+                      hint: s.addVehicleColourHint,
                       textInputAction: TextInputAction.done,
                       onSubmitted: (_) => _save(),
                     ),
                     const SizedBox(height: DcwSpacing.sm),
                     Text(
-                      'Vehicle type',
+                      s.addVehicleType,
                       style: context.text.labelSmall.copyWith(
                         color: colors.textSecondary,
                       ),
                     ),
                     const SizedBox(height: DcwSpacing.sm),
                     Text(
-                      'This decides the price of every service.',
+                      s.addVehicleTypeHelper,
                       style: context.text.bodySmall.copyWith(
                         color: colors.textSecondary,
                       ),
@@ -198,7 +199,7 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
             Padding(
               padding: const EdgeInsets.all(DcwSpacing.xxl),
               child: DcwButton(
-                label: 'Save vehicle',
+                label: s.addVehicleSave,
                 onPressed: _save,
                 size: DcwButtonSize.lg,
                 isFullWidth: true,

@@ -1,5 +1,6 @@
 import 'package:customer/features/booking/booking_controller.dart';
 import 'package:customer/router/routes.dart';
+import 'package:customer/src/l10n/app_strings.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
 import 'package:flutter/material.dart';
@@ -13,6 +14,7 @@ class AddressStep extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppStrings.of(context);
     final colors = context.colors;
     final addresses = ref.watch(myAddressesProvider);
     final draft = ref.watch(bookingControllerProvider);
@@ -31,14 +33,14 @@ class AddressStep extends ConsumerWidget {
         itemBuilder: (context, index) => const DcwShimmer(height: 96),
       ),
       error: (context) => DcwErrorState(
-        title: 'Could not load your addresses',
+        title: s.addressesLoadFailed,
         onRetry: () => ref.invalidate(myAddressesProvider),
       ),
       empty: (context) => DcwEmptyState(
-        title: 'Add an address first',
-        message: 'We come to you, so we need to know where.',
+        title: s.addressesStepEmptyTitle,
+        message: s.addressesStepEmptyBody,
         icon: Icons.location_on_outlined,
-        actionLabel: 'Add address',
+        actionLabel: s.addressesAdd,
         onAction: () => context.push(Routes.addAddress),
       ),
       loaded: (context) {
@@ -50,7 +52,7 @@ class AddressStep extends ConsumerWidget {
           itemBuilder: (context, index) {
             if (index == list.length) {
               return DcwButton(
-                label: 'Add another address',
+                label: s.addressesAddAnother,
                 onPressed: () => context.push(Routes.addAddress),
                 variant: DcwButtonVariant.ghost,
                 icon: Icons.add_rounded,

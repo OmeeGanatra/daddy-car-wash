@@ -1,3 +1,4 @@
+import 'package:customer/src/l10n/app_strings.dart';
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
@@ -18,10 +19,11 @@ class InvoiceScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppStrings.of(context);
     final invoices = ref.watch(bookingInvoicesProvider(bookingId));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Invoice')),
+      appBar: AppBar(title: Text(s.invoiceTitle)),
       body: DcwAsyncView(
         isLoading: invoices.isLoading && invoices.value == null,
         hasError: invoices.hasError && invoices.value == null,
@@ -31,13 +33,13 @@ class InvoiceScreen extends ConsumerWidget {
           child: DcwShimmer(height: 200),
         ),
         error: (context) => DcwErrorState(
-          title: 'Could not load your invoice',
-          message: 'Check your connection and try again.',
+          title: s.invoiceLoadFailed,
+          message: s.commonTryAgain,
           onRetry: () => ref.invalidate(bookingInvoicesProvider(bookingId)),
         ),
-        empty: (context) => const DcwEmptyState(
-          title: 'No invoice yet',
-          message: 'An invoice is issued when the wash is finished.',
+        empty: (context) => DcwEmptyState(
+          title: s.invoiceNoneTitle,
+          message: s.invoiceNoneBody,
           icon: Icons.receipt_long_outlined,
         ),
         loaded: (context) => ListView(
@@ -61,6 +63,7 @@ class _InvoiceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final colors = context.colors;
     final issued = Ist.toIst(invoice.issuedAt);
 
@@ -95,8 +98,8 @@ class _InvoiceCard extends StatelessWidget {
                         );
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Invoice number copied'),
+                            SnackBar(
+                              content: Text(s.invoiceNumberCopied),
                             ),
                           );
                         }
@@ -121,50 +124,57 @@ class _InvoiceCard extends StatelessWidget {
           if (invoice.isCancelled) ...[
             const SizedBox(height: DcwSpacing.sm),
             Text(
-              'Cancelled by a later credit note.',
+              s.invoiceCancelled,
               style: context.text.bodySmall.copyWith(color: colors.danger),
             ),
           ],
 
           const SizedBox(height: DcwSpacing.lg),
-          _Field(label: 'From', value: invoice.supplierName),
+          _Field(label: s.invoiceFrom, value: invoice.supplierName),
           if (invoice.supplierGstin != null)
-            _Field(label: 'GSTIN', value: invoice.supplierGstin!, mono: true),
+            _Field(
+              label: s.invoiceGstin,
+              value: invoice.supplierGstin!,
+              mono: true,
+            ),
           if (invoice.supplierAddress != null)
-            _Field(label: 'Address', value: invoice.supplierAddress!),
-          _Field(label: 'To', value: invoice.recipientName),
+            _Field(label: s.commonAddress, value: invoice.supplierAddress!),
+          _Field(label: s.invoiceTo, value: invoice.recipientName),
           if (invoice.recipientGstin != null)
             _Field(
-              label: 'Your GSTIN',
+              label: s.invoiceYourGstin,
               value: invoice.recipientGstin!,
               mono: true,
             ),
-          _Field(label: 'Place of supply', value: invoice.placeOfSupply),
-          _Field(label: 'SAC', value: invoice.hsnSac, mono: true),
-          _Field(label: 'Financial year', value: invoice.financialYear),
+          _Field(label: s.invoicePlaceOfSupply, value: invoice.placeOfSupply),
+          _Field(label: s.invoiceSac, value: invoice.hsnSac, mono: true),
+          _Field(label: s.invoiceFinancialYear, value: invoice.financialYear),
 
           const SizedBox(height: DcwSpacing.lg),
           const Divider(height: 1),
           const SizedBox(height: DcwSpacing.md),
 
-          DcwPriceRow(label: 'Taxable value', amount: invoice.taxablePaise),
+          DcwPriceRow(
+            label: s.invoiceTaxableValue,
+            amount: invoice.taxablePaise,
+          ),
           // CGST and SGST for a supply inside the state, IGST for one across
           // a border. Never both, and never recomputed here — the split was
           // decided when the invoice was issued.
           if (invoice.isInterState)
-            DcwPriceRow(label: 'IGST', amount: invoice.igstPaise)
+            DcwPriceRow(label: s.invoiceIgst, amount: invoice.igstPaise)
           else ...[
-            DcwPriceRow(label: 'CGST', amount: invoice.cgstPaise),
-            DcwPriceRow(label: 'SGST', amount: invoice.sgstPaise),
+            DcwPriceRow(label: s.invoiceCgst, amount: invoice.cgstPaise),
+            DcwPriceRow(label: s.invoiceSgst, amount: invoice.sgstPaise),
           ],
           if (invoice.roundOffPaise.value != 0)
             DcwPriceRow(
-              label: 'Round off',
+              label: s.commonRoundOff,
               amount: invoice.roundOffPaise,
               showExactPaise: true,
             ),
           DcwPriceRow(
-            label: 'Total',
+            label: s.commonTotal,
             amount: invoice.totalPaise,
             style: DcwPriceRowStyle.total,
           ),
@@ -172,7 +182,7 @@ class _InvoiceCard extends StatelessWidget {
           if (invoice.reverseCharge) ...[
             const SizedBox(height: DcwSpacing.md),
             Text(
-              'Tax payable under reverse charge.',
+              s.invoiceReverseCharge,
               style: context.text.bodySmall.copyWith(
                 color: colors.textSecondary,
               ),

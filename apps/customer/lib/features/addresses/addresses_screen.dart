@@ -1,4 +1,5 @@
 import 'package:customer/router/routes.dart';
+import 'package:customer/src/l10n/app_strings.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
 import 'package:flutter/material.dart';
@@ -11,14 +12,15 @@ class AddressesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppStrings.of(context);
     final addresses = ref.watch(myAddressesProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Your addresses')),
+      appBar: AppBar(title: Text(s.addressesTitle)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push(Routes.addAddress),
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Add address'),
+        label: Text(s.addressesAdd),
       ),
       body: DcwAsyncView(
         isLoading: addresses.isLoading,
@@ -34,15 +36,15 @@ class AddressesScreen extends ConsumerWidget {
           itemBuilder: (context, index) => const DcwShimmer(height: 104),
         ),
         error: (context) => DcwErrorState(
-          title: 'Could not load your addresses',
-          message: 'Check your connection and try again.',
+          title: s.addressesLoadFailed,
+          message: s.commonTryAgain,
           onRetry: () => ref.invalidate(myAddressesProvider),
         ),
         empty: (context) => DcwEmptyState(
-          title: 'No addresses yet',
-          message: 'Add where you would like your car washed.',
+          title: s.addressesEmptyTitle,
+          message: s.addressesEmptyBody,
           icon: Icons.location_on_outlined,
-          actionLabel: 'Add address',
+          actionLabel: s.addressesAdd,
           onAction: () => context.push(Routes.addAddress),
         ),
         loaded: (context) {

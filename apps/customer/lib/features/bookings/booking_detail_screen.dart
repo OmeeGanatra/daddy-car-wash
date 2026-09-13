@@ -2,6 +2,7 @@ import 'package:customer/features/bookings/cancel_sheet.dart';
 import 'package:customer/features/bookings/rate_sheet.dart';
 import 'package:customer/features/bookings/reschedule_sheet.dart';
 import 'package:customer/router/routes.dart';
+import 'package:customer/src/l10n/app_strings.dart';
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
@@ -17,11 +18,12 @@ class BookingDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppStrings.of(context);
     final colors = context.colors;
     final booking = ref.watch(bookingByIdProvider(bookingId));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Your booking')),
+      appBar: AppBar(title: Text(s.bookingTitle)),
       body: DcwAsyncView(
         isLoading: booking.isLoading,
         hasError: booking.hasError,
@@ -37,7 +39,7 @@ class BookingDetailScreen extends ConsumerWidget {
           ),
         ),
         error: (context) => DcwErrorState(
-          title: 'Could not load this booking',
+          title: s.bookingLoadFailed,
           onRetry: () => ref.invalidate(bookingByIdProvider(bookingId)),
         ),
         empty: (context) => const SizedBox.shrink(),
@@ -52,19 +54,19 @@ class BookingDetailScreen extends ConsumerWidget {
               // The stored snapshot, rendered from the same columns the
               // database holds — so what a customer sees here is literally
               // what was agreed, not a recomputation.
-              Text('Price', style: context.text.headingSmall),
+              Text(s.commonPrice, style: context.text.headingSmall),
               const SizedBox(height: DcwSpacing.sm),
               DcwPriceRow(
                 label: b.serviceName ?? 'Wash',
                 amount: b.basePricePaise,
               ),
               if (b.addonsPricePaise.isPositive)
-                DcwPriceRow(label: 'Add-ons', amount: b.addonsPricePaise),
+                DcwPriceRow(label: s.commonAddons, amount: b.addonsPricePaise),
               if (b.travelFeePaise.isPositive)
-                DcwPriceRow(label: 'Travel fee', amount: b.travelFeePaise),
+                DcwPriceRow(label: s.commonTravelFee, amount: b.travelFeePaise),
               if (b.surgeUpliftPaise.isPositive)
                 DcwPriceRow(
-                  label: 'Surge',
+                  label: s.commonSurge,
                   amount: b.surgeUpliftPaise,
                   caption:
                       '${(b.surgeMultiplierBps / 10000).toStringAsFixed(1)}x',
@@ -72,31 +74,31 @@ class BookingDetailScreen extends ConsumerWidget {
                 ),
               if (b.discountPaise.isPositive)
                 DcwPriceRow(
-                  label: 'Coupon',
+                  label: s.commonCoupon,
                   amount: b.discountPaise,
                   style: DcwPriceRowStyle.discount,
                 ),
               Divider(color: colors.border),
               DcwPriceRow(
-                label: 'Subtotal',
+                label: s.commonSubtotal,
                 amount: b.subtotalPaise,
                 style: DcwPriceRowStyle.subtle,
               ),
               DcwPriceRow(
-                label: 'GST @${(b.gstRateBps / 100).toStringAsFixed(0)}%',
+                label: s.gstAt((b.gstRateBps / 100).toStringAsFixed(0)),
                 amount: b.gstPaise,
                 style: DcwPriceRowStyle.subtle,
                 showExactPaise: true,
               ),
               if (b.roundOffPaise.isPositive)
                 DcwPriceRow(
-                  label: 'Round off',
+                  label: s.commonRoundOff,
                   amount: b.roundOffPaise,
                   style: DcwPriceRowStyle.subtle,
                   showExactPaise: true,
                 ),
               DcwPriceRow(
-                label: 'Total',
+                label: s.commonTotal,
                 amount: b.totalPaise,
                 style: DcwPriceRowStyle.total,
               ),
@@ -111,7 +113,7 @@ class BookingDetailScreen extends ConsumerWidget {
                 if (b.zoneId != null &&
                     b.status == BookingStatus.confirmed) ...[
                   DcwButton(
-                    label: 'Move to another time',
+                    label: s.bookingMove,
                     icon: Icons.event_repeat_rounded,
                     onPressed: () =>
                         RescheduleSheet.show(context, b, b.zoneId!),
@@ -121,7 +123,7 @@ class BookingDetailScreen extends ConsumerWidget {
                   const SizedBox(height: DcwSpacing.sm),
                 ],
                 DcwButton(
-                  label: 'Cancel booking',
+                  label: s.bookingCancel,
                   onPressed: () => CancelSheet.show(context, bookingId),
                   variant: DcwButtonVariant.ghost,
                   isFullWidth: true,
@@ -132,7 +134,7 @@ class BookingDetailScreen extends ConsumerWidget {
                   b.status == BookingStatus.closed) ...[
                 const SizedBox(height: DcwSpacing.xl),
                 DcwButton(
-                  label: 'View invoice',
+                  label: s.bookingInvoice,
                   icon: Icons.receipt_long_outlined,
                   onPressed: () => context.push(
                     '${Routes.bookings}/$bookingId/${Routes.invoiceSuffix}',
@@ -150,7 +152,7 @@ class BookingDetailScreen extends ConsumerWidget {
                   b.rating == null) ...[
                 const SizedBox(height: DcwSpacing.xxl),
                 DcwButton(
-                  label: 'Rate this wash',
+                  label: s.bookingRate,
                   icon: Icons.star_outline_rounded,
                   onPressed: () => RateSheet.show(context, b),
                   isFullWidth: true,
@@ -173,7 +175,7 @@ class BookingDetailScreen extends ConsumerWidget {
                       ),
                     const SizedBox(width: DcwSpacing.sm),
                     Text(
-                      'You rated this wash',
+                      s.bookingRated,
                       style: context.text.bodySmall.copyWith(
                         color: colors.textSecondary,
                       ),
@@ -196,8 +198,7 @@ class BookingDetailScreen extends ConsumerWidget {
                       const SizedBox(width: DcwSpacing.md),
                       Expanded(
                         child: Text(
-                          'Payment is not wired up yet — that is the next '
-                          'milestone. Your booking is held.',
+                          s.bookingPaymentPending,
                           style: context.text.bodySmall.copyWith(
                             color: colors.warning,
                           ),

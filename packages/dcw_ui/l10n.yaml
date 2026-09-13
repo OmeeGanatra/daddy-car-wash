@@ -1,0 +1,12 @@
+# The design system carries its own catalogue.
+#
+# Components that spell a vehicle class or say "Fully booked" are shared by
+# both apps, and a string that lives in the component cannot be translated by
+# the app that renders it. synthetic-package: false so the output is a real
+# file in lib/, reviewable in a pull request like any other.
+arb-dir: lib/l10n
+template-arb-file: dcw_en.arb
+output-localization-file: dcw_strings.dart
+output-class: DcwStrings
+output-dir: lib/src/l10n
+nullable-getter: false

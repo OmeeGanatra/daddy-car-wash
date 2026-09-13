@@ -1,5 +1,5 @@
 import 'dart:async';
-
+import 'package:customer/src/l10n/app_strings.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
 import 'package:flutter/material.dart';
@@ -15,6 +15,7 @@ class NotificationPrompt extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppStrings.of(context);
     final registration = ref.watch(pushRegistrarProvider);
     final bookings = ref.watch(myBookingsProvider).value ?? const <Booking>[];
     final colors = context.colors;
@@ -35,18 +36,17 @@ class NotificationPrompt extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Know when we arrive', style: context.text.headingSmall),
+            Text(s.notifyPromptTitle, style: context.text.headingSmall),
             const SizedBox(height: DcwSpacing.xs),
             Text(
-              'We will tell you when your washer sets out, arrives and '
-              'finishes. Nothing else.',
+              s.notifyPromptBody,
               style: context.text.bodySmall.copyWith(
                 color: colors.textSecondary,
               ),
             ),
             const SizedBox(height: DcwSpacing.md),
             DcwButton(
-              label: 'Turn on notifications',
+              label: s.notifyPromptAction,
               icon: Icons.notifications_active_outlined,
               isFullWidth: true,
               onPressed: () => unawaited(

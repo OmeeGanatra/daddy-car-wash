@@ -1,4 +1,5 @@
 import 'package:customer/router/routes.dart';
+import 'package:customer/src/l10n/app_strings.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
 import 'package:flutter/material.dart';
@@ -14,6 +15,7 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppStrings.of(context);
     final colors = context.colors;
     final profile = ref.watch(myProfileProvider);
 
@@ -23,7 +25,7 @@ class HomeScreen extends ConsumerWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.logout_rounded),
-            tooltip: 'Sign out',
+            tooltip: s.homeSignOut,
             onPressed: () => ref.read(authServiceProvider).signOut(),
           ),
         ],
@@ -47,13 +49,13 @@ class HomeScreen extends ConsumerWidget {
           ),
         ),
         error: (context) => DcwErrorState(
-          title: 'Could not load your account',
-          message: 'Check your connection and try again.',
+          title: s.homeLoadFailed,
+          message: s.commonTryAgain,
           onRetry: () => ref.invalidate(myProfileProvider),
         ),
-        empty: (context) => const DcwEmptyState(
-          title: 'No profile found',
-          message: 'Sign out and back in to finish setting up.',
+        empty: (context) => DcwEmptyState(
+          title: s.homeNoProfile,
+          message: s.homeNoProfileBody,
         ),
         loaded: (context) {
           final me = profile.value!;
@@ -75,7 +77,7 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: DcwSpacing.xxl),
                 DcwButton(
-                  label: 'Book a wash',
+                  label: s.homeBookWash,
                   onPressed: () => context.push(Routes.book),
                   size: DcwButtonSize.lg,
                   icon: Icons.local_car_wash_rounded,
@@ -83,7 +85,7 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: DcwSpacing.md),
                 DcwButton(
-                  label: 'Your vehicles',
+                  label: s.homeVehicles,
                   onPressed: () => context.push(Routes.vehicles),
                   variant: DcwButtonVariant.secondary,
                   icon: Icons.directions_car_rounded,
@@ -91,7 +93,7 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: DcwSpacing.md),
                 DcwButton(
-                  label: 'Your addresses',
+                  label: s.homeAddresses,
                   onPressed: () => context.push(Routes.addresses),
                   variant: DcwButtonVariant.secondary,
                   icon: Icons.location_on_rounded,
@@ -99,7 +101,15 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: DcwSpacing.xxxl),
                 DcwButton(
-                  label: 'Help',
+                  label: s.languageTitle,
+                  onPressed: () => context.push(Routes.language),
+                  variant: DcwButtonVariant.ghost,
+                  icon: Icons.translate_rounded,
+                  isFullWidth: true,
+                ),
+                const SizedBox(height: DcwSpacing.sm),
+                DcwButton(
+                  label: s.homeHelp,
                   onPressed: () => context.push(Routes.support),
                   variant: DcwButtonVariant.ghost,
                   icon: Icons.support_agent_rounded,
@@ -107,7 +117,7 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: DcwSpacing.sm),
                 DcwButton(
-                  label: 'Notifications',
+                  label: s.homeNotifications,
                   onPressed: () => context.push(Routes.notificationSettings),
                   variant: DcwButtonVariant.ghost,
                   icon: Icons.notifications_none_rounded,
@@ -115,7 +125,7 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: DcwSpacing.sm),
                 DcwButton(
-                  label: 'Your bookings',
+                  label: s.homeBookings,
                   onPressed: () => context.push(Routes.bookings),
                   variant: DcwButtonVariant.secondary,
                   icon: Icons.receipt_long_rounded,

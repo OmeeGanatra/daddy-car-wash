@@ -11,6 +11,7 @@ import 'package:customer/features/bookings/tracking_screen.dart';
 import 'package:customer/features/home/home_screen.dart';
 import 'package:customer/features/notifications/notification_settings_screen.dart';
 import 'package:customer/features/onboarding/onboarding_screen.dart';
+import 'package:customer/features/settings/language_screen.dart';
 import 'package:customer/features/support/support_screen.dart';
 import 'package:customer/features/vehicles/add_vehicle_screen.dart';
 import 'package:customer/features/vehicles/vehicles_screen.dart';
@@ -120,6 +121,10 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.bookings,
         builder: (context, state) => const BookingsScreen(),
+      ),
+      GoRoute(
+        path: Routes.language,
+        builder: (context, state) => const LanguageScreen(),
       ),
       GoRoute(
         path: Routes.support,

@@ -1,5 +1,6 @@
 import 'package:customer/features/notifications/notification_prompt.dart';
 import 'package:customer/router/routes.dart';
+import 'package:customer/src/l10n/app_strings.dart';
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
@@ -13,10 +14,11 @@ class BookingsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppStrings.of(context);
     final bookings = ref.watch(myBookingsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Your bookings')),
+      appBar: AppBar(title: Text(s.bookingsTitle)),
       body: DcwAsyncView(
         // A refresh that fails keeps the list that is already on screen; only
         // a first load with nothing to show becomes an error state.
@@ -33,15 +35,15 @@ class BookingsScreen extends ConsumerWidget {
           itemBuilder: (context, index) => const DcwShimmer(height: 112),
         ),
         error: (context) => DcwErrorState(
-          title: 'Could not load your bookings',
-          message: 'Check your connection and try again.',
+          title: s.bookingsLoadFailed,
+          message: s.commonTryAgain,
           onRetry: () => ref.invalidate(myBookingsProvider),
         ),
         empty: (context) => DcwEmptyState(
-          title: 'No bookings yet',
-          message: 'Your washes will appear here once you book one.',
+          title: s.bookingsEmptyTitle,
+          message: s.bookingsEmptyBody,
           icon: Icons.local_car_wash_outlined,
-          actionLabel: 'Book a wash',
+          actionLabel: s.homeBookWash,
           onAction: () => context.push(Routes.book),
         ),
         loaded: (context) {

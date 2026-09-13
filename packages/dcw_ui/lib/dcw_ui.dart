@@ -14,6 +14,7 @@ export 'src/components/dcw_slot_chip.dart';
 export 'src/components/dcw_splash.dart';
 export 'src/components/dcw_text_field.dart';
 export 'src/components/dcw_vehicle_card.dart';
+export 'src/l10n/dcw_strings.dart';
 export 'src/states/dcw_shimmer.dart';
 export 'src/states/dcw_state_views.dart';
 export 'src/theme/dcw_theme.dart';

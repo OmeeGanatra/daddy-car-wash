@@ -1,0 +1,28 @@
+{
+  "@@locale": "en",
+
+  "vehicleHatchback": "Hatchback",
+  "vehicleSedan": "Sedan",
+  "vehicleSuv": "SUV",
+  "vehicleLuxury": "Luxury",
+  "vehicleBike": "Two wheeler",
+
+  "slotFullyBooked": "Fully booked",
+  "slotPast": "Gone",
+  "slotTooSoon": "Too soon",
+  "slotPlacesLeft": "{count, plural, =1{1 place left} other{{count} places left}}",
+  "@slotPlacesLeft": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+
+  "addressDefault": "Default",
+  "loading": "Loading",
+  "stepOf": "Step {current} of {total}",
+  "@stepOf": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "tryAgain": "Try again"
+}

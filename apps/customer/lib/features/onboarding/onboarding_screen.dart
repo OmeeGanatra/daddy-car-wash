@@ -1,6 +1,6 @@
 import 'dart:async';
-
 import 'package:customer/router/app_router.dart';
+import 'package:customer/src/l10n/app_strings.dart';
 import 'package:dcw_ui/dcw_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,41 +21,35 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final _controller = PageController();
   int _page = 0;
 
-  static const _pages = [
+  /// The slides, in this reader's language.
+  ///
+  /// A method rather than a static const: every field on a slide is a
+  /// sentence, and a static field cannot know which language to hold.
+  static List<_Slide> _pagesFor(AppStrings s) => [
     _Slide(
       icon: Icons.home_outlined,
-      title: 'We come to your car',
-      body:
-          'No queues, no drive to a wash centre. '
-          'Book at your address and stay where you are.',
+      title: s.onboardTitle1,
+      body: s.onboardBody1,
     ),
     _Slide(
       icon: Icons.schedule_rounded,
-      title: 'Pick a time that suits',
-      body:
-          'Choose a slot up to a week ahead. '
-          'We tell you exactly who is coming, and when.',
+      title: s.onboardTitle2,
+      body: s.onboardBody2,
     ),
     _Slide(
       icon: Icons.my_location_rounded,
-      title: 'Watch them arrive',
-      body:
-          'Follow your washer on the map, '
-          'with a live estimate of when they will reach you.',
+      title: s.onboardTitle3,
+      body: s.onboardBody3,
     ),
     _Slide(
       icon: Icons.photo_camera_outlined,
-      title: 'See the difference',
-      body:
-          'Every wash is documented with before and after photos, '
-          'from four angles.',
+      title: s.onboardTitle4,
+      body: s.onboardBody4,
     ),
     _Slide(
       icon: Icons.account_balance_wallet_outlined,
-      title: 'Pay how you like',
-      body:
-          'UPI, card or cash when the job is done. '
-          'A GST invoice either way.',
+      title: s.onboardTitle5,
+      body: s.onboardBody5Full,
     ),
   ];
 
@@ -67,8 +61,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   void _finish() => ref.read(hasSeenOnboardingProvider.notifier).markSeen();
 
+  /// How many slides there are. Independent of language, so the paging
+  /// logic does not need a catalogue to know where the end is.
+  static const _pageCount = 5;
+
   void _next() {
-    if (_page == _pages.length - 1) {
+    if (_page == _pageCount - 1) {
       _finish();
       return;
     }
@@ -82,8 +80,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final colors = context.colors;
-    final isLast = _page == _pages.length - 1;
+    final pages = _pagesFor(s);
+    final isLast = _page == _pageCount - 1;
 
     return Scaffold(
       body: SafeArea(
@@ -104,15 +104,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             Expanded(
               child: PageView.builder(
                 controller: _controller,
-                itemCount: _pages.length,
+                itemCount: pages.length,
                 onPageChanged: (index) => setState(() => _page = index),
-                itemBuilder: (context, index) => _pages[index],
+                itemBuilder: (context, index) => pages[index],
               ),
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                for (var i = 0; i < _pages.length; i++)
+                for (var i = 0; i < pages.length; i++)
                   AnimatedContainer(
                     duration: DcwMotion.respecting(context, DcwMotion.quick),
                     margin: const EdgeInsets.symmetric(
@@ -130,7 +130,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             Padding(
               padding: const EdgeInsets.all(DcwSpacing.xxl),
               child: DcwButton(
-                label: isLast ? 'Get started' : 'Next',
+                label: isLast ? s.onboardStart : 'Next',
                 onPressed: _next,
                 size: DcwButtonSize.lg,
                 isFullWidth: true,

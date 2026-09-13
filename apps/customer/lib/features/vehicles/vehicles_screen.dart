@@ -1,4 +1,5 @@
 import 'package:customer/router/routes.dart';
+import 'package:customer/src/l10n/app_strings.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
 import 'package:flutter/material.dart';
@@ -11,14 +12,15 @@ class VehiclesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppStrings.of(context);
     final vehicles = ref.watch(myVehiclesProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Your vehicles')),
+      appBar: AppBar(title: Text(s.vehiclesTitle)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push(Routes.addVehicle),
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Add vehicle'),
+        label: Text(s.vehiclesAdd),
       ),
       body: DcwAsyncView(
         isLoading: vehicles.isLoading,
@@ -29,15 +31,15 @@ class VehiclesScreen extends ConsumerWidget {
             !vehicles.hasError,
         loading: (context) => const _LoadingList(),
         error: (context) => DcwErrorState(
-          title: 'Could not load your vehicles',
-          message: 'Check your connection and try again.',
+          title: s.vehiclesLoadFailed,
+          message: s.commonTryAgain,
           onRetry: () => ref.invalidate(myVehiclesProvider),
         ),
         empty: (context) => DcwEmptyState(
-          title: 'No vehicles yet',
-          message: 'Add the car you would like washed.',
+          title: s.vehiclesEmptyListTitle,
+          message: s.vehiclesEmptyListBody,
           icon: Icons.directions_car_outlined,
-          actionLabel: 'Add vehicle',
+          actionLabel: s.vehiclesAdd,
           onAction: () => context.push(Routes.addVehicle),
         ),
         loaded: (context) {

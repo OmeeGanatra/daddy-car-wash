@@ -1,4 +1,5 @@
 import 'package:customer/features/booking/booking_controller.dart';
+import 'package:customer/src/l10n/app_strings.dart';
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
@@ -23,19 +24,18 @@ class _SlotStepState extends ConsumerState<SlotStep> {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final colors = context.colors;
     final draft = ref.watch(bookingControllerProvider);
     final zoneId = ref.watch(zoneForDraftProvider);
 
     if (draft.address == null) {
-      return const DcwEmptyState(title: 'Choose an address first');
+      return DcwEmptyState(title: s.slotChooseAddressFirst);
     }
     if (zoneId == null) {
-      return const DcwEmptyState(
-        title: 'We do not wash here yet',
-        message:
-            'Pick another address, or let us know and we will tell you '
-            'when we reach you.',
+      return DcwEmptyState(
+        title: s.slotNotServedTitle,
+        message: s.slotNotServedBody,
         icon: Icons.location_off_outlined,
       );
     }
@@ -63,12 +63,12 @@ class _SlotStepState extends ConsumerState<SlotStep> {
         ),
       ),
       error: (context) => DcwErrorState(
-        title: 'Could not load available times',
+        title: s.slotLoadFailed,
         onRetry: () => ref.invalidate(slotsForZoneProvider(zoneId)),
       ),
-      empty: (context) => const DcwEmptyState(
-        title: 'No times available',
-        message: 'We are fully booked here for the next week.',
+      empty: (context) => DcwEmptyState(
+        title: s.slotNoneTitle,
+        message: s.slotNoneBody,
         icon: Icons.event_busy_outlined,
       ),
       loaded: (context) {
@@ -104,9 +104,9 @@ class _SlotStepState extends ConsumerState<SlotStep> {
             const Divider(height: 1),
             Expanded(
               child: forDay.isEmpty
-                  ? const DcwEmptyState(
-                      title: 'Nothing on this day',
-                      message: 'Try another date.',
+                  ? DcwEmptyState(
+                      title: s.slotNoneTodayTitle,
+                      message: s.slotNoneTodayBody,
                       icon: Icons.event_busy_outlined,
                     )
                   : GridView.count(
