@@ -104,9 +104,17 @@ class DesignSystemCheck {
       lineFor: result.lineInfo.getLocation,
     );
     result.unit.accept(visitor);
-    final lines = result.content.split('\n');
-    return visitor.violations.where((v) => !_isSuppressed(v, lines)).toList();
+    return withoutSuppressed(visitor.violations, result.content.split('\n'));
   }
+
+  /// Drops the violations whose rule is waived above them.
+  ///
+  /// Shared with the other checks in this package so a waiver means the same
+  /// thing everywhere, and so a second rule cannot ship a looser one.
+  static List<DesignSystemViolation> withoutSuppressed(
+    List<DesignSystemViolation> violations,
+    List<String> lines,
+  ) => violations.where((v) => !_isSuppressed(v, lines)).toList();
 
   /// Whether the comment block directly above [violation] waives its rule.
   ///

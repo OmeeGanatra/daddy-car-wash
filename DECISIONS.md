@@ -958,3 +958,15 @@ literals sitting beside their own translated keys. A screen can hold a complete 
 it, and nothing but rendering it in the other language will say so, which is why the localisation
 tests now pump the tracking and account screens in Hindi rather than only the two screens that
 happened to be checked.
+
+### D117 — A lint finds user-facing copy in shared code — 2026-09-13
+**Decision.** `dcw_no_copy_in_shared_code` flags a member in `dcw_core` or `dcw_data` that returns a
+`String` built out of literal text. The test is structural, not a word list: a member returning a
+key, a wire value, or pure interpolation is left alone, and `toString` is exempt because only a
+debugger reads it.
+**Reason.** D116 was fixed twice and still missed nine places. Copy on a shared model is invisible
+by construction — a `statusLabel` getter looks like part of the model, and nothing goes wrong until
+somebody switches the app to Hindi, by which point it is on six screens. A rule that reads the AST
+finds all of it in one pass and keeps finding it. Two shapes needed catching specially: a unit set
+off from its value by a space (`'$minutes min'` — `min` is `मिनट`), and a sentence smuggled out in
+a record, which is how the cancellation copy escaped the first sweep.
