@@ -641,7 +641,7 @@ abstract class AppStrings {
   /// No description provided for @addAddressNotServed.
   ///
   /// In en, this message translates to:
-  /// **'We do not wash here yet.'**
+  /// **'We do not wash here yet. We will let you know when we do.'**
   String get addAddressNotServed;
 
   /// No description provided for @addAddressNotServedSave.
@@ -2077,6 +2077,60 @@ abstract class AppStrings {
   /// In en, this message translates to:
   /// **'Quick actions'**
   String get homeQuickTitle;
+
+  /// No description provided for @pickLocationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where exactly?'**
+  String get pickLocationTitle;
+
+  /// No description provided for @pickLocationMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to my location'**
+  String get pickLocationMe;
+
+  /// No description provided for @pickLocationChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking this spot…'**
+  String get pickLocationChecking;
+
+  /// No description provided for @pickLocationNotServed.
+  ///
+  /// In en, this message translates to:
+  /// **'We do not wash here yet.'**
+  String get pickLocationNotServed;
+
+  /// No description provided for @pickLocationUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this spot'**
+  String get pickLocationUse;
+
+  /// No description provided for @addAddressSetOnMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Set the spot on a map'**
+  String get addAddressSetOnMap;
+
+  /// No description provided for @addAddressSpotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Spot set on the map'**
+  String get addAddressSpotSet;
+
+  /// No description provided for @addAddressNeedsSpot.
+  ///
+  /// In en, this message translates to:
+  /// **'Set the spot on the map first.'**
+  String get addAddressNeedsSpot;
+
+  /// No description provided for @pickLocationServed.
+  ///
+  /// In en, this message translates to:
+  /// **'We wash in {zone}.'**
+  String pickLocationServed(String zone);
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

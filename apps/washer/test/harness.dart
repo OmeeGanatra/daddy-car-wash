@@ -1,5 +1,4 @@
 // Riverpod 3 moved Override out of the main barrel.
-import 'dart:async';
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
@@ -10,7 +9,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod/misc.dart' show Override;
 import 'package:washer/features/jobs/camera_source.dart';
-import 'package:washer/features/jobs/location_source.dart';
 import 'package:washer/features/outbox/outbox_controller.dart';
 import 'package:washer/src/l10n/app_strings.dart';
 
@@ -273,52 +271,4 @@ class FakeCameraSource implements CameraSource {
     captures++;
     return refuse ? null : const [0xFF, 0xD8, 0xFF, 0xD9];
   }
-}
-
-/// A GPS that emits exactly what a test tells it to.
-class FakeLocationSource implements LocationSource {
-  final _fixes = StreamController<LocationFix>.broadcast();
-
-  bool granted = true;
-  bool wasAsked = false;
-  int watchCount = 0;
-
-  @override
-  Future<bool> hasPermission() async => granted;
-
-  @override
-  Future<bool> requestPermission() async {
-    wasAsked = true;
-    return granted;
-  }
-
-  /// Whether a subscriber is currently listening.
-  ///
-  /// The GPS stopping is not observable from watchCount — that only says it
-  /// started. This is what proves it was let go of.
-  bool get isStreaming => _listeners > 0;
-  int _listeners = 0;
-
-  @override
-  Stream<LocationFix> watch({int minimumDistanceMetres = 30}) {
-    watchCount++;
-    return _fixes.stream
-        .transform(
-          StreamTransformer<LocationFix, LocationFix>.fromHandlers(
-            handleData: (fix, sink) => sink.add(fix),
-          ),
-        )
-        .asBroadcastStream(
-          onListen: (_) => _listeners++,
-          onCancel: (_) => _listeners--,
-        );
-  }
-
-  void emit(double latitude, double longitude) => _fixes.add(
-    LocationFix(
-      at: LatLng(latitude: latitude, longitude: longitude),
-    ),
-  );
-
-  Future<void> dispose() => _fixes.close();
 }

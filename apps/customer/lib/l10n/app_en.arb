@@ -132,7 +132,7 @@
       }
     }
   },
-  "addAddressNotServed": "We do not wash here yet.",
+  "addAddressNotServed": "We do not wash here yet. We will let you know when we do.",
   "addAddressNotServedSave": "Save it anyway and we will tell you when we do.",
   "addAddressNotServedNotify": "We will let you know when we do.",
   "addAddressSaveFailed": "Could not save this address. Please try again.",
@@ -527,5 +527,21 @@
   "homeNextWash": "Your next wash",
   "homeNoBookingTitle": "No wash booked",
   "homeNoBookingBody": "Book one and we will come to your car.",
-  "homeQuickTitle": "Quick actions"
+  "homeQuickTitle": "Quick actions",
+  "pickLocationTitle": "Where exactly?",
+  "pickLocationMe": "Go to my location",
+  "pickLocationChecking": "Checking this spot…",
+  "pickLocationNotServed": "We do not wash here yet.",
+  "pickLocationUse": "Use this spot",
+  "addAddressSetOnMap": "Set the spot on a map",
+  "addAddressSpotSet": "Spot set on the map",
+  "addAddressNeedsSpot": "Set the spot on the map first.",
+  "pickLocationServed": "We wash in {zone}.",
+  "@pickLocationServed": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  }
 }

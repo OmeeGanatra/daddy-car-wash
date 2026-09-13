@@ -9,6 +9,7 @@ export 'src/auth/auth_service.dart';
 export 'src/auth/dev_auth_service.dart';
 export 'src/client/backend.dart';
 export 'src/converters/json_converters.dart';
+export 'src/location/location_source.dart';
 export 'src/models/address.dart';
 export 'src/models/booking.dart';
 export 'src/models/catalog.dart';

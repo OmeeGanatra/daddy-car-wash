@@ -301,7 +301,8 @@ class AppStringsHi extends AppStrings {
   }
 
   @override
-  String get addAddressNotServed => 'यहाँ हम अभी सेवा नहीं देते।';
+  String get addAddressNotServed =>
+      'हम अभी यहाँ वॉश नहीं करते। जब शुरू करेंगे, आपको बता देंगे।';
 
   @override
   String get addAddressNotServedSave =>
@@ -1112,4 +1113,33 @@ class AppStringsHi extends AppStrings {
 
   @override
   String get homeQuickTitle => 'झटपट काम';
+
+  @override
+  String get pickLocationTitle => 'जगह कहाँ है?';
+
+  @override
+  String get pickLocationMe => 'मेरी जगह पर जाएँ';
+
+  @override
+  String get pickLocationChecking => 'यह जगह देख रहे हैं…';
+
+  @override
+  String get pickLocationNotServed => 'हम अभी यहाँ वॉश नहीं करते।';
+
+  @override
+  String get pickLocationUse => 'यही जगह चुनें';
+
+  @override
+  String get addAddressSetOnMap => 'नक़्शे पर जगह चुनें';
+
+  @override
+  String get addAddressSpotSet => 'नक़्शे पर जगह चुनी गई';
+
+  @override
+  String get addAddressNeedsSpot => 'पहले नक़्शे पर जगह चुनें।';
+
+  @override
+  String pickLocationServed(String zone) {
+    return 'हम $zone में वॉश करते हैं।';
+  }
 }

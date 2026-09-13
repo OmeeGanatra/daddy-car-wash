@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/src/converters/json_converters.dart';
+import 'package:dcw_data/src/location/location_source.dart';
 import 'package:dcw_data/src/models/address.dart';
 import 'package:dcw_data/src/models/booking.dart';
 import 'package:dcw_data/src/models/catalog.dart';
@@ -788,4 +791,58 @@ class FakePaymentRepository implements PaymentRepository {
     confirmed.add(outcome);
     return Result.ok(statusAfterConfirm);
   }
+}
+
+/// A GPS that emits exactly what a test tells it to.
+class FakeLocationSource implements LocationSource {
+  /// What [current] answers. Null stands for a refusal or a timeout.
+  LatLng? here;
+
+  final _fixes = StreamController<LocationFix>.broadcast();
+
+  bool granted = true;
+  bool wasAsked = false;
+  int watchCount = 0;
+
+  @override
+  Future<bool> hasPermission() async => granted;
+
+  @override
+  Future<bool> requestPermission() async {
+    wasAsked = true;
+    return granted;
+  }
+
+  @override
+  Future<LatLng?> current() async => granted ? here : null;
+
+  /// Whether a subscriber is currently listening.
+  ///
+  /// The GPS stopping is not observable from watchCount — that only says it
+  /// started. This is what proves it was let go of.
+  bool get isStreaming => _listeners > 0;
+  int _listeners = 0;
+
+  @override
+  Stream<LocationFix> watch({int minimumDistanceMetres = 30}) {
+    watchCount++;
+    return _fixes.stream
+        .transform(
+          StreamTransformer<LocationFix, LocationFix>.fromHandlers(
+            handleData: (fix, sink) => sink.add(fix),
+          ),
+        )
+        .asBroadcastStream(
+          onListen: (_) => _listeners++,
+          onCancel: (_) => _listeners--,
+        );
+  }
+
+  void emit(double latitude, double longitude) => _fixes.add(
+    LocationFix(
+      at: LatLng(latitude: latitude, longitude: longitude),
+    ),
+  );
+
+  Future<void> dispose() => _fixes.close();
 }

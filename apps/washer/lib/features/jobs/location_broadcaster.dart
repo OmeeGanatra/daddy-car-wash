@@ -5,7 +5,6 @@ import 'package:dcw_data/dcw_data.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod/misc.dart' show StreamProviderFamily;
-import 'package:washer/features/jobs/location_source.dart';
 
 /// What the broadcaster is doing, as the job screen should describe it.
 @immutable

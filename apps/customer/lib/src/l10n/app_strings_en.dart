@@ -302,7 +302,8 @@ class AppStringsEn extends AppStrings {
   }
 
   @override
-  String get addAddressNotServed => 'We do not wash here yet.';
+  String get addAddressNotServed =>
+      'We do not wash here yet. We will let you know when we do.';
 
   @override
   String get addAddressNotServedSave =>
@@ -1117,4 +1118,33 @@ class AppStringsEn extends AppStrings {
 
   @override
   String get homeQuickTitle => 'Quick actions';
+
+  @override
+  String get pickLocationTitle => 'Where exactly?';
+
+  @override
+  String get pickLocationMe => 'Go to my location';
+
+  @override
+  String get pickLocationChecking => 'Checking this spot…';
+
+  @override
+  String get pickLocationNotServed => 'We do not wash here yet.';
+
+  @override
+  String get pickLocationUse => 'Use this spot';
+
+  @override
+  String get addAddressSetOnMap => 'Set the spot on a map';
+
+  @override
+  String get addAddressSpotSet => 'Spot set on the map';
+
+  @override
+  String get addAddressNeedsSpot => 'Set the spot on the map first.';
+
+  @override
+  String pickLocationServed(String zone) {
+    return 'We wash in $zone.';
+  }
 }

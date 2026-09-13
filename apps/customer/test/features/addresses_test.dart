@@ -1,5 +1,6 @@
 import 'package:customer/features/addresses/add_address_screen.dart';
 import 'package:customer/features/addresses/addresses_screen.dart';
+import 'package:customer/features/map/map_picker.dart';
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
@@ -173,6 +174,99 @@ void main() {
         find.text('Only shared once a washer is on the way.'),
         findsOneWidget,
       );
+    });
+
+    group('setting the spot on a map', () {
+      // The picker is a function, so a test can stand in for the whole map.
+      const picked = LatLng(latitude: 19.0612, longitude: 72.8344);
+
+      ({List<LatLng> opened, LocationPicker pick}) picker() {
+        final opened = <LatLng>[];
+        return (
+          opened: opened,
+          pick: (context, start) async {
+            opened.add(start);
+            return picked;
+          },
+        );
+      }
+
+      Future<void> open(
+        WidgetTester tester, {
+        LocationPicker? pick,
+      }) async {
+        await tester.pumpWidget(
+          routedHarness(
+            const AddAddressScreen(),
+            deps: deps,
+            extraOverrides: [locationPickerProvider.overrideWithValue(pick)],
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('a build with no map does not offer one', (tester) async {
+        // It falls back to a pincode centroid, which is coarse but real.
+        await open(tester);
+
+        expect(find.text('Set the spot on a map'), findsNothing);
+      });
+
+      testWidgets('a build with a map insists on the pin', (tester) async {
+        // A pincode covers several square kilometres. Saving one as if it were
+        // the gate is what the map exists to stop.
+        await open(tester, pick: picker().pick);
+        await fill(tester);
+        await save(tester);
+
+        expect(find.text('Set the spot on the map first.'), findsOneWidget);
+        expect((await deps.addresses.list()).valueOrNull, isEmpty);
+      });
+
+      testWidgets('the pin is what gets saved, not the pincode', (
+        tester,
+      ) async {
+        await open(tester, pick: picker().pick);
+        await fill(tester);
+        await tester.tap(find.text('Set the spot on a map'));
+        await tester.pumpAndSettle();
+        await save(tester);
+
+        final saved = (await deps.addresses.list()).valueOrNull!.single;
+        expect(saved.location, picked);
+      });
+
+      testWidgets('the button says so once a spot is set', (tester) async {
+        await open(tester, pick: picker().pick);
+        await tester.tap(find.text('Set the spot on a map'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Spot set on the map'), findsOneWidget);
+      });
+
+      testWidgets('the map opens where the customer already lives', (
+        tester,
+      ) async {
+        // Beats opening on the middle of the city and making somebody pan
+        // across Mumbai to find their own street.
+        await deps.addresses.create(address());
+        final seen = picker();
+        await open(tester, pick: seen.pick);
+        await tester.tap(find.text('Set the spot on a map'));
+        await tester.pumpAndSettle();
+
+        expect(seen.opened.single, address().location);
+      });
+
+      testWidgets('backing out of the map changes nothing', (tester) async {
+        await open(tester, pick: (context, start) async => null);
+        await fill(tester);
+        await tester.tap(find.text('Set the spot on a map'));
+        await tester.pumpAndSettle();
+        await save(tester);
+
+        expect(find.text('Set the spot on the map first.'), findsOneWidget);
+      });
     });
   });
 }

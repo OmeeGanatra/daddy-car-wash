@@ -23,7 +23,8 @@ class TestDeps {
       push = NoopPushService(),
       notifications = FakeNotificationRepository(),
       support = FakeSupportRepository(),
-      payments = FakePaymentRepository();
+      payments = FakePaymentRepository(),
+      location = FakeLocationSource();
 
   final FakeAuthService auth;
   final FakeProfileRepository profiles;
@@ -35,6 +36,11 @@ class TestDeps {
   final FakeNotificationRepository notifications;
   final FakeSupportRepository support;
   final FakePaymentRepository payments;
+
+  /// The customer app reads a fix to centre the map picker. Without an
+  /// override the real Geolocator answers, which in a test means a platform
+  /// channel that is not there.
+  final FakeLocationSource location;
 
   /// Shared between the test body and the widget tree, so a test can drive a
   /// controller directly rather than clicking through the screen that
@@ -78,6 +84,7 @@ class TestDeps {
     notificationRepositoryProvider.overrideWithValue(notifications),
     supportRepositoryProvider.overrideWithValue(support),
     paymentRepositoryProvider.overrideWithValue(payments),
+    locationSourceProvider.overrideWithValue(location),
     PushRegistrar.appNameProvider.overrideWithValue('customer'),
   ];
 

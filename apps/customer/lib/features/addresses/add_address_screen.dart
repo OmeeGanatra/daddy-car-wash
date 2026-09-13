@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:customer/features/map/map_picker.dart';
 import 'package:customer/router/routes.dart';
 import 'package:customer/src/l10n/app_strings.dart';
 import 'package:dcw_core/dcw_core.dart';
@@ -40,6 +43,9 @@ class _AddAddressScreenState extends ConsumerState<AddAddressScreen> {
   ServiceableZone? _resolvedZone;
   bool _checkedServiceability = false;
 
+  /// Where the customer put the pin, when this build has a map.
+  LatLng? _pickedPoint;
+
   @override
   void dispose() {
     for (final c in [_label, _line1, _line2, _landmark, _pincode, _parking]) {
@@ -48,11 +54,18 @@ class _AddAddressScreenState extends ConsumerState<AddAddressScreen> {
     super.dispose();
   }
 
+  /// Roughly the middle of the city.
+  ///
+  /// Only used to open the map somewhere recognisable when we know nothing
+  /// else about where this person is.
+  static const _cityCentre = LatLng(latitude: 19.0760, longitude: 72.8777);
+
   /// Approximate coordinates for a Mumbai pincode.
   ///
-  /// A stand-in until map selection lands. Good enough to resolve a zone,
-  /// which is what the funnel needs it for; the washer navigates by the
-  /// written address and landmark.
+  /// The fallback for a build with no map token, and nothing more. A pincode
+  /// centroid is fine for deciding which zone somebody is in and useless for
+  /// telling a washer which gate to stand at — which is why the map picker,
+  /// when there is one, is the only way to set the point.
   LatLng? _coordinatesFor(String pincode) => switch (pincode) {
     '400080' ||
     '400081' ||
@@ -97,6 +110,43 @@ class _AddAddressScreenState extends ConsumerState<AddAddressScreen> {
     });
   }
 
+  /// Where to open the map.
+  ///
+  /// Best guess first: where they are standing, then an address they already
+  /// use, then the middle of the city. `current` never prompts — the picker's
+  /// own button is where asking for location makes sense.
+  Future<LatLng> _startPoint() async {
+    final here = await ref.read(locationSourceProvider).current();
+    if (here != null) return here;
+    try {
+      // Awaited rather than read off the provider's current value: nothing on
+      // this screen subscribes to the list, so that value is still loading.
+      final existing = await ref.read(myAddressesProvider.future);
+      if (existing.isNotEmpty) return existing.first.location;
+    }
+    // An address list we cannot read is not a reason to refuse a map.
+    // ignore: avoid_catches_without_on_clauses
+    catch (_) {}
+    return _cityCentre;
+  }
+
+  /// Opens the map, and remembers where the pin ended up.
+  Future<void> _pickOnMap(LocationPicker pick) async {
+    final start = _pickedPoint ?? await _startPoint();
+    if (!mounted) return;
+    final picked = await pick(context, start);
+    if (picked == null || !mounted) return;
+
+    setState(() {
+      _pickedPoint = picked;
+      _checkedServiceability = true;
+    });
+
+    final zone = await ref.read(addressRepositoryProvider).zoneFor(picked);
+    if (!mounted) return;
+    setState(() => _resolvedZone = zone.valueOrNull);
+  }
+
   Future<void> _save() async {
     final s = AppStrings.of(context);
     final pincode = Validators.pincode(_pincode.text);
@@ -108,19 +158,23 @@ class _AddAddressScreenState extends ConsumerState<AddAddressScreen> {
     });
     if (_line1Error != null || pincode.isErr) return;
 
+    // With a map, the pin is the address. Without one, the pincode centroid
+    // is the best this build can do.
+    final hasMap = ref.read(locationPickerProvider) != null;
+    if (hasMap && _pickedPoint == null) {
+      setState(() => _generalError = s.addAddressNeedsSpot);
+      return;
+    }
+
     if (!_checkedServiceability) await _checkServiceability();
     if (!mounted) return;
 
     if (_resolvedZone == null) {
-      setState(
-        () => _generalError =
-            'We do not wash here yet. '
-            'We will let you know when we do.',
-      );
+      setState(() => _generalError = s.addAddressNotServed);
       return;
     }
 
-    final point = _coordinatesFor(pincode.valueOrNull!)!;
+    final point = _pickedPoint ?? _coordinatesFor(pincode.valueOrNull!)!;
     setState(() => _isSaving = true);
 
     final result = await ref
@@ -229,6 +283,7 @@ class _AddAddressScreenState extends ConsumerState<AddAddressScreen> {
                       _ServiceabilityBanner(
                         zone: _resolvedZone,
                       ),
+
                     const SizedBox(height: DcwSpacing.md),
                     DcwTextField(
                       label: s.addAddressParking,
@@ -252,12 +307,36 @@ class _AddAddressScreenState extends ConsumerState<AddAddressScreen> {
             ),
             Padding(
               padding: const EdgeInsets.all(DcwSpacing.xxl),
-              child: DcwButton(
-                label: s.addAddressSave,
-                onPressed: _save,
-                size: DcwButtonSize.lg,
-                isFullWidth: true,
-                isLoading: _isSaving,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Beside Save rather than buried in the form. The pin is
+                  // required when there is a map, and a required control you
+                  // have to go looking for is a form people abandon.
+                  if (ref.watch(locationPickerProvider) case final pick?) ...[
+                    DcwButton(
+                      label: _pickedPoint == null
+                          ? s.addAddressSetOnMap
+                          : s.addAddressSpotSet,
+                      icon: _pickedPoint == null
+                          ? Icons.map_outlined
+                          : Icons.check_rounded,
+                      variant: _pickedPoint == null
+                          ? DcwButtonVariant.secondary
+                          : DcwButtonVariant.ghost,
+                      onPressed: () => unawaited(_pickOnMap(pick)),
+                      isFullWidth: true,
+                    ),
+                    const SizedBox(height: DcwSpacing.sm),
+                  ],
+                  DcwButton(
+                    label: s.addAddressSave,
+                    onPressed: _save,
+                    size: DcwButtonSize.lg,
+                    isFullWidth: true,
+                    isLoading: _isSaving,
+                  ),
+                ],
               ),
             ),
           ],

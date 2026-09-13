@@ -90,7 +90,7 @@
   "addAddressSave": "पता सेव करें",
   "addAddressRequired": "ज़रूरी है",
   "addAddressServed": "हम {zone} में सेवा देते हैं।",
-  "addAddressNotServed": "यहाँ हम अभी सेवा नहीं देते।",
+  "addAddressNotServed": "हम अभी यहाँ वॉश नहीं करते। जब शुरू करेंगे, आपको बता देंगे।",
   "addAddressNotServedSave": "फिर भी सेव करें, शुरू होते ही हम बता देंगे।",
   "addAddressNotServedNotify": "जब शुरू करेंगे तब हम आपको बता देंगे।",
   "addAddressSaveFailed": "यह पता सेव नहीं हो पाया। फिर कोशिश करें।",
@@ -329,5 +329,14 @@
   "homeNextWash": "आपकी अगली वॉश",
   "homeNoBookingTitle": "कोई वॉश बुक नहीं है",
   "homeNoBookingBody": "एक बुक करें, हम आपकी गाड़ी तक आएँगे।",
-  "homeQuickTitle": "झटपट काम"
+  "homeQuickTitle": "झटपट काम",
+  "pickLocationTitle": "जगह कहाँ है?",
+  "pickLocationMe": "मेरी जगह पर जाएँ",
+  "pickLocationChecking": "यह जगह देख रहे हैं…",
+  "pickLocationNotServed": "हम अभी यहाँ वॉश नहीं करते।",
+  "pickLocationUse": "यही जगह चुनें",
+  "addAddressSetOnMap": "नक़्शे पर जगह चुनें",
+  "addAddressSpotSet": "नक़्शे पर जगह चुनी गई",
+  "addAddressNeedsSpot": "पहले नक़्शे पर जगह चुनें।",
+  "pickLocationServed": "हम {zone} में वॉश करते हैं।"
 }

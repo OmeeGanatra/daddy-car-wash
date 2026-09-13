@@ -1083,3 +1083,27 @@ has not moved is not shown here either. Watching a position from Home means hold
 channel open, which is bounded by the same autoDispose as the tracking screen (D109) and only ever
 for one booking. The greeting also stopped being an inline English literal sitting beside the
 `homeGreeting` key that had been translated for weeks.
+
+### D128 — The address is a pin on a map, not a pincode centroid — 2026-09-14
+**Decision.** `locationPickerProvider` opens a full-screen Mapbox picker: the map moves under a
+fixed pin, serviceability is checked wherever the pin settles, and the point it returns is what gets
+saved. With a map available, setting the pin is required. The pincode table survives only as the
+fallback for a build with no token.
+**Reason.** The old code named its own placeholder — "a stand-in until map selection lands" — and
+mapped nine Mumbai pincodes onto three coordinates. Every address in a pincode got the same point,
+which decides the zone adequately and tells a washer nothing about which gate to stand at. It also
+meant the tracking screen's distance and ETA were measured to a fiction. The pin is fixed and the
+map moves because dragging a pin puts your thumb over the thing you are aiming at. A point outside
+every zone is still accepted — somebody may be saving the office they move into next month, and the
+funnel is where serviceability actually bites.
+
+### D129 — `LocationSource` is shared, and answers "where am I" as well — 2026-09-14
+**Decision.** Moved from the washer app to `dcw_data`, with a `current()` that returns one fix and
+never prompts. `geolocator` moved with it; `FakeLocationSource` moved into the shared fakes.
+**Reason.** Its own doc said the permission dance should live in one place rather than be repeated
+at every call site, and a second call site arrived: the customer's map picker opens on where you are
+standing. `current()` swallows everything, permission check included — `checkPermission` throws on a
+platform where the plugin is not registered, and a caller asking roughly where somebody is should
+never have to handle that. Asking for permission stays the caller's decision, because the washer
+asks when a job is in hand and the customer asks when they tap "go to my location", and neither
+moment belongs to this class.
