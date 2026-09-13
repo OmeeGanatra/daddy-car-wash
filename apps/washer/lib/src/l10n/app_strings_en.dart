@@ -458,4 +458,58 @@ class AppStringsEn extends AppStrings {
 
   @override
   String get languageHindi => 'हिन्दी';
+
+  @override
+  String get statusTitle => 'Your account';
+
+  @override
+  String get statusSignOut => 'Sign out';
+
+  @override
+  String get statusLoadFailed => 'Could not load your account';
+
+  @override
+  String get statusLoadFailedBody => 'Check your connection and try again.';
+
+  @override
+  String get statusNotAppliedTitle => 'You have not applied yet';
+
+  @override
+  String get statusNotAppliedBody =>
+      'Speak to your area manager to get set up.';
+
+  @override
+  String get statusIdentityVerified => 'Identity verified';
+
+  @override
+  String get statusApprovedToWork => 'Approved to work';
+
+  @override
+  String get statusRefresh => 'Refresh';
+
+  @override
+  String get statusAppliedTitle => 'Application received';
+
+  @override
+  String get statusAppliedBody => 'Upload your documents so we can verify you.';
+
+  @override
+  String get statusUnderReviewTitle => 'We are reviewing your documents';
+
+  @override
+  String get statusUnderReviewBody =>
+      'This usually takes a working day. We will notify you.';
+
+  @override
+  String get statusPausedTitle => 'Your account is paused';
+
+  @override
+  String get statusPausedBody => 'Contact support to start taking jobs again.';
+
+  @override
+  String get statusBlockedTitle => 'Your account is blocked';
+
+  @override
+  String get statusBlockedBody =>
+      'Contact support if you believe this is a mistake.';
 }

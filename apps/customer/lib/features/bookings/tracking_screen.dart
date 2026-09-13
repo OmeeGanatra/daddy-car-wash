@@ -164,47 +164,44 @@ class _Headline extends StatelessWidget {
       case BookingStatus.washerEnRoute:
         final fix = position;
         if (fix == null) {
-          return (s.trackStepEnRoute, 'Waiting for your washer’s location.');
+          return (s.trackStepEnRoute, s.trackWaitingForLocation);
         }
         if (fix.isStale()) {
           // A dot that keeps being drawn as current has the customer conclude
           // the washer has stopped, when the phone has lost signal. Saying so
           // is better than a confident lie.
-          return (
-            s.trackStepEnRoute,
-            'Last seen ${_ago(fix.age())} ago. Their signal may have dropped.',
-          );
+          return (s.trackStepEnRoute, s.trackLastSeen(_ago(s, fix.age())));
         }
         final metres = fix.distanceMetres;
-        if (metres == null) return (s.trackStepEnRoute, 'Moving towards you.');
+        if (metres == null) return (s.trackStepEnRoute, s.trackMovingTowards);
         return (
           metres < 300
-              ? 'Arriving now'
-              : 'About ${etaFrom(metres.toDouble()).inMinutes} minutes away',
-          _distanceLabel(metres),
+              ? s.trackArrivingNow
+              : s.trackMinutesAway(etaFrom(metres.toDouble()).inMinutes),
+          _distanceLabel(s, metres),
         );
 
       case BookingStatus.washerArrived:
-        return ('Your washer is here', 'Share your start code to begin.');
+        return (s.trackArrivedTitle, s.trackArrivedBody);
       case BookingStatus.inProgress:
-        return ('Wash in progress', 'We will let you know when it is done.');
+        return (s.trackInProgressTitle, s.trackInProgressBody);
       case BookingStatus.assigned:
-        return (s.trackStepAssigned, 'They will set out shortly.');
+        return (s.trackStepAssigned, s.trackAssignedBody);
       case BookingStatus.completed || BookingStatus.closed:
-        return ('All done', 'Thanks for using Daddy Car Wash.');
+        return (s.trackDoneTitle, s.trackDoneBody);
       case _:
         return (booking.statusLabel, null);
     }
   }
 
-  String _distanceLabel(int metres) => metres < 1000
-      ? '$metres m away'
-      : '${(metres / 1000).toStringAsFixed(1)} km away';
+  String _distanceLabel(AppStrings s, int metres) => metres < 1000
+      ? s.trackMetresAway(metres)
+      : s.trackKmAway((metres / 1000).toStringAsFixed(1));
 
-  String _ago(Duration age) {
-    if (age.inMinutes < 1) return 'moments';
-    if (age.inMinutes < 60) return '${age.inMinutes} min';
-    return '${age.inHours} h';
+  String _ago(AppStrings s, Duration age) {
+    if (age.inMinutes < 1) return s.agoMoments;
+    if (age.inMinutes < 60) return s.agoMinutes(age.inMinutes);
+    return s.agoHours(age.inHours);
   }
 }
 

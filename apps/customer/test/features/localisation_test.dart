@@ -1,11 +1,14 @@
 import 'package:customer/features/bookings/bookings_screen.dart';
+import 'package:customer/features/bookings/tracking_screen.dart';
 import 'package:customer/features/onboarding/onboarding_screen.dart';
 import 'package:customer/features/settings/language_screen.dart';
 import 'package:customer/features/settings/locale_controller.dart';
+import 'package:dcw_data/dcw_data.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../harness.dart';
+import 'tracking_test.dart' show booking;
 
 void main() {
   late TestDeps deps;
@@ -28,6 +31,36 @@ void main() {
   }
 
   group('Hindi', () {
+    testWidgets('renders tracking, ETA and distance included', (tester) async {
+      // Every sentence on this screen was an English literal while the
+      // catalogue sat beside it fully translated. A screen can hold a complete
+      // catalogue and use none of it, and only switching the locale shows it.
+      deps = TestDeps(profile: completeProfile());
+      deps.bookings.seed(booking());
+      deps.tracking.seed(
+        'b1',
+        WasherPosition(
+          location: const LatLng(latitude: 19.05, longitude: 72.85),
+          recordedAt: DateTime.now().toUtc(),
+          distanceMetres: 1500,
+          destination: const LatLng(latitude: 19.06, longitude: 72.86),
+        ),
+      );
+      await tester.pumpWidget(
+        harness(
+          const TrackingScreen(bookingId: 'b1'),
+          deps: deps,
+          locale: const Locale('hi'),
+        ),
+      );
+      await deps.signIn(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.text('लगभग 5 मिनट दूर'), findsOneWidget);
+      expect(find.text('1.5 किमी दूर'), findsOneWidget);
+      expect(find.textContaining('minutes away'), findsNothing);
+    });
+
     testWidgets('renders the onboarding carousel', (tester) async {
       await pump(
         tester,

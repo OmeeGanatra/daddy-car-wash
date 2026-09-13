@@ -823,6 +823,108 @@ abstract class AppStrings {
   /// In en, this message translates to:
   /// **'हिन्दी'**
   String get languageHindi;
+
+  /// No description provided for @statusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account'**
+  String get statusTitle;
+
+  /// No description provided for @statusSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get statusSignOut;
+
+  /// No description provided for @statusLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your account'**
+  String get statusLoadFailed;
+
+  /// No description provided for @statusLoadFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again.'**
+  String get statusLoadFailedBody;
+
+  /// No description provided for @statusNotAppliedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not applied yet'**
+  String get statusNotAppliedTitle;
+
+  /// No description provided for @statusNotAppliedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak to your area manager to get set up.'**
+  String get statusNotAppliedBody;
+
+  /// No description provided for @statusIdentityVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity verified'**
+  String get statusIdentityVerified;
+
+  /// No description provided for @statusApprovedToWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved to work'**
+  String get statusApprovedToWork;
+
+  /// No description provided for @statusRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get statusRefresh;
+
+  /// No description provided for @statusAppliedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Application received'**
+  String get statusAppliedTitle;
+
+  /// No description provided for @statusAppliedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload your documents so we can verify you.'**
+  String get statusAppliedBody;
+
+  /// No description provided for @statusUnderReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We are reviewing your documents'**
+  String get statusUnderReviewTitle;
+
+  /// No description provided for @statusUnderReviewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This usually takes a working day. We will notify you.'**
+  String get statusUnderReviewBody;
+
+  /// No description provided for @statusPausedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is paused'**
+  String get statusPausedTitle;
+
+  /// No description provided for @statusPausedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact support to start taking jobs again.'**
+  String get statusPausedBody;
+
+  /// No description provided for @statusBlockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is blocked'**
+  String get statusBlockedTitle;
+
+  /// No description provided for @statusBlockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact support if you believe this is a mistake.'**
+  String get statusBlockedBody;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

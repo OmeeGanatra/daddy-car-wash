@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:washer/features/jobs/job_controller.dart';
+import 'package:washer/features/jobs/job_screen.dart';
 import 'package:washer/features/jobs/offer_card.dart';
 import 'package:washer/features/notifications/notification_prompt.dart';
 import 'package:washer/features/outbox/outbox_banner.dart';
@@ -185,6 +186,7 @@ class _JobRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final colors = context.colors;
     final time = context.timeOf(job.scheduledStart);
 
@@ -232,7 +234,7 @@ class _JobRow extends StatelessWidget {
                   borderRadius: DcwRadius.allPill,
                 ),
                 child: Text(
-                  job.step.label,
+                  stepLabel(s, job.step),
                   style: context.text.labelSmall.copyWith(color: colors.brand),
                 ),
               ),

@@ -453,4 +453,60 @@ class AppStringsHi extends AppStrings {
 
   @override
   String get languageHindi => 'हिन्दी';
+
+  @override
+  String get statusTitle => 'आपका अकाउंट';
+
+  @override
+  String get statusSignOut => 'साइन आउट';
+
+  @override
+  String get statusLoadFailed => 'आपका अकाउंट लोड नहीं हो सका';
+
+  @override
+  String get statusLoadFailedBody => 'अपना कनेक्शन जाँचें और फिर कोशिश करें।';
+
+  @override
+  String get statusNotAppliedTitle => 'आपने अभी आवेदन नहीं किया है';
+
+  @override
+  String get statusNotAppliedBody =>
+      'सेट-अप के लिए अपने एरिया मैनेजर से बात करें।';
+
+  @override
+  String get statusIdentityVerified => 'पहचान सत्यापित';
+
+  @override
+  String get statusApprovedToWork => 'काम के लिए मंज़ूरी';
+
+  @override
+  String get statusRefresh => 'रिफ़्रेश करें';
+
+  @override
+  String get statusAppliedTitle => 'आवेदन मिल गया';
+
+  @override
+  String get statusAppliedBody =>
+      'अपने दस्तावेज़ अपलोड करें ताकि हम सत्यापन कर सकें।';
+
+  @override
+  String get statusUnderReviewTitle => 'हम आपके दस्तावेज़ देख रहे हैं';
+
+  @override
+  String get statusUnderReviewBody =>
+      'इसमें आम तौर पर एक कार्यदिवस लगता है। हम आपको बता देंगे।';
+
+  @override
+  String get statusPausedTitle => 'आपका अकाउंट रोका गया है';
+
+  @override
+  String get statusPausedBody =>
+      'दोबारा काम शुरू करने के लिए सपोर्ट से संपर्क करें।';
+
+  @override
+  String get statusBlockedTitle => 'आपका अकाउंट ब्लॉक है';
+
+  @override
+  String get statusBlockedBody =>
+      'अगर आपको लगता है कि यह ग़लती है तो सपोर्ट से संपर्क करें।';
 }

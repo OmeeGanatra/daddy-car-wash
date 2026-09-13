@@ -1,10 +1,8 @@
 {
   "@@locale": "hi",
-
   "commonContinue": "आगे बढ़ें",
   "commonTryAgain": "अपना नेटवर्क देखकर फिर कोशिश करें।",
   "commonOffline": "इंटरनेट नहीं है। नेटवर्क देखकर फिर कोशिश करें।",
-
   "authPhoneTitle": "काम के लिए साइन इन करें",
   "authPhoneSubtitle": "वही नंबर डालें जो आपके एरिया मैनेजर ने रजिस्टर किया है।",
   "authPhoneLabel": "मोबाइल नंबर",
@@ -13,7 +11,6 @@
   "authPhoneRateLimited": "बहुत बार कोशिश हुई। थोड़ी देर बाद फिर कोशिश करें।",
   "authPhoneRateLimitedIn": "बहुत बार कोशिश हुई। {seconds} सेकंड बाद फिर कोशिश करें।",
   "authPhoneTerms": "आगे बढ़ने पर आप वॉशर पार्टनर शर्तें स्वीकार करते हैं।",
-
   "authOtpTitle": "कोड डालें",
   "authOtpSentTo": "{phone} पर भेजा गया",
   "authOtpResend": "कोड दोबारा भेजें",
@@ -22,7 +19,6 @@
   "authOtpWait": "नया कोड माँगने से पहले थोड़ा रुकें।",
   "authOtpAnotherIn": "नया कोड {seconds} सेकंड में।",
   "authOtpOffline": "इंटरनेट नहीं है। नेटवर्क देखें।",
-
   "profileTitle": "आपकी जानकारी",
   "profileSubtitle": "जब आपको काम मिलेगा, ग्राहक को आपका नाम दिखेगा।",
   "profileNameLabel": "आपका नाम",
@@ -32,7 +28,6 @@
   "profileEmailHelper": "बिल और रसीद के लिए।",
   "profileSessionExpired": "आपका सेशन खत्म हो गया। दोबारा साइन इन करें।",
   "profileSaveFailed": "आपकी जानकारी सेव नहीं हो पाई। फिर कोशिश करें।",
-
   "jobsTitle": "आपके काम",
   "jobsGreeting": "नमस्ते, {name}",
   "jobsStats": "{completed} काम पूरे",
@@ -45,12 +40,10 @@
   "jobsOfferTaken": "यह काम किसी और को मिल चुका है।",
   "jobsAlreadyBusy": "उस समय आपका पहले से एक काम है।",
   "jobsGenericError": "कुछ गड़बड़ हुई। नीचे खींचकर ताज़ा करें।",
-
   "offerNew": "नया काम",
   "offerAccept": "स्वीकार करें",
   "offerDecline": "मना करें",
   "offerCollectCash": "{amount} नकद लेने हैं",
-
   "jobLoadFailed": "यह काम नहीं खुल पाया",
   "jobWrongCode": "यह कोड सही नहीं है। ग्राहक से दोबारा पूछें।",
   "jobNotYours": "यह काम अब आपका नहीं है।",
@@ -76,17 +69,14 @@
   "jobPhotosNeeded": "{count, plural, =1{पहले 1 और फ़ोटो चाहिए} other{पहले {count} और फ़ोटो चाहिए}}",
   "jobChecklistLeft": "{count, plural, =1{चेकलिस्ट में 1 काम बाकी} other{चेकलिस्ट में {count} काम बाकी}}",
   "jobUploadsPending": "{count, plural, =1{1 चीज़ अभी अपलोड होनी है — नेटवर्क का इंतज़ार है} other{{count} चीज़ें अभी अपलोड होनी हैं — नेटवर्क का इंतज़ार है}}",
-
   "stepTravel": "रास्ते में",
   "stepArrive": "पते पर",
   "stepStart": "वॉश शुरू करें",
   "stepWork": "वॉश पूरा करें",
   "stepDone": "पूरा",
-
   "checklistTitle": "चेकलिस्ट",
   "checklistOptional": "ज़रूरी नहीं",
   "checklistProgress": "{total} में से {done}",
-
   "photosBefore": "पहले की फ़ोटो",
   "photosAfter": "बाद की फ़ोटो",
   "photosProgress": "{total} में से {taken}",
@@ -99,7 +89,6 @@
   "photoTake": "{angle} की फ़ोटो लें",
   "photoTaken": "{angle} की फ़ोटो ले ली गई। दोबारा लें",
   "photoWaiting": "{angle} की फ़ोटो ले ली गई, अपलोड बाकी है। दोबारा लें",
-
   "earningsTitle": "कमाई",
   "earningsLoadFailed": "आपकी कमाई नहीं आ पाई",
   "earningsBalance": "आपका बैलेंस",
@@ -122,17 +111,31 @@
   "payoutPaid": "भुगतान हुआ",
   "payoutReturned": "वापस आ गया",
   "payoutFailed": "नहीं हो पाया",
-
   "outboxWaiting": "{count, plural, =1{1 चीज़ अपलोड होनी बाकी है। नेटवर्क मिलते ही चली जाएगी।} other{{count} चीज़ें अपलोड होनी बाकी हैं। नेटवर्क मिलते ही चली जाएँगी।}}",
   "outboxDead": "{count, plural, =1{1 चीज़ अपलोड नहीं हो पाई। अपने सुपरवाइज़र को बताएँ।} other{{count} चीज़ें अपलोड नहीं हो पाईं। अपने सुपरवाइज़र को बताएँ।}}",
   "outboxRetry": "फिर कोशिश करें",
-
   "notifyPromptTitle": "कोई काम न छूटे",
   "notifyPromptBody": "काम का ऑफ़र सिर्फ़ 45 सेकंड रहता है। सूचनाओं के बिना वह तभी दिखेगा जब ऐप पहले से खुला हो।",
   "notifyPromptAction": "सूचनाएँ चालू करें",
-
   "languageTitle": "भाषा",
   "languageSystem": "फ़ोन के हिसाब से",
   "languageEnglish": "English",
-  "languageHindi": "हिन्दी"
+  "languageHindi": "हिन्दी",
+  "statusTitle": "आपका अकाउंट",
+  "statusSignOut": "साइन आउट",
+  "statusLoadFailed": "आपका अकाउंट लोड नहीं हो सका",
+  "statusLoadFailedBody": "अपना कनेक्शन जाँचें और फिर कोशिश करें।",
+  "statusNotAppliedTitle": "आपने अभी आवेदन नहीं किया है",
+  "statusNotAppliedBody": "सेट-अप के लिए अपने एरिया मैनेजर से बात करें।",
+  "statusIdentityVerified": "पहचान सत्यापित",
+  "statusApprovedToWork": "काम के लिए मंज़ूरी",
+  "statusRefresh": "रिफ़्रेश करें",
+  "statusAppliedTitle": "आवेदन मिल गया",
+  "statusAppliedBody": "अपने दस्तावेज़ अपलोड करें ताकि हम सत्यापन कर सकें।",
+  "statusUnderReviewTitle": "हम आपके दस्तावेज़ देख रहे हैं",
+  "statusUnderReviewBody": "इसमें आम तौर पर एक कार्यदिवस लगता है। हम आपको बता देंगे।",
+  "statusPausedTitle": "आपका अकाउंट रोका गया है",
+  "statusPausedBody": "दोबारा काम शुरू करने के लिए सपोर्ट से संपर्क करें।",
+  "statusBlockedTitle": "आपका अकाउंट ब्लॉक है",
+  "statusBlockedBody": "अगर आपको लगता है कि यह ग़लती है तो सपोर्ट से संपर्क करें।"
 }

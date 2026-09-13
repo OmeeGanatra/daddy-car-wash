@@ -3,6 +3,27 @@ import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:washer/src/l10n/app_strings.dart';
+
+/// What to say instead of the job list, as a headline and a detail.
+///
+/// Lives here rather than on WasherProfile: a model shared by two apps and the
+/// ops console cannot reach a string catalogue, so copy on it can only ever be
+/// English. Public so a test can walk every status without a widget tree.
+///
+/// Each state gets its own message because "you cannot work" is useless — the
+/// washer needs to know whether to wait, act, or call support.
+(String, String) blockedCopy(AppStrings s, WasherStatus status) =>
+    switch (status) {
+      WasherStatus.applied => (s.statusAppliedTitle, s.statusAppliedBody),
+      WasherStatus.underReview => (
+        s.statusUnderReviewTitle,
+        s.statusUnderReviewBody,
+      ),
+      WasherStatus.active => ('', ''),
+      WasherStatus.paused => (s.statusPausedTitle, s.statusPausedBody),
+      WasherStatus.blocked => (s.statusBlockedTitle, s.statusBlockedBody),
+    };
 
 /// Shown to a washer who has signed in but is not cleared to work.
 ///
@@ -13,16 +34,17 @@ class StatusScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppStrings.of(context);
     final colors = context.colors;
     final washer = ref.watch(myWasherProfileProvider);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Your account'),
+        title: Text(s.statusTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.logout_rounded),
-            tooltip: 'Sign out',
+            tooltip: s.statusSignOut,
             onPressed: () => ref.read(authServiceProvider).signOut(),
           ),
         ],
@@ -44,17 +66,18 @@ class StatusScreen extends ConsumerWidget {
           ),
         ),
         error: (context) => DcwErrorState(
-          title: 'Could not load your account',
-          message: 'Check your connection and try again.',
+          title: s.statusLoadFailed,
+          message: s.statusLoadFailedBody,
           onRetry: () => ref.invalidate(myWasherProfileProvider),
         ),
-        empty: (context) => const DcwEmptyState(
-          title: 'You have not applied yet',
-          message: 'Speak to your area manager to get set up.',
+        empty: (context) => DcwEmptyState(
+          title: s.statusNotAppliedTitle,
+          message: s.statusNotAppliedBody,
           icon: Icons.badge_outlined,
         ),
         loaded: (context) {
           final profile = washer.value!;
+          final (headline, detail) = blockedCopy(s, profile.status);
           return Padding(
             padding: const EdgeInsets.all(DcwSpacing.xxl),
             child: Column(
@@ -62,26 +85,26 @@ class StatusScreen extends ConsumerWidget {
               children: [
                 _StatusBadge(status: profile.status),
                 const SizedBox(height: DcwSpacing.xl),
-                Text(profile.blockedHeadline, style: context.text.headingLarge),
+                Text(headline, style: context.text.headingLarge),
                 const SizedBox(height: DcwSpacing.sm),
                 Text(
-                  profile.blockedDetail,
+                  detail,
                   style: context.text.bodyLarge.copyWith(
                     color: colors.textSecondary,
                   ),
                 ),
                 const SizedBox(height: DcwSpacing.xxxl),
                 _ChecklistRow(
-                  label: 'Identity verified',
+                  label: s.statusIdentityVerified,
                   isDone: profile.kycStatus.isVerified,
                 ),
                 _ChecklistRow(
-                  label: 'Approved to work',
+                  label: s.statusApprovedToWork,
                   isDone: profile.canWork,
                 ),
                 const Spacer(),
                 DcwButton(
-                  label: 'Refresh',
+                  label: s.statusRefresh,
                   onPressed: () => ref.invalidate(myWasherProfileProvider),
                   variant: DcwButtonVariant.secondary,
                   icon: Icons.refresh_rounded,

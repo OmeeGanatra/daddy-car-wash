@@ -442,6 +442,18 @@ class _CodeActionState extends ConsumerState<_CodeAction> {
   }
 }
 
+/// What a step is called, in the reader's language.
+///
+/// Here rather than on JobStep: the enum is shared with the customer app and
+/// the ops console, neither of which can reach this catalogue.
+String stepLabel(AppStrings s, JobStep step) => switch (step) {
+  JobStep.travel => s.stepTravel,
+  JobStep.arrive => s.stepArrive,
+  JobStep.start => s.stepStart,
+  JobStep.work => s.stepWork,
+  JobStep.done => s.stepDone,
+};
+
 class _StepBar extends StatelessWidget {
   const _StepBar({required this.current});
 
@@ -449,6 +461,7 @@ class _StepBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final colors = context.colors;
     const steps = [
       JobStep.travel,
@@ -459,7 +472,7 @@ class _StepBar extends StatelessWidget {
     final index = steps.indexOf(current);
 
     return Semantics(
-      label: 'Step ${index + 1} of ${steps.length}: ${current.label}',
+      label: s.jobStepOf(index + 1, steps.length, stepLabel(s, current)),
       excludeSemantics: true,
       child: Row(
         children: [

@@ -1,8 +1,10 @@
+import 'package:dcw_core/dcw_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:washer/features/jobs/jobs_screen.dart';
 import 'package:washer/features/settings/language_screen.dart';
 import 'package:washer/features/settings/locale_controller.dart';
+import 'package:washer/features/status/status_screen.dart';
 
 import '../harness.dart';
 
@@ -43,6 +45,26 @@ void main() {
 
     expect(find.text('Your jobs'), findsOneWidget);
     expect(find.text('No jobs right now'), findsOneWidget);
+  });
+
+  testWidgets('the account screen reads in Hindi', (tester) async {
+    // It held the whole catalogue and used none of it: the copy for a blocked
+    // washer lived on WasherProfile, in English, where no catalogue reaches.
+    // A washer who cannot take jobs is the washer most in need of reading why.
+    deps = TestDeps(
+      profile: completeProfile(),
+      washer: washerWith(WasherStatus.paused),
+    );
+    await tester.pumpWidget(
+      harness(const StatusScreen(), deps: deps, locale: const Locale('hi')),
+    );
+    await deps.signIn(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.text('आपका अकाउंट'), findsOneWidget);
+    expect(find.text('आपका अकाउंट रोका गया है'), findsOneWidget);
+    expect(find.text('पहचान सत्यापित'), findsOneWidget);
+    expect(find.text('Your account is paused'), findsNothing);
   });
 
   testWidgets('the language picker offers both, each named in itself', (

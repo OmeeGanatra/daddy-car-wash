@@ -947,3 +947,14 @@ never appeared. One indexed row every thirty seconds per open tracking screen is
 and autoDispose (D109) is what bounds it. Broadcasts are exempt from the ordering test on purpose:
 they carry the washer's phone clock, and a phone running slow must not be able to silence the live
 path.
+
+### D116 — Copy lives in the app, never on a shared model — 2026-09-13
+**Decision.** `WasherProfile.blockedHeadline`/`blockedDetail` and `JobStep.label` are gone. The
+washer app maps status and step to strings through its own catalogue.
+**Reason.** `dcw_data` is shared by both apps and the ops console and cannot reach a Flutter string
+catalogue, so a sentence on a model there can only ever be English. Both apps had full Hindi
+catalogues for these screens and used none of it — the tracking screen had fourteen English
+literals sitting beside their own translated keys. A screen can hold a complete catalogue and ignore
+it, and nothing but rendering it in the other language will say so, which is why the localisation
+tests now pump the tracking and account screens in Hindi rather than only the two screens that
+happened to be checked.

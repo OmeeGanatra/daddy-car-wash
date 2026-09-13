@@ -86,16 +86,10 @@ abstract class WasherJob with _$WasherJob {
 /// Where the washer is in a job. Mirrors the server's transitions rather than
 /// tracking its own state, so a job resumed on another device picks up where
 /// it was rather than where this device last remembered.
-enum JobStep {
-  travel('On your way'),
-  arrive('At the address'),
-  start('Start the wash'),
-  work('Finish the wash'),
-  done('Done');
-
-  const JobStep(this.label);
-  final String label;
-}
+///
+/// Carries no copy: a model shared by two apps and the ops console cannot
+/// reach a string catalogue, so a label on it can only ever be English.
+enum JobStep { travel, arrive, start, work, done }
 
 /// A live offer, with the job it is for.
 @freezed

@@ -4,6 +4,7 @@ import 'package:dcw_ui/dcw_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:washer/features/status/status_screen.dart';
+import 'package:washer/src/l10n/app_strings_en.dart';
 
 import '../harness.dart';
 
@@ -98,11 +99,13 @@ void main() {
     testWidgets('each blocked state says something different', (tester) async {
       // "You cannot work" is useless: a washer needs to know whether to wait,
       // act, or call someone.
+      final strings = AppStringsEn();
       final seen = <String>{};
       for (final status in WasherStatus.values) {
         if (status == WasherStatus.active) continue;
         final profile = washerWith(status);
-        seen.add('${profile.blockedHeadline}|${profile.blockedDetail}');
+        final (headline, detail) = blockedCopy(strings, profile.status);
+        seen.add('$headline|$detail');
       }
       expect(seen, hasLength(4));
     });
