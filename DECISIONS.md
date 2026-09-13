@@ -1158,3 +1158,17 @@ worked. The service pick looked like it rotated and could not: every service id 
 ties. All 120 bookings were Express Wash, leaving five services and every price above ₹399
 unexercised. Bikes stay out of the seed deliberately: only two seeded washers handle them, and a
 fleet of unassignable bike bookings would read as a dispatch bug.
+
+### D134 — The catalogue owns the symbol, not just the sentence — 2026-09-14
+**Decision.** `Quote.gstLabel`/`surgeLabel` returned `"18%"` and `"1.5x"`; they now return `"18"` and
+`"1.5"`, and the ARB entries `gstAt` and the new `surgeAtPeak` carry the `%`, the `x` and the word
+`peak`. The tests assert the finished string rather than the two halves.
+**Reason.** D116 and D117 moved sentences out of shared models and stopped there, so a symbol looked
+like formatting rather than copy and stayed. The result was on the last screen before payment: the
+template says `GST @{rate}%` and the model handed it `18%`, so the customer read **GST @18%%**. The
+booking detail screen passed a bare rate and rendered correctly, which is the tell — one catalogue
+key rendering two ways means the key does not own its own punctuation. `dcw_no_copy_in_shared_code`
+does not catch this and should not be stretched to: `'$x%'` is indistinguishable from legitimate
+interpolation at the AST level. The guard is the test asserting the composed output, because each
+half was individually defensible. Moving the surge multiplier the same way gave `peak` somewhere to
+live; it had been an English word compiled into the screen, unreachable from the Hindi catalogue.
