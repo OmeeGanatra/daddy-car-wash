@@ -18,6 +18,9 @@ abstract final class Routes {
   static const notificationSettings = '/settings/notifications';
   static const support = '/help';
 
+  /// `$bookings/:id/invoice`.
+  static const invoiceSuffix = 'invoice';
+
   /// Routes reachable without being signed in.
   static const Set<String> publicRoutes = {onboarding, phone, otp};
 }

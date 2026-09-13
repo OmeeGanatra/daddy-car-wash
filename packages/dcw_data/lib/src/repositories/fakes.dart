@@ -3,6 +3,7 @@ import 'package:dcw_data/src/converters/json_converters.dart';
 import 'package:dcw_data/src/models/address.dart';
 import 'package:dcw_data/src/models/booking.dart';
 import 'package:dcw_data/src/models/catalog.dart';
+import 'package:dcw_data/src/models/earnings.dart';
 import 'package:dcw_data/src/models/profile.dart';
 import 'package:dcw_data/src/models/quote.dart';
 import 'package:dcw_data/src/models/vehicle.dart';
@@ -364,6 +365,21 @@ class FakeBookingRepository implements BookingRepository {
     return failure != null
         ? Result.err(failure)
         : Result.ok(cancellationResult);
+  }
+
+  final List<Invoice> _invoices = [];
+
+  /// Adds an invoice this fake will return.
+  void seedInvoice(Invoice invoice) => _invoices.add(invoice);
+
+  @override
+  Future<Result<List<Invoice>>> invoices(String bookingId) async {
+    await _settleBooking();
+    final failure = _take();
+    if (failure != null) return Result.err(failure);
+    return Result.ok(
+      _invoices.where((i) => i.bookingId == bookingId).toList(),
+    );
   }
 
   /// Reschedules requested through this fake, as (bookingId, slotId).

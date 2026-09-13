@@ -1,11 +1,13 @@
 import 'package:customer/features/bookings/cancel_sheet.dart';
 import 'package:customer/features/bookings/rate_sheet.dart';
 import 'package:customer/features/bookings/reschedule_sheet.dart';
+import 'package:customer/router/routes.dart';
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 /// A single booking, and the confirmation a customer lands on after booking.
 class BookingDetailScreen extends ConsumerWidget {
@@ -121,6 +123,20 @@ class BookingDetailScreen extends ConsumerWidget {
                 DcwButton(
                   label: 'Cancel booking',
                   onPressed: () => CancelSheet.show(context, bookingId),
+                  variant: DcwButtonVariant.ghost,
+                  isFullWidth: true,
+                ),
+              ],
+
+              if (b.status == BookingStatus.completed ||
+                  b.status == BookingStatus.closed) ...[
+                const SizedBox(height: DcwSpacing.xl),
+                DcwButton(
+                  label: 'View invoice',
+                  icon: Icons.receipt_long_outlined,
+                  onPressed: () => context.push(
+                    '${Routes.bookings}/$bookingId/${Routes.invoiceSuffix}',
+                  ),
                   variant: DcwButtonVariant.ghost,
                   isFullWidth: true,
                 ),

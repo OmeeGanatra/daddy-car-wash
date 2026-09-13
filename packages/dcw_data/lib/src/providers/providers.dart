@@ -234,6 +234,16 @@ pushRegistrarProvider = NotifierProvider<PushRegistrar, PushRegistrationState>(
   PushRegistrar.new,
 );
 
+/// Invoices issued for one booking.
+final FutureProviderFamily<List<Invoice>, String> bookingInvoicesProvider =
+    FutureProvider.family<List<Invoice>, String>((ref, bookingId) async {
+      ref.watch(authStateProvider);
+      final result = await ref
+          .watch(bookingRepositoryProvider)
+          .invoices(bookingId);
+      return result.fold((invoices) => invoices, (failure) => throw failure);
+    });
+
 // ---------------------------------------------------------------------------
 // Support
 // ---------------------------------------------------------------------------

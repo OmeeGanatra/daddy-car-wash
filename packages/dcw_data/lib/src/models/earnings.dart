@@ -164,3 +164,49 @@ abstract class TicketMessage with _$TicketMessage {
   factory TicketMessage.fromJson(Map<String, dynamic> json) =>
       _$TicketMessageFromJson(json);
 }
+
+/// A GST invoice, as the database issued it.
+///
+/// Rendered, never recomputed. The number is gapless per series per financial
+/// year (CGST Rule 46) and the split between CGST/SGST and IGST was decided
+/// when the document was issued — a client that recalculated either would
+/// eventually disagree with what was filed.
+@freezed
+abstract class Invoice with _$Invoice {
+  const factory Invoice({
+    required String id,
+    required String bookingId,
+    required String documentType,
+    required String invoiceNumber,
+    required String financialYear,
+    required String supplierName,
+    required String recipientName,
+    required String placeOfSupply,
+    required String hsnSac,
+    @PaiseConverter() required Paise taxablePaise,
+    @PaiseConverter() required Paise cgstPaise,
+    @PaiseConverter() required Paise sgstPaise,
+    @PaiseConverter() required Paise igstPaise,
+    @PaiseConverter() required Paise roundOffPaise,
+    @PaiseConverter() required Paise totalPaise,
+    required bool reverseCharge,
+    required DateTime issuedAt,
+    String? supplierGstin,
+    String? supplierAddress,
+    String? recipientGstin,
+    String? cancelledByInvoiceId,
+  }) = _Invoice;
+
+  const Invoice._();
+
+  factory Invoice.fromJson(Map<String, dynamic> json) =>
+      _$InvoiceFromJson(json);
+
+  bool get isCreditNote => documentType == 'credit_note';
+  bool get isCancelled => cancelledByInvoiceId != null;
+
+  /// Whether this supply was taxed as inter-state.
+  bool get isInterState => igstPaise.value > 0;
+
+  String get title => isCreditNote ? 'Credit note' : 'Tax invoice';
+}

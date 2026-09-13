@@ -6,6 +6,7 @@ import 'package:customer/features/auth/profile_screen.dart';
 import 'package:customer/features/booking/booking_funnel_screen.dart';
 import 'package:customer/features/bookings/booking_detail_screen.dart';
 import 'package:customer/features/bookings/bookings_screen.dart';
+import 'package:customer/features/bookings/invoice_screen.dart';
 import 'package:customer/features/bookings/tracking_screen.dart';
 import 'package:customer/features/home/home_screen.dart';
 import 'package:customer/features/notifications/notification_settings_screen.dart';
@@ -127,6 +128,11 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.notificationSettings,
         builder: (context, state) => const NotificationSettingsScreen(),
+      ),
+      GoRoute(
+        path: '${Routes.bookings}/:id/${Routes.invoiceSuffix}',
+        builder: (context, state) =>
+            InvoiceScreen(bookingId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '${Routes.bookings}/:id/track',

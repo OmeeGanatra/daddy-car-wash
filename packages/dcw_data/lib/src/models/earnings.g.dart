@@ -158,3 +158,63 @@ Map<String, dynamic> _$TicketMessageToJson(_TicketMessage instance) =>
       'created_at': instance.createdAt.toIso8601String(),
       'sender_name': ?instance.senderName,
     };
+
+_Invoice _$InvoiceFromJson(Map<String, dynamic> json) => _Invoice(
+  id: json['id'] as String,
+  bookingId: json['booking_id'] as String,
+  documentType: json['document_type'] as String,
+  invoiceNumber: json['invoice_number'] as String,
+  financialYear: json['financial_year'] as String,
+  supplierName: json['supplier_name'] as String,
+  recipientName: json['recipient_name'] as String,
+  placeOfSupply: json['place_of_supply'] as String,
+  hsnSac: json['hsn_sac'] as String,
+  taxablePaise: const PaiseConverter().fromJson(
+    (json['taxable_paise'] as num).toInt(),
+  ),
+  cgstPaise: const PaiseConverter().fromJson(
+    (json['cgst_paise'] as num).toInt(),
+  ),
+  sgstPaise: const PaiseConverter().fromJson(
+    (json['sgst_paise'] as num).toInt(),
+  ),
+  igstPaise: const PaiseConverter().fromJson(
+    (json['igst_paise'] as num).toInt(),
+  ),
+  roundOffPaise: const PaiseConverter().fromJson(
+    (json['round_off_paise'] as num).toInt(),
+  ),
+  totalPaise: const PaiseConverter().fromJson(
+    (json['total_paise'] as num).toInt(),
+  ),
+  reverseCharge: json['reverse_charge'] as bool,
+  issuedAt: DateTime.parse(json['issued_at'] as String),
+  supplierGstin: json['supplier_gstin'] as String?,
+  supplierAddress: json['supplier_address'] as String?,
+  recipientGstin: json['recipient_gstin'] as String?,
+  cancelledByInvoiceId: json['cancelled_by_invoice_id'] as String?,
+);
+
+Map<String, dynamic> _$InvoiceToJson(_Invoice instance) => <String, dynamic>{
+  'id': instance.id,
+  'booking_id': instance.bookingId,
+  'document_type': instance.documentType,
+  'invoice_number': instance.invoiceNumber,
+  'financial_year': instance.financialYear,
+  'supplier_name': instance.supplierName,
+  'recipient_name': instance.recipientName,
+  'place_of_supply': instance.placeOfSupply,
+  'hsn_sac': instance.hsnSac,
+  'taxable_paise': const PaiseConverter().toJson(instance.taxablePaise),
+  'cgst_paise': const PaiseConverter().toJson(instance.cgstPaise),
+  'sgst_paise': const PaiseConverter().toJson(instance.sgstPaise),
+  'igst_paise': const PaiseConverter().toJson(instance.igstPaise),
+  'round_off_paise': const PaiseConverter().toJson(instance.roundOffPaise),
+  'total_paise': const PaiseConverter().toJson(instance.totalPaise),
+  'reverse_charge': instance.reverseCharge,
+  'issued_at': instance.issuedAt.toIso8601String(),
+  'supplier_gstin': ?instance.supplierGstin,
+  'supplier_address': ?instance.supplierAddress,
+  'recipient_gstin': ?instance.recipientGstin,
+  'cancelled_by_invoice_id': ?instance.cancelledByInvoiceId,
+};

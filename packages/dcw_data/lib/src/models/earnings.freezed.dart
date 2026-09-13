@@ -1449,4 +1449,327 @@ as String?,
 
 }
 
+
+/// @nodoc
+mixin _$Invoice {
+
+ String get id; String get bookingId; String get documentType; String get invoiceNumber; String get financialYear; String get supplierName; String get recipientName; String get placeOfSupply; String get hsnSac;@PaiseConverter() Paise get taxablePaise;@PaiseConverter() Paise get cgstPaise;@PaiseConverter() Paise get sgstPaise;@PaiseConverter() Paise get igstPaise;@PaiseConverter() Paise get roundOffPaise;@PaiseConverter() Paise get totalPaise; bool get reverseCharge; DateTime get issuedAt; String? get supplierGstin; String? get supplierAddress; String? get recipientGstin; String? get cancelledByInvoiceId;
+/// Create a copy of Invoice
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$InvoiceCopyWith<Invoice> get copyWith => _$InvoiceCopyWithImpl<Invoice>(this as Invoice, _$identity);
+
+  /// Serializes this Invoice to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Invoice&&(identical(other.id, id) || other.id == id)&&(identical(other.bookingId, bookingId) || other.bookingId == bookingId)&&(identical(other.documentType, documentType) || other.documentType == documentType)&&(identical(other.invoiceNumber, invoiceNumber) || other.invoiceNumber == invoiceNumber)&&(identical(other.financialYear, financialYear) || other.financialYear == financialYear)&&(identical(other.supplierName, supplierName) || other.supplierName == supplierName)&&(identical(other.recipientName, recipientName) || other.recipientName == recipientName)&&(identical(other.placeOfSupply, placeOfSupply) || other.placeOfSupply == placeOfSupply)&&(identical(other.hsnSac, hsnSac) || other.hsnSac == hsnSac)&&(identical(other.taxablePaise, taxablePaise) || other.taxablePaise == taxablePaise)&&(identical(other.cgstPaise, cgstPaise) || other.cgstPaise == cgstPaise)&&(identical(other.sgstPaise, sgstPaise) || other.sgstPaise == sgstPaise)&&(identical(other.igstPaise, igstPaise) || other.igstPaise == igstPaise)&&(identical(other.roundOffPaise, roundOffPaise) || other.roundOffPaise == roundOffPaise)&&(identical(other.totalPaise, totalPaise) || other.totalPaise == totalPaise)&&(identical(other.reverseCharge, reverseCharge) || other.reverseCharge == reverseCharge)&&(identical(other.issuedAt, issuedAt) || other.issuedAt == issuedAt)&&(identical(other.supplierGstin, supplierGstin) || other.supplierGstin == supplierGstin)&&(identical(other.supplierAddress, supplierAddress) || other.supplierAddress == supplierAddress)&&(identical(other.recipientGstin, recipientGstin) || other.recipientGstin == recipientGstin)&&(identical(other.cancelledByInvoiceId, cancelledByInvoiceId) || other.cancelledByInvoiceId == cancelledByInvoiceId));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hashAll([runtimeType,id,bookingId,documentType,invoiceNumber,financialYear,supplierName,recipientName,placeOfSupply,hsnSac,taxablePaise,cgstPaise,sgstPaise,igstPaise,roundOffPaise,totalPaise,reverseCharge,issuedAt,supplierGstin,supplierAddress,recipientGstin,cancelledByInvoiceId]);
+
+@override
+String toString() {
+  return 'Invoice(id: $id, bookingId: $bookingId, documentType: $documentType, invoiceNumber: $invoiceNumber, financialYear: $financialYear, supplierName: $supplierName, recipientName: $recipientName, placeOfSupply: $placeOfSupply, hsnSac: $hsnSac, taxablePaise: $taxablePaise, cgstPaise: $cgstPaise, sgstPaise: $sgstPaise, igstPaise: $igstPaise, roundOffPaise: $roundOffPaise, totalPaise: $totalPaise, reverseCharge: $reverseCharge, issuedAt: $issuedAt, supplierGstin: $supplierGstin, supplierAddress: $supplierAddress, recipientGstin: $recipientGstin, cancelledByInvoiceId: $cancelledByInvoiceId)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $InvoiceCopyWith<$Res>  {
+  factory $InvoiceCopyWith(Invoice value, $Res Function(Invoice) _then) = _$InvoiceCopyWithImpl;
+@useResult
+$Res call({
+ String id, String bookingId, String documentType, String invoiceNumber, String financialYear, String supplierName, String recipientName, String placeOfSupply, String hsnSac,@PaiseConverter() Paise taxablePaise,@PaiseConverter() Paise cgstPaise,@PaiseConverter() Paise sgstPaise,@PaiseConverter() Paise igstPaise,@PaiseConverter() Paise roundOffPaise,@PaiseConverter() Paise totalPaise, bool reverseCharge, DateTime issuedAt, String? supplierGstin, String? supplierAddress, String? recipientGstin, String? cancelledByInvoiceId
+});
+
+
+
+
+}
+/// @nodoc
+class _$InvoiceCopyWithImpl<$Res>
+    implements $InvoiceCopyWith<$Res> {
+  _$InvoiceCopyWithImpl(this._self, this._then);
+
+  final Invoice _self;
+  final $Res Function(Invoice) _then;
+
+/// Create a copy of Invoice
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? bookingId = null,Object? documentType = null,Object? invoiceNumber = null,Object? financialYear = null,Object? supplierName = null,Object? recipientName = null,Object? placeOfSupply = null,Object? hsnSac = null,Object? taxablePaise = null,Object? cgstPaise = null,Object? sgstPaise = null,Object? igstPaise = null,Object? roundOffPaise = null,Object? totalPaise = null,Object? reverseCharge = null,Object? issuedAt = null,Object? supplierGstin = freezed,Object? supplierAddress = freezed,Object? recipientGstin = freezed,Object? cancelledByInvoiceId = freezed,}) {
+  return _then(_self.copyWith(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,bookingId: null == bookingId ? _self.bookingId : bookingId // ignore: cast_nullable_to_non_nullable
+as String,documentType: null == documentType ? _self.documentType : documentType // ignore: cast_nullable_to_non_nullable
+as String,invoiceNumber: null == invoiceNumber ? _self.invoiceNumber : invoiceNumber // ignore: cast_nullable_to_non_nullable
+as String,financialYear: null == financialYear ? _self.financialYear : financialYear // ignore: cast_nullable_to_non_nullable
+as String,supplierName: null == supplierName ? _self.supplierName : supplierName // ignore: cast_nullable_to_non_nullable
+as String,recipientName: null == recipientName ? _self.recipientName : recipientName // ignore: cast_nullable_to_non_nullable
+as String,placeOfSupply: null == placeOfSupply ? _self.placeOfSupply : placeOfSupply // ignore: cast_nullable_to_non_nullable
+as String,hsnSac: null == hsnSac ? _self.hsnSac : hsnSac // ignore: cast_nullable_to_non_nullable
+as String,taxablePaise: null == taxablePaise ? _self.taxablePaise : taxablePaise // ignore: cast_nullable_to_non_nullable
+as Paise,cgstPaise: null == cgstPaise ? _self.cgstPaise : cgstPaise // ignore: cast_nullable_to_non_nullable
+as Paise,sgstPaise: null == sgstPaise ? _self.sgstPaise : sgstPaise // ignore: cast_nullable_to_non_nullable
+as Paise,igstPaise: null == igstPaise ? _self.igstPaise : igstPaise // ignore: cast_nullable_to_non_nullable
+as Paise,roundOffPaise: null == roundOffPaise ? _self.roundOffPaise : roundOffPaise // ignore: cast_nullable_to_non_nullable
+as Paise,totalPaise: null == totalPaise ? _self.totalPaise : totalPaise // ignore: cast_nullable_to_non_nullable
+as Paise,reverseCharge: null == reverseCharge ? _self.reverseCharge : reverseCharge // ignore: cast_nullable_to_non_nullable
+as bool,issuedAt: null == issuedAt ? _self.issuedAt : issuedAt // ignore: cast_nullable_to_non_nullable
+as DateTime,supplierGstin: freezed == supplierGstin ? _self.supplierGstin : supplierGstin // ignore: cast_nullable_to_non_nullable
+as String?,supplierAddress: freezed == supplierAddress ? _self.supplierAddress : supplierAddress // ignore: cast_nullable_to_non_nullable
+as String?,recipientGstin: freezed == recipientGstin ? _self.recipientGstin : recipientGstin // ignore: cast_nullable_to_non_nullable
+as String?,cancelledByInvoiceId: freezed == cancelledByInvoiceId ? _self.cancelledByInvoiceId : cancelledByInvoiceId // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [Invoice].
+extension InvoicePatterns on Invoice {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _Invoice value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _Invoice() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _Invoice value)  $default,){
+final _that = this;
+switch (_that) {
+case _Invoice():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _Invoice value)?  $default,){
+final _that = this;
+switch (_that) {
+case _Invoice() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String bookingId,  String documentType,  String invoiceNumber,  String financialYear,  String supplierName,  String recipientName,  String placeOfSupply,  String hsnSac, @PaiseConverter()  Paise taxablePaise, @PaiseConverter()  Paise cgstPaise, @PaiseConverter()  Paise sgstPaise, @PaiseConverter()  Paise igstPaise, @PaiseConverter()  Paise roundOffPaise, @PaiseConverter()  Paise totalPaise,  bool reverseCharge,  DateTime issuedAt,  String? supplierGstin,  String? supplierAddress,  String? recipientGstin,  String? cancelledByInvoiceId)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _Invoice() when $default != null:
+return $default(_that.id,_that.bookingId,_that.documentType,_that.invoiceNumber,_that.financialYear,_that.supplierName,_that.recipientName,_that.placeOfSupply,_that.hsnSac,_that.taxablePaise,_that.cgstPaise,_that.sgstPaise,_that.igstPaise,_that.roundOffPaise,_that.totalPaise,_that.reverseCharge,_that.issuedAt,_that.supplierGstin,_that.supplierAddress,_that.recipientGstin,_that.cancelledByInvoiceId);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String bookingId,  String documentType,  String invoiceNumber,  String financialYear,  String supplierName,  String recipientName,  String placeOfSupply,  String hsnSac, @PaiseConverter()  Paise taxablePaise, @PaiseConverter()  Paise cgstPaise, @PaiseConverter()  Paise sgstPaise, @PaiseConverter()  Paise igstPaise, @PaiseConverter()  Paise roundOffPaise, @PaiseConverter()  Paise totalPaise,  bool reverseCharge,  DateTime issuedAt,  String? supplierGstin,  String? supplierAddress,  String? recipientGstin,  String? cancelledByInvoiceId)  $default,) {final _that = this;
+switch (_that) {
+case _Invoice():
+return $default(_that.id,_that.bookingId,_that.documentType,_that.invoiceNumber,_that.financialYear,_that.supplierName,_that.recipientName,_that.placeOfSupply,_that.hsnSac,_that.taxablePaise,_that.cgstPaise,_that.sgstPaise,_that.igstPaise,_that.roundOffPaise,_that.totalPaise,_that.reverseCharge,_that.issuedAt,_that.supplierGstin,_that.supplierAddress,_that.recipientGstin,_that.cancelledByInvoiceId);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String bookingId,  String documentType,  String invoiceNumber,  String financialYear,  String supplierName,  String recipientName,  String placeOfSupply,  String hsnSac, @PaiseConverter()  Paise taxablePaise, @PaiseConverter()  Paise cgstPaise, @PaiseConverter()  Paise sgstPaise, @PaiseConverter()  Paise igstPaise, @PaiseConverter()  Paise roundOffPaise, @PaiseConverter()  Paise totalPaise,  bool reverseCharge,  DateTime issuedAt,  String? supplierGstin,  String? supplierAddress,  String? recipientGstin,  String? cancelledByInvoiceId)?  $default,) {final _that = this;
+switch (_that) {
+case _Invoice() when $default != null:
+return $default(_that.id,_that.bookingId,_that.documentType,_that.invoiceNumber,_that.financialYear,_that.supplierName,_that.recipientName,_that.placeOfSupply,_that.hsnSac,_that.taxablePaise,_that.cgstPaise,_that.sgstPaise,_that.igstPaise,_that.roundOffPaise,_that.totalPaise,_that.reverseCharge,_that.issuedAt,_that.supplierGstin,_that.supplierAddress,_that.recipientGstin,_that.cancelledByInvoiceId);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _Invoice extends Invoice {
+  const _Invoice({required this.id, required this.bookingId, required this.documentType, required this.invoiceNumber, required this.financialYear, required this.supplierName, required this.recipientName, required this.placeOfSupply, required this.hsnSac, @PaiseConverter() required this.taxablePaise, @PaiseConverter() required this.cgstPaise, @PaiseConverter() required this.sgstPaise, @PaiseConverter() required this.igstPaise, @PaiseConverter() required this.roundOffPaise, @PaiseConverter() required this.totalPaise, required this.reverseCharge, required this.issuedAt, this.supplierGstin, this.supplierAddress, this.recipientGstin, this.cancelledByInvoiceId}): super._();
+  factory _Invoice.fromJson(Map<String, dynamic> json) => _$InvoiceFromJson(json);
+
+@override final  String id;
+@override final  String bookingId;
+@override final  String documentType;
+@override final  String invoiceNumber;
+@override final  String financialYear;
+@override final  String supplierName;
+@override final  String recipientName;
+@override final  String placeOfSupply;
+@override final  String hsnSac;
+@override@PaiseConverter() final  Paise taxablePaise;
+@override@PaiseConverter() final  Paise cgstPaise;
+@override@PaiseConverter() final  Paise sgstPaise;
+@override@PaiseConverter() final  Paise igstPaise;
+@override@PaiseConverter() final  Paise roundOffPaise;
+@override@PaiseConverter() final  Paise totalPaise;
+@override final  bool reverseCharge;
+@override final  DateTime issuedAt;
+@override final  String? supplierGstin;
+@override final  String? supplierAddress;
+@override final  String? recipientGstin;
+@override final  String? cancelledByInvoiceId;
+
+/// Create a copy of Invoice
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$InvoiceCopyWith<_Invoice> get copyWith => __$InvoiceCopyWithImpl<_Invoice>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$InvoiceToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Invoice&&(identical(other.id, id) || other.id == id)&&(identical(other.bookingId, bookingId) || other.bookingId == bookingId)&&(identical(other.documentType, documentType) || other.documentType == documentType)&&(identical(other.invoiceNumber, invoiceNumber) || other.invoiceNumber == invoiceNumber)&&(identical(other.financialYear, financialYear) || other.financialYear == financialYear)&&(identical(other.supplierName, supplierName) || other.supplierName == supplierName)&&(identical(other.recipientName, recipientName) || other.recipientName == recipientName)&&(identical(other.placeOfSupply, placeOfSupply) || other.placeOfSupply == placeOfSupply)&&(identical(other.hsnSac, hsnSac) || other.hsnSac == hsnSac)&&(identical(other.taxablePaise, taxablePaise) || other.taxablePaise == taxablePaise)&&(identical(other.cgstPaise, cgstPaise) || other.cgstPaise == cgstPaise)&&(identical(other.sgstPaise, sgstPaise) || other.sgstPaise == sgstPaise)&&(identical(other.igstPaise, igstPaise) || other.igstPaise == igstPaise)&&(identical(other.roundOffPaise, roundOffPaise) || other.roundOffPaise == roundOffPaise)&&(identical(other.totalPaise, totalPaise) || other.totalPaise == totalPaise)&&(identical(other.reverseCharge, reverseCharge) || other.reverseCharge == reverseCharge)&&(identical(other.issuedAt, issuedAt) || other.issuedAt == issuedAt)&&(identical(other.supplierGstin, supplierGstin) || other.supplierGstin == supplierGstin)&&(identical(other.supplierAddress, supplierAddress) || other.supplierAddress == supplierAddress)&&(identical(other.recipientGstin, recipientGstin) || other.recipientGstin == recipientGstin)&&(identical(other.cancelledByInvoiceId, cancelledByInvoiceId) || other.cancelledByInvoiceId == cancelledByInvoiceId));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hashAll([runtimeType,id,bookingId,documentType,invoiceNumber,financialYear,supplierName,recipientName,placeOfSupply,hsnSac,taxablePaise,cgstPaise,sgstPaise,igstPaise,roundOffPaise,totalPaise,reverseCharge,issuedAt,supplierGstin,supplierAddress,recipientGstin,cancelledByInvoiceId]);
+
+@override
+String toString() {
+  return 'Invoice(id: $id, bookingId: $bookingId, documentType: $documentType, invoiceNumber: $invoiceNumber, financialYear: $financialYear, supplierName: $supplierName, recipientName: $recipientName, placeOfSupply: $placeOfSupply, hsnSac: $hsnSac, taxablePaise: $taxablePaise, cgstPaise: $cgstPaise, sgstPaise: $sgstPaise, igstPaise: $igstPaise, roundOffPaise: $roundOffPaise, totalPaise: $totalPaise, reverseCharge: $reverseCharge, issuedAt: $issuedAt, supplierGstin: $supplierGstin, supplierAddress: $supplierAddress, recipientGstin: $recipientGstin, cancelledByInvoiceId: $cancelledByInvoiceId)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$InvoiceCopyWith<$Res> implements $InvoiceCopyWith<$Res> {
+  factory _$InvoiceCopyWith(_Invoice value, $Res Function(_Invoice) _then) = __$InvoiceCopyWithImpl;
+@override @useResult
+$Res call({
+ String id, String bookingId, String documentType, String invoiceNumber, String financialYear, String supplierName, String recipientName, String placeOfSupply, String hsnSac,@PaiseConverter() Paise taxablePaise,@PaiseConverter() Paise cgstPaise,@PaiseConverter() Paise sgstPaise,@PaiseConverter() Paise igstPaise,@PaiseConverter() Paise roundOffPaise,@PaiseConverter() Paise totalPaise, bool reverseCharge, DateTime issuedAt, String? supplierGstin, String? supplierAddress, String? recipientGstin, String? cancelledByInvoiceId
+});
+
+
+
+
+}
+/// @nodoc
+class __$InvoiceCopyWithImpl<$Res>
+    implements _$InvoiceCopyWith<$Res> {
+  __$InvoiceCopyWithImpl(this._self, this._then);
+
+  final _Invoice _self;
+  final $Res Function(_Invoice) _then;
+
+/// Create a copy of Invoice
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? bookingId = null,Object? documentType = null,Object? invoiceNumber = null,Object? financialYear = null,Object? supplierName = null,Object? recipientName = null,Object? placeOfSupply = null,Object? hsnSac = null,Object? taxablePaise = null,Object? cgstPaise = null,Object? sgstPaise = null,Object? igstPaise = null,Object? roundOffPaise = null,Object? totalPaise = null,Object? reverseCharge = null,Object? issuedAt = null,Object? supplierGstin = freezed,Object? supplierAddress = freezed,Object? recipientGstin = freezed,Object? cancelledByInvoiceId = freezed,}) {
+  return _then(_Invoice(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,bookingId: null == bookingId ? _self.bookingId : bookingId // ignore: cast_nullable_to_non_nullable
+as String,documentType: null == documentType ? _self.documentType : documentType // ignore: cast_nullable_to_non_nullable
+as String,invoiceNumber: null == invoiceNumber ? _self.invoiceNumber : invoiceNumber // ignore: cast_nullable_to_non_nullable
+as String,financialYear: null == financialYear ? _self.financialYear : financialYear // ignore: cast_nullable_to_non_nullable
+as String,supplierName: null == supplierName ? _self.supplierName : supplierName // ignore: cast_nullable_to_non_nullable
+as String,recipientName: null == recipientName ? _self.recipientName : recipientName // ignore: cast_nullable_to_non_nullable
+as String,placeOfSupply: null == placeOfSupply ? _self.placeOfSupply : placeOfSupply // ignore: cast_nullable_to_non_nullable
+as String,hsnSac: null == hsnSac ? _self.hsnSac : hsnSac // ignore: cast_nullable_to_non_nullable
+as String,taxablePaise: null == taxablePaise ? _self.taxablePaise : taxablePaise // ignore: cast_nullable_to_non_nullable
+as Paise,cgstPaise: null == cgstPaise ? _self.cgstPaise : cgstPaise // ignore: cast_nullable_to_non_nullable
+as Paise,sgstPaise: null == sgstPaise ? _self.sgstPaise : sgstPaise // ignore: cast_nullable_to_non_nullable
+as Paise,igstPaise: null == igstPaise ? _self.igstPaise : igstPaise // ignore: cast_nullable_to_non_nullable
+as Paise,roundOffPaise: null == roundOffPaise ? _self.roundOffPaise : roundOffPaise // ignore: cast_nullable_to_non_nullable
+as Paise,totalPaise: null == totalPaise ? _self.totalPaise : totalPaise // ignore: cast_nullable_to_non_nullable
+as Paise,reverseCharge: null == reverseCharge ? _self.reverseCharge : reverseCharge // ignore: cast_nullable_to_non_nullable
+as bool,issuedAt: null == issuedAt ? _self.issuedAt : issuedAt // ignore: cast_nullable_to_non_nullable
+as DateTime,supplierGstin: freezed == supplierGstin ? _self.supplierGstin : supplierGstin // ignore: cast_nullable_to_non_nullable
+as String?,supplierAddress: freezed == supplierAddress ? _self.supplierAddress : supplierAddress // ignore: cast_nullable_to_non_nullable
+as String?,recipientGstin: freezed == recipientGstin ? _self.recipientGstin : recipientGstin // ignore: cast_nullable_to_non_nullable
+as String?,cancelledByInvoiceId: freezed == cancelledByInvoiceId ? _self.cancelledByInvoiceId : cancelledByInvoiceId // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
 // dart format on

@@ -1,6 +1,7 @@
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/src/models/booking.dart';
 import 'package:dcw_data/src/models/catalog.dart';
+import 'package:dcw_data/src/models/earnings.dart';
 import 'package:dcw_data/src/models/quote.dart';
 import 'package:dcw_data/src/repositories/error_mapping.dart';
 import 'package:meta/meta.dart';
@@ -47,6 +48,9 @@ abstract interface class BookingRepository {
 
   /// Cancels, returning what was actually refunded.
   Future<Result<CancellationQuote>> cancel(String bookingId, {String? reason});
+
+  /// The invoices and credit notes issued for a booking, newest first.
+  Future<Result<List<Invoice>>> invoices(String bookingId);
 
   /// Moves a booking to a different slot.
   ///
@@ -275,6 +279,16 @@ class SupabaseBookingRepository implements BookingRepository {
       },
     );
     return Quote.fromJson(json);
+  });
+
+  @override
+  Future<Result<List<Invoice>>> invoices(String bookingId) => guard(() async {
+    final rows = await _client
+        .from('invoices')
+        .select()
+        .eq('booking_id', bookingId)
+        .order('issued_at', ascending: false);
+    return rows.map(Invoice.fromJson).toList();
   });
 
   @override
