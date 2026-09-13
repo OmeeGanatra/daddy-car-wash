@@ -21,11 +21,16 @@ import 'package:dcw_ui/dcw_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Whether the intro carousel has been seen.
 ///
 /// A typed Notifier rather than StateProvider, which Riverpod 3 removed.
-/// Overridden at app start from persisted storage.
+/// Seeded from storage by `bootstrap` before the first frame, rather than
+/// loaded asynchronously here: the router redirects on the value it can read
+/// now, so a returning customer would otherwise be shown the carousel for a
+/// frame before being bounced off it. Same reasoning as the resolving stage
+/// below.
 /// Locations a resolved session must leave: the sign-in screens, the profile
 /// step, and the splash it was parked on while resolving.
 bool _isTransient(String location) =>
@@ -34,10 +39,29 @@ bool _isTransient(String location) =>
     location == Routes.splash;
 
 class HasSeenOnboarding extends Notifier<bool> {
-  @override
-  bool build() => false;
+  HasSeenOnboarding([this.preferences]);
 
-  void markSeen() => state = true;
+  /// Versioned, so re-introducing the carousel later is a key change rather
+  /// than a migration.
+  static const key = 'customer.onboarding.v1';
+
+  /// Null when the platform would not give storage up, which is a working app
+  /// that re-explains itself on every launch rather than a broken one.
+  final SharedPreferences? preferences;
+
+  @override
+  bool build() => preferences?.getBool(key) ?? false;
+
+  Future<void> markSeen() async {
+    state = true;
+    try {
+      await preferences?.setBool(key, true);
+    } on Object {
+      // Storage that will not take a bool is not worth interrupting a
+      // first launch over. The carousel comes back next time, which is
+      // annoying rather than broken.
+    }
+  }
 }
 
 final NotifierProvider<HasSeenOnboarding, bool> hasSeenOnboardingProvider =

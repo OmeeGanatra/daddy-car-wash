@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:customer/router/app_router.dart';
 import 'package:customer/src/l10n/app_strings.dart';
 import 'package:dcw_ui/dcw_ui.dart';
@@ -59,7 +60,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     super.dispose();
   }
 
-  void _finish() => ref.read(hasSeenOnboardingProvider.notifier).markSeen();
+  void _finish() => unawaited(
+    ref.read(hasSeenOnboardingProvider.notifier).markSeen(),
+  );
 
   /// How many slides there are. Independent of language, so the paging
   /// logic does not need a catalogue to know where the end is.

@@ -926,3 +926,13 @@ typography token to inherit. A rule with no escape hatch does not get obeyed; it
 and the workaround is worse than what the rule forbade. Requiring a named rule stops one waiver
 quietly covering a second problem that lands on the same line later, and requiring a reason of real
 length means a waiver has to be argued rather than pasted.
+
+### D114 — Onboarding is remembered in storage, read before the first frame — 2026-09-13
+**Decision.** `HasSeenOnboarding` takes a `SharedPreferences` and reads its flag synchronously in
+`build()`; `bootstrap` opens storage before `runApp` and overrides the provider with it.
+**Reason.** The flag was in memory only, so the carousel came back on every cold start — hit three
+times in a row while demonstrating the app, which is not an onboarding, it is a wall. Loading it
+asynchronously would have fixed the persistence and introduced a flicker: the router redirects on
+whatever it can read now, so a returning customer would be shown the carousel for a frame and then
+bounced off it. Same reasoning as the `resolving` session stage. No storage is a supported state —
+the app runs and the carousel repeats, which is annoying rather than broken.

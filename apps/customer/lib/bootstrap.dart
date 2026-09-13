@@ -2,10 +2,12 @@ import 'dart:async';
 import 'dart:ui';
 import 'package:customer/app.dart';
 import 'package:customer/features/settings/locale_controller.dart';
+import 'package:customer/router/app_router.dart';
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Starts the app for a given [flavor].
 ///
@@ -56,6 +58,7 @@ Future<void> _run(DcwFlavor flavor) async {
   // `sub`. Firebase plugs into the same callback, so none of this wiring
   // changes when the real provider replaces the dev one.
   final authService = _authServiceFor(config);
+  final preferences = await _preferences();
   final client = await DcwBackend.initialize(
     config,
     accessToken: () async => (await authService.idToken()).valueOrNull,
@@ -67,6 +70,12 @@ Future<void> _run(DcwFlavor flavor) async {
         configProvider.overrideWithValue(config),
         supabaseClientProvider.overrideWithValue(client),
         authServiceProvider.overrideWithValue(authService),
+        // Read before the first frame, not after it. The router redirects on
+        // whatever this says at startup, so a value that arrives late shows a
+        // returning customer the intro carousel and then snatches it away.
+        hasSeenOnboardingProvider.overrideWith(
+          () => HasSeenOnboarding(preferences),
+        ),
         // Which app this is, so a device token is filed against the right
         // one. Both apps ship the same package; a token under the wrong
         // name sends a customer their washer's notifications.
@@ -83,6 +92,18 @@ Future<void> _run(DcwFlavor flavor) async {
       child: const CustomerApp(),
     ),
   );
+}
+
+/// Local storage, or null if the platform will not give it up.
+///
+/// Nothing here is worth failing a launch over: without it the app runs, the
+/// carousel comes back on every start, and the language follows the phone.
+Future<SharedPreferences?> _preferences() async {
+  try {
+    return await SharedPreferences.getInstance();
+  } on Object {
+    return null;
+  }
 }
 
 /// Shown when a --dart-define is missing, naming which one.
