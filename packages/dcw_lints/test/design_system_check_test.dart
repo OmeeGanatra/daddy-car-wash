@@ -71,6 +71,72 @@ void main() {
     });
   });
 
+  group('waivers', () {
+    const reason = 'an icon font glyph is not typography';
+
+    test('a waiver with a reason silences its rule', () {
+      expect(
+        check(
+          '// dcw-lint-ignore: dcw_no_raw_text_style — $reason\n'
+          'const t = TextStyle(fontSize: 12);',
+        ),
+        isEmpty,
+      );
+    });
+
+    test('a waiver only silences the rule it names', () {
+      // Otherwise one waiver quietly covers a second, unrelated problem that
+      // arrives on the same line six months later.
+      final found = check(
+        '// dcw-lint-ignore: dcw_no_raw_color — $reason\n'
+        'const t = TextStyle(fontSize: 12);',
+      );
+      expect(found.single.rule, 'dcw_no_raw_text_style');
+    });
+
+    test('a waiver without a reason silences nothing', () {
+      expect(
+        check(
+          '// dcw-lint-ignore: dcw_no_raw_text_style\n'
+          'const t = TextStyle(fontSize: 12);',
+        ),
+        hasLength(1),
+      );
+    });
+
+    test('a reason too short to be an argument silences nothing', () {
+      expect(
+        check(
+          '// dcw-lint-ignore: dcw_no_raw_text_style — because\n'
+          'const t = TextStyle(fontSize: 12);',
+        ),
+        hasLength(1),
+      );
+    });
+
+    test('the reason may run past the line the waiver is on', () {
+      expect(
+        check(
+          '// dcw-lint-ignore: dcw_no_raw_text_style — $reason,\n'
+          '// and here is the rest of the argument for it.\n'
+          'const t = TextStyle(fontSize: 12);',
+        ),
+        isEmpty,
+      );
+    });
+
+    test('a waiver separated by a blank line does not reach', () {
+      expect(
+        check(
+          '// dcw-lint-ignore: dcw_no_raw_text_style — $reason\n'
+          '\n'
+          'const t = TextStyle(fontSize: 12);',
+        ),
+        hasLength(1),
+      );
+    });
+  });
+
   group('what must not be flagged', () {
     test('token usage', () {
       expect(check('final c = context.colors.brand;'), isEmpty);

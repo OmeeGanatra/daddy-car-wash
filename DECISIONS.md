@@ -896,3 +896,14 @@ cancels both from `ref.onDispose`, rather than being an `async*` function around
 `await for`, waiting on the next GPS fix, never reaches a `yield` and so never stops — autoDispose
 or not. A test now leaves the job screen and asserts the location source has no listener; it failed
 before the rewrite.
+
+### D113 — A design-system rule can be waived, but only with an argument — 2026-09-13
+**Decision.** `// dcw-lint-ignore: <rule> — <reason>` above the offending line waives that one rule.
+The reason is mandatory, the rule must be named, and the waiver must sit in the comment block
+directly above.
+**Reason.** `dcw_no_raw_text_style` fired on a `TextStyle` that paints an icon-font glyph onto a
+canvas — every property there is geometry or the font the `IconData` names, and there is no
+typography token to inherit. A rule with no escape hatch does not get obeyed; it gets worked around,
+and the workaround is worse than what the rule forbade. Requiring a named rule stops one waiver
+quietly covering a second problem that lands on the same line later, and requiring a reason of real
+length means a waiver has to be argued rather than pasted.

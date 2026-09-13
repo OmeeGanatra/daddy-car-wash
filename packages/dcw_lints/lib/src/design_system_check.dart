@@ -104,8 +104,36 @@ class DesignSystemCheck {
       lineFor: result.lineInfo.getLocation,
     );
     result.unit.accept(visitor);
-    return visitor.violations;
+    final lines = result.content.split('\n');
+    return visitor.violations.where((v) => !_isSuppressed(v, lines)).toList();
   }
+
+  /// Whether the comment block directly above [violation] waives its rule.
+  ///
+  /// A rule with no escape hatch does not get obeyed; it gets worked around,
+  /// and the workaround is worse than the thing the rule forbade. The reason
+  /// is mandatory so that a waiver has to be argued rather than pasted, and it
+  /// names its rule so a blanket one cannot hide a second, unrelated problem.
+  ///
+  /// The whole contiguous comment block counts, because a reason worth giving
+  /// rarely fits on one line and nobody should have to choose between an
+  /// explanation and a working waiver.
+  static bool _isSuppressed(
+    DesignSystemViolation violation,
+    List<String> lines,
+  ) {
+    for (var i = violation.line - 2; i >= 0 && i < lines.length; i--) {
+      final line = lines[i].trim();
+      if (!line.startsWith('//')) return false;
+      final match = _waiver.firstMatch(line);
+      if (match == null) continue;
+      return match.group(1) == violation.rule &&
+          match.group(2)!.trim().length >= 12;
+    }
+    return false;
+  }
+
+  static final _waiver = RegExp(r'//\s*dcw-lint-ignore:\s*(\S+)\s+—(.*)$');
 }
 
 class _DesignSystemVisitor extends RecursiveAstVisitor<void> {
