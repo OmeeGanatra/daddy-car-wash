@@ -3,7 +3,7 @@
 -- append-only table fails CI rather than reaching production.
 
 begin;
-select plan(9);
+select plan(12);
 
 -- ---------------------------------------------------------------------------
 select is_empty(
@@ -103,6 +103,40 @@ select ok(
       and contype = 'x') = 1,
   'the washer double-booking exclusion constraint exists'
 );
+
+-- ===========================================================================
+-- Money is never a float
+-- ===========================================================================
+
+-- Checked by hand during the final audit, and then written down, because an
+-- invariant nobody re-checks is one that holds until the next migration.
+
+select is(
+  (select count(*)::integer from information_schema.columns
+    where table_schema = 'public'
+      and column_name like '%paise%'
+      and data_type <> 'bigint'),
+  0, 'every paise column is a bigint');
+
+select is(
+  (select count(*)::integer from information_schema.columns c
+     join information_schema.tables t
+       on t.table_schema = c.table_schema and t.table_name = c.table_name
+    where c.table_schema = 'public'
+      and t.table_type = 'BASE TABLE'
+      and c.data_type in ('double precision', 'real', 'money')),
+  0, 'no stored column uses a float or the money type — 0.1 + 0.2 is not 0.3, '
+  'and a rounding error in a ledger is a rounding error nobody can explain');
+
+-- ===========================================================================
+-- Every public Edge Function is rate limited
+-- ===========================================================================
+
+select ok(
+  exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+           where n.nspname = 'app' and p.proname = 'check_rate_limit'),
+  'the rate limiter the Edge Functions call exists — the functions themselves '
+  'are asserted in supabase/functions/_shared/rate_limit_test.ts');
 
 select * from finish();
 rollback;
