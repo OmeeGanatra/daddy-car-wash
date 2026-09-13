@@ -1,5 +1,6 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { fail, json, log, requireEnv } from "../_shared/http.ts";
+import { checkRateLimit, tooManyRequests } from "../_shared/rate_limit.ts";
 import {
   buildMessage,
   isDeadToken,
@@ -32,6 +33,19 @@ Deno.serve(async (req) => {
   // function repeatedly, which does nothing they could not do by waiting.
   if (req.headers.get("x-scheduler-secret") !== requireEnv("SCHEDULER_SECRET")) {
     return fail("unauthenticated", "Bad scheduler secret", 401);
+  }
+
+  // The scheduler secret is the real gate; this bounds what a leaked secret
+  // could do. Twice a minute is double what the cron sends, so a legitimate
+  // overlap between a slow run and the next tick is never refused.
+  const verdict = await checkRateLimit(req, {
+    bucket: "send-push",
+    perUser: 4,
+    perIp: 4,
+  });
+  if (!verdict.allowed) {
+    log("warn", "rate_limited", { bucket: "send-push" });
+    return tooManyRequests(verdict);
   }
 
   // service_role: this reads other people's notifications and their device

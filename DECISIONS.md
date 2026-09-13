@@ -733,3 +733,38 @@ period reduce this payout and then reduce the later one as well — the same rup
 test that should have produced ₹699 produced nothing, which is how it was found. The period is
 explicitly IST, because a range computed in the server's timezone silently misses every job after
 6:30pm.
+
+### D090 — Rate limiting lives in Postgres, not in the function — 2026-09-13
+**Decision.** `app.check_rate_limit()` records the hit and then counts it, keyed per user and per IP.
+**Reason.** Deno isolates do not share memory: an in-process counter limits one instance while the
+platform runs twenty, and resets on every cold start. Recording before counting is deliberate —
+counting first lets two concurrent requests both see room and both proceed, which is exactly the
+burst a limiter exists to stop. A caller with no identifier is keyed as `unknown` rather than waved
+through, because otherwise omitting the header the limiter keys on makes it optional.
+
+### D091 — The webhook is rate limited after signature verification, not before — 2026-09-13
+**Decision.** `razorpay-webhook` verifies the HMAC first, then checks the limit.
+**Reason.** Verification is a hash with no I/O and is the cheaper way to shed junk; the rate limit
+costs two database round trips and exists to protect the writes below it. The ceiling is far above
+anything Razorpay sends, and a 429 is safe because Razorpay retries any non-2xx — it delays a
+payment confirmation rather than losing one.
+
+### D092 — The limiter fails open, loudly — 2026-09-13
+**Decision.** If the rate-limit store cannot be reached, the request proceeds and an error is logged.
+**Reason.** A limiter that fails closed takes the whole endpoint down with it. An outage is a worse
+outcome than a burst, and the log is what makes the trade visible rather than silent.
+
+### D093 — A wash is rated once — 2026-09-13
+**Decision.** `rate_booking` refuses a second rating on the same booking.
+**Reason.** A rating that can be changed after the washer has seen it is a lever, and the argument
+that follows is not one support can settle. The washer's average is written through rather than
+recomputed, because recomputing means scanning every job they have ever done on every rating.
+
+### D094 — D008's surge clause is live, but not for the reason D008 gave — 2026-09-13
+**Decision.** `reschedule_booking` compares the zone's *current* surge against the multiplier
+snapshotted on the booking.
+**Reason.** Surge is a zone property, not a slot one, so two slots in one zone cannot differ and the
+"book off-peak, move to peak" arbitrage D008 described is not expressible today. The comparison is
+still live: ops raising a zone's surge would otherwise let anyone already holding a booking there
+move within it at the old price. When surge becomes time-varying, the same comparison closes the
+original hole without changing.

@@ -19,7 +19,8 @@ select set_eq(
     'dcw-expire-offers',
     'dcw-dispatch-pending',
     'dcw-dispatch-push',
-    'dcw-backfill-earnings'
+    'dcw-backfill-earnings',
+    'dcw-prune-rate-limits'
   ],
   'every scheduled job is registered, and no others');
 

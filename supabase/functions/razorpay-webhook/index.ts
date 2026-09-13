@@ -1,5 +1,6 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { fail, json, log, requireEnv } from "../_shared/http.ts";
+import { checkRateLimit, tooManyRequests } from "../_shared/rate_limit.ts";
 import { verifyWebhookSignature } from "../_shared/signature.ts";
 
 /**
@@ -36,6 +37,25 @@ Deno.serve(async (req) => {
       hasSignature: signature !== null,
     });
     return fail("invalid_signature", "Signature verification failed", 401);
+  }
+
+  // After the signature check, not before. Verification is an HMAC with no
+  // I/O, so it is the cheaper way to shed a flood of junk; the rate limit
+  // costs two database round trips and exists to protect the writes below it.
+  //
+  // The ceiling is far above anything Razorpay sends for a business this size,
+  // so it only ever catches a genuine flood. A 429 is safe here because
+  // Razorpay retries any non-2xx — it delays a payment confirmation rather
+  // than losing one.
+  const verdict = await checkRateLimit(req, {
+    bucket: "razorpay-webhook",
+    // There is no user to key on. The IP budget is what protects this.
+    perUser: 600,
+    perIp: 600,
+  });
+  if (!verdict.allowed) {
+    log("warn", "rate_limited", { bucket: "razorpay-webhook" });
+    return tooManyRequests(verdict);
   }
 
   const payload = JSON.parse(rawBody);

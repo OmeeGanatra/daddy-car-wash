@@ -1,5 +1,6 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { corsHeaders, fail, json, log, requireEnv } from "../_shared/http.ts";
+import { checkRateLimit, tooManyRequests } from "../_shared/rate_limit.ts";
 
 /**
  * Creates a Razorpay order for a booking awaiting payment.
@@ -18,6 +19,19 @@ Deno.serve(async (req) => {
   const authorization = req.headers.get("Authorization");
   if (!authorization) {
     return fail("unauthenticated", "Missing authorization", 401);
+  }
+
+  // Ten a minute is far above anything a person does — a booking needs one —
+  // and far below what a loop does. Every one of these costs a Razorpay API
+  // call, so the limit protects our quota as much as the endpoint.
+  const verdict = await checkRateLimit(req, {
+    bucket: "create-payment-order",
+    perUser: 10,
+    perIp: 30,
+  });
+  if (!verdict.allowed) {
+    log("warn", "rate_limited", { bucket: "create-payment-order" });
+    return tooManyRequests(verdict);
   }
 
   const { booking_id: bookingId } = await req.json();
