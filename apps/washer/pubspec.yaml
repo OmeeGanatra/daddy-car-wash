@@ -29,6 +29,9 @@ dependencies:
   # the flutter_riverpod barrel.
   riverpod: ^3.0.3
   shared_preferences: ^2.5.3
+  # Hands a destination to the phone's own maps app. We are not building
+  # turn-by-turn, and a washer driving across Mumbai needs turn-by-turn.
+  url_launcher: ^6.3.1
 
 dev_dependencies:
   flutter_test:

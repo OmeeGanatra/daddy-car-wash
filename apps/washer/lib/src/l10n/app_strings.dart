@@ -943,6 +943,18 @@ abstract class AppStrings {
   /// In en, this message translates to:
   /// **'Account'**
   String get navAccount;
+
+  /// No description provided for @jobNavigate.
+  ///
+  /// In en, this message translates to:
+  /// **'Directions'**
+  String get jobNavigate;
+
+  /// No description provided for @jobNavigateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'No maps app could open that.'**
+  String get jobNavigateFailed;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

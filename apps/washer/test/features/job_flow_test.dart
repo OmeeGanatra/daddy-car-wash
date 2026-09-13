@@ -4,6 +4,7 @@ import 'package:dcw_ui/dcw_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:washer/features/jobs/job_screen.dart';
+import 'package:washer/features/jobs/maps_launcher.dart';
 
 import '../harness.dart';
 
@@ -301,5 +302,97 @@ void main() {
       textScale: 2,
     );
     expect(tester.takeException(), isNull);
+  });
+
+  group('directions', () {
+    /// Records what the maps app would have been asked to open.
+    ({List<(LatLng, String)> asked, MapsLauncher launch}) launcher({
+      bool opens = true,
+    }) {
+      final asked = <(LatLng, String)>[];
+      return (
+        asked: asked,
+        launch: (at, label) async {
+          asked.add((at, label));
+          return opens;
+        },
+      );
+    }
+
+    Future<void> open(
+      WidgetTester tester, {
+      required WasherJob job,
+      MapsLauncher? launch,
+    }) async {
+      deps = TestDeps(profile: completeProfile(), washer: activeWasher());
+      deps.jobs.seedJob(job);
+      await tester.pumpWidget(
+        harness(
+          const JobScreen(bookingId: 'b1'),
+          deps: deps,
+          extraOverrides: [
+            if (launch != null) mapsLauncherProvider.overrideWithValue(launch),
+          ],
+        ),
+      );
+      await deps.signIn(tester);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('hands the door to the phone, not a map in the card', (
+      tester,
+    ) async {
+      // A washer crossing Mumbai needs turn-by-turn, which we are not
+      // building. A static map here would be a picture of what they need.
+      final maps = launcher();
+      await open(
+        tester,
+        job: aJob().copyWith(
+          location: const LatLng(latitude: 19.05, longitude: 72.83),
+        ),
+        launch: maps.launch,
+      );
+      await tester.tap(find.text('Directions'));
+      await tester.pumpAndSettle();
+
+      expect(maps.asked.single.$1.latitude, 19.05);
+    });
+
+    testWidgets('says so when nothing can open it', (tester) async {
+      // The launcher simply returns false on a phone with nothing registered
+      // for the URL, which is silent unless it is said out loud.
+      await open(
+        tester,
+        job: aJob().copyWith(
+          location: const LatLng(latitude: 19.05, longitude: 72.83),
+        ),
+        launch: launcher(opens: false).launch,
+      );
+      await tester.tap(find.text('Directions'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('No maps app'), findsOneWidget);
+    });
+
+    testWidgets('is not offered once the washer has arrived', (tester) async {
+      // Directions to where you are standing is noise on a screen that is
+      // otherwise a checklist.
+      await open(
+        tester,
+        job: aJob(status: BookingStatus.washerArrived, line1: '12 Hill Road')
+            .copyWith(
+              location: const LatLng(latitude: 19.05, longitude: 72.83),
+            ),
+        launch: launcher().launch,
+      );
+
+      expect(find.text('Directions'), findsNothing);
+    });
+
+    testWidgets('is not offered when the job has no point yet', (tester) async {
+      await open(tester, job: aJob(), launch: launcher().launch);
+
+      expect(find.text('Directions'), findsNothing);
+    });
   });
 }

@@ -1118,3 +1118,14 @@ job where they left it, photographs and all. The gate stays outside because a bo
 offer three tabs the washer is not allowed into. The verification checklist appears on both the gate
 and Account: a washer whose account is paused mid-shift finds out from the job list going quiet, and
 Account is where they look first.
+
+### D131 — The washer gets directions, not a map — 2026-09-14
+**Decision.** A "Directions" button on the job screen hands the door's coordinates to the phone's
+own maps app: Apple Maps on iOS, a `geo:` URL on Android. Shown only while there is still travelling
+to do. `mapsLauncherProvider` is the seam so tests open nothing.
+**Reason.** A washer crossing Mumbai needs turn-by-turn, which we are not building. A map drawn in
+the job card would be a picture of the thing they actually need, on a phone that is mounted on a
+handlebar. Two URLs rather than one web link for the same reason: a `https://` maps link opens a
+browser. `geo:` is claimed by whichever maps app the washer already uses, which is the one they
+know. The launcher returns false silently on a phone with nothing registered for the URL, so that
+case is said out loud rather than looking like a dead button.

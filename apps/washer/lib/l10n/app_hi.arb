@@ -140,5 +140,7 @@
   "statusBlockedBody": "अगर आपको लगता है कि यह ग़लती है तो सपोर्ट से संपर्क करें।",
   "navJobs": "काम",
   "navEarnings": "कमाई",
-  "navAccount": "अकाउंट"
+  "navAccount": "अकाउंट",
+  "jobNavigate": "रास्ता देखें",
+  "jobNavigateFailed": "कोई मैप ऐप इसे खोल नहीं सका।"
 }

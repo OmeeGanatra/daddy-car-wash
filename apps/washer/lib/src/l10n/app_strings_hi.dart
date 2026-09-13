@@ -518,4 +518,10 @@ class AppStringsHi extends AppStrings {
 
   @override
   String get navAccount => 'अकाउंट';
+
+  @override
+  String get jobNavigate => 'रास्ता देखें';
+
+  @override
+  String get jobNavigateFailed => 'कोई मैप ऐप इसे खोल नहीं सका।';
 }

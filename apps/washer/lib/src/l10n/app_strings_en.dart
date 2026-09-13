@@ -521,4 +521,10 @@ class AppStringsEn extends AppStrings {
 
   @override
   String get navAccount => 'Account';
+
+  @override
+  String get jobNavigate => 'Directions';
+
+  @override
+  String get jobNavigateFailed => 'No maps app could open that.';
 }

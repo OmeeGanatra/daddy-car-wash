@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:washer/features/jobs/checklist_section.dart';
 import 'package:washer/features/jobs/job_controller.dart';
 import 'package:washer/features/jobs/location_broadcaster.dart';
+import 'package:washer/features/jobs/maps_launcher.dart';
 import 'package:washer/features/jobs/photo_section.dart';
 import 'package:washer/features/outbox/pending_work.dart';
 import 'package:washer/src/l10n/app_strings.dart';
@@ -140,6 +141,13 @@ class _JobBody extends ConsumerWidget {
                 text: job.gateAccessNotes!,
               ),
             ],
+
+            // Handed to the phone's own maps app rather than drawn here. A
+            // washer crossing Mumbai needs turn-by-turn, and a static map in
+            // this card would be a picture of the thing they actually need.
+            // Only while there is still travelling to do.
+            if (job.location case final at? when job.step == JobStep.travel)
+              _Directions(at: at, label: job.addressLabel),
             if (job.step == JobStep.arrive ||
                 job.step == JobStep.start ||
                 job.step == JobStep.work) ...[
@@ -214,6 +222,59 @@ class _JobBody extends ConsumerWidget {
 }
 
 /// The button for whatever the job needs next.
+/// Opens the phone's maps app at the customer's door.
+class _Directions extends ConsumerStatefulWidget {
+  const _Directions({required this.at, required this.label});
+
+  final LatLng at;
+  final String label;
+
+  @override
+  ConsumerState<_Directions> createState() => _DirectionsState();
+}
+
+class _DirectionsState extends ConsumerState<_Directions> {
+  bool _failed = false;
+
+  Future<void> _open() async {
+    final opened = await ref.read(mapsLauncherProvider)(
+      widget.at,
+      widget.label,
+    );
+    if (!mounted) return;
+    // A phone with nothing registered for the URL is rare and silent — the
+    // launcher simply returns false — so it has to be said out loud.
+    setState(() => _failed = !opened);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    final colors = context.colors;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: DcwSpacing.md),
+        DcwButton(
+          label: s.jobNavigate,
+          icon: Icons.directions_rounded,
+          variant: DcwButtonVariant.secondary,
+          onPressed: () => unawaited(_open()),
+          isFullWidth: true,
+        ),
+        if (_failed) ...[
+          const SizedBox(height: DcwSpacing.xs),
+          Text(
+            s.jobNavigateFailed,
+            style: context.text.bodySmall.copyWith(color: colors.danger),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
 class _Action extends ConsumerWidget {
   const _Action({required this.job, required this.isSubmitting});
 

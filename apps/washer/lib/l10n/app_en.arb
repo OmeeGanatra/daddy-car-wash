@@ -302,5 +302,7 @@
   "statusBlockedBody": "Contact support if you believe this is a mistake.",
   "navJobs": "Jobs",
   "navEarnings": "Earnings",
-  "navAccount": "Account"
+  "navAccount": "Account",
+  "jobNavigate": "Directions",
+  "jobNavigateFailed": "No maps app could open that."
 }
