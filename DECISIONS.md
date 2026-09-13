@@ -1146,3 +1146,15 @@ not UTC's.
 A node environment rather than a browser one: everything here is server-side or renders to a string.
 `server-only` is aliased to an empty module for the runner — the guard it provides is a build-time
 check that `next build` still performs in CI.
+
+### D133 — Seeded cars are the class they actually are — 2026-09-14
+**Decision.** The vehicle class is picked from the same index as the model, and the service for each
+booking is chosen by `md5(service_id || i)` rather than by concatenating them.
+**Reason.** Both were meant to vary and neither did. The class used a modulo of its own, so a Maruti
+Swift came out as an SUV and a Toyota Innova as a sedan — and `service_prices` is keyed on class, so
+every price on screen was for a car that was not there and nobody could eyeball whether the pricing
+worked. The service pick looked like it rotated and could not: every service id shares the prefix
+`30000000-0000-4000-8000-00000000000`, so the sort was decided by the id and the index only broke
+ties. All 120 bookings were Express Wash, leaving five services and every price above ₹399
+unexercised. Bikes stay out of the seed deliberately: only two seeded washers handle them, and a
+fleet of unassignable bike bookings would read as a dispatch bug.

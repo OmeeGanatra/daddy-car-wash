@@ -86,11 +86,19 @@ begin
         from zones z order by z.name limit 1;
     end if;
 
-    -- A service this vehicle class actually has a price for.
+    -- A service this vehicle class actually has a price for, varying with the
+    -- booking index.
+    --
+    -- Hashed rather than concatenated. `service_id::text || i::text` looks
+    -- like it rotates and does not: every service id shares the prefix
+    -- 30000000-0000-4000-8000-00000000000, so the sort is decided by the id
+    -- and `i` only ever breaks ties within one service. All 120 bookings came
+    -- out as Express Wash, which left five services and every price above
+    -- Rs 399 unexercised by the seed.
     select sp.service_id, sp.base_price_paise into v_service, v_base
       from service_prices sp
      where sp.vehicle_class = v_vehicle.vehicle_class
-     order by (sp.service_id::text || i::text) limit 1;
+     order by md5(sp.service_id::text || i::text) limit 1;
     continue when v_service is null;
 
     -- Every third booking carries an add-on.

@@ -47,19 +47,33 @@ select
 from generate_series(1, 20) c, generate_series(1, 3) n;
 
 -- Two vehicles each for the first 20 customers.
+--
+-- The class is picked from the same index as the model, not a modulo of its
+-- own. It used to drift: a Maruti Swift came out as an SUV and a Toyota
+-- Innova as a sedan, which is not merely untidy — vehicle class is what
+-- service_prices is keyed on, so every seeded price was for a car that was
+-- not there and nobody eyeballing a screen could tell whether the pricing
+-- worked.
+--
+-- Four classes across six models, with the fourth (luxury) carried by the
+-- 3 Series. Bikes are deliberately absent: only two seeded washers handle
+-- them, and a fleet of bike bookings nobody can be assigned to would look
+-- like a dispatch bug rather than a seeding choice.
 insert into vehicles (user_id, make, model, year, color, registration_no, vehicle_class, is_default)
 select
   ('a0000000-0000-4000-8000-' || lpad(c::text, 12, '0'))::uuid,
-  (array['Maruti','Hyundai','Honda','Toyota','Tata','Mahindra'])[((c + n) % 6) + 1],
-  (array['Swift','Creta','City','Innova','Nexon','XUV700'])[((c + n) % 6) + 1],
+  (array['Maruti','Honda','Hyundai','Mahindra','Tata','BMW'])[v.i],
+  (array['Swift','City','Creta','XUV700','Nexon','3 Series'])[v.i],
   2018 + ((c + n) % 7),
   (array['White','Silver','Black','Blue','Red'])[((c * n) % 5) + 1],
   'MH' || lpad((((c + n) % 48) + 1)::text, 2, '0')
     || (array['AB','CD','EF','GH','JK'])[((c + n) % 5) + 1]
     || lpad(((c * 137 + n * 41) % 10000)::text, 4, '0'),
-  (array['hatchback','sedan','suv','luxury'])[((c + n) % 4) + 1]::vehicle_class,
+  (array['hatchback','sedan','suv','suv','suv','luxury'])[v.i]::vehicle_class,
   n = 1
-from generate_series(1, 20) c, generate_series(1, 2) n;
+from generate_series(1, 20) c,
+     generate_series(1, 2) n,
+     lateral (select ((c + n) % 6) + 1 as i) v;
 
 -- Washers: all active, spread across the three zones, capable of every car
 -- class. Two also do bikes.

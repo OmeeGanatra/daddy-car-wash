@@ -101,6 +101,11 @@ supabase db reset
 services across 5 vehicle classes, 10 washers with 14 days of shifts, 20 customers, and 120
 bookings spread across all 15 statuses.
 
+Each seeded car is the class it really is — a Swift is a hatchback, a Creta an SUV — because
+`service_prices` is keyed on class, and a Swift priced as an SUV makes every figure on screen
+impossible to sanity-check. The bookings cover every service but the bike one; no seeded customer
+owns a bike, since only two seeded washers handle them.
+
 Note the `API URL` and `PUBLISHABLE_KEY` it prints — the apps need them.
 
 ### 5. Run an app
