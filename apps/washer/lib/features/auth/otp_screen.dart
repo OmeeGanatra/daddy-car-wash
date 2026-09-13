@@ -74,7 +74,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
               Text(s.authOtpTitle, style: context.text.headingLarge),
               const SizedBox(height: DcwSpacing.sm),
               Text(
-                'Sent to ${state.phone ?? 'your number'}.',
+                s.authOtpSentTo(state.phone ?? s.authOtpYourNumber),
                 style: context.text.bodyMedium.copyWith(
                   color: colors.textSecondary,
                 ),

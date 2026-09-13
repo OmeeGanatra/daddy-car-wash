@@ -1,7 +1,9 @@
 import 'package:customer/features/bookings/bookings_screen.dart';
+import 'package:customer/src/l10n/app_strings_en.dart';
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 
 import '../harness.dart';
 
@@ -139,8 +141,23 @@ void main() {
       ),
     ]);
 
-    expect(find.textContaining('Today, 10:00 AM'), findsOneWidget);
-    expect(find.textContaining('Tomorrow, 10:00 AM'), findsOneWidget);
+    // The words come from the catalogue and the clock from intl, so this
+    // asserts the choice the screen makes — a relative day rather than a date
+    // — instead of restating either one's output. The clock used to be built
+    // by hand here and read "10:00 AM" in every language.
+    final en = AppStringsEn();
+    final tenOClock = DateFormat.jm('en').format(Ist.toIst(todayAtTen));
+
+    expect(
+      find.textContaining(en.whenDayTime(en.dayToday, tenOClock)),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining(en.whenDayTime(en.dayTomorrow, tenOClock)),
+      findsOneWidget,
+    );
+    // And not the fallback, which is what a date would mean.
+    expect(find.textContaining('/'), findsNothing);
   });
 
   testWidgets('survives 200% text scale without overflow', (tester) async {

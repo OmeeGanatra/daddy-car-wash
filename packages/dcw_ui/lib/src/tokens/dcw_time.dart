@@ -32,4 +32,8 @@ extension DcwTimeFormatting on BuildContext {
 
   String dayOfIstWallClock(DateTime istWallClock) =>
       DateFormat.MMMd(_localeTag).format(istWallClock);
+
+  /// "Mon", as this locale abbreviates it — सोम in Hindi.
+  String weekdayOfIstWallClock(DateTime istWallClock) =>
+      DateFormat.E(_localeTag).format(istWallClock);
 }

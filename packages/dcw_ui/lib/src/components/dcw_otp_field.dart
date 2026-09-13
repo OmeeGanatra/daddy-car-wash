@@ -1,3 +1,4 @@
+import 'package:dcw_ui/src/l10n/dcw_strings.dart';
 import 'package:dcw_ui/src/theme/dcw_theme.dart';
 import 'package:dcw_ui/src/tokens/dcw_motion.dart';
 import 'package:dcw_ui/src/tokens/dcw_spacing.dart';
@@ -71,7 +72,7 @@ class _DcwOtpFieldState extends State<DcwOtpField> {
     final hasError = widget.errorText != null;
 
     return Semantics(
-      label: 'Verification code, ${widget.length} digits',
+      label: DcwStrings.of(context).otpFieldLabel(widget.length),
       textField: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

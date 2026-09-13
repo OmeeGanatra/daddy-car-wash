@@ -55,6 +55,9 @@ class AppStringsHi extends AppStrings {
   }
 
   @override
+  String get authOtpYourNumber => 'आपके नंबर';
+
+  @override
   String get authOtpResend => 'कोड दोबारा भेजें';
 
   @override
@@ -324,6 +327,21 @@ class AppStringsHi extends AppStrings {
   String get angleOther => 'अन्य';
 
   @override
+  String get washerStatusApplied => 'आवेदन किया';
+
+  @override
+  String get washerStatusUnderReview => 'जाँच जारी';
+
+  @override
+  String get washerStatusActive => 'सक्रिय';
+
+  @override
+  String get washerStatusPaused => 'रोका गया';
+
+  @override
+  String get washerStatusBlocked => 'बंद किया गया';
+
+  @override
   String photoTake(String angle) {
     return '$angle की फ़ोटो लें';
   }
@@ -524,4 +542,70 @@ class AppStringsHi extends AppStrings {
 
   @override
   String get jobNavigateFailed => 'कोई मैप ऐप इसे खोल नहीं सका।';
+
+  @override
+  String get jobsGreetingFallback => 'जी';
+
+  @override
+  String get commonJob => 'जॉब';
+
+  @override
+  String durationMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes मिनट',
+      one: '1 मिनट',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String durationHours(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours घंटे',
+      one: '1 घंटा',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, int minutes) {
+    return '$hours घंटे $minutes मिनट';
+  }
+
+  @override
+  String gateChecklistLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count चेकलिस्ट आइटम बाकी',
+      one: '1 चेकलिस्ट आइटम बाकी',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gatePhotosNeeded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'पहले $count और फ़ोटो चाहिए',
+      one: 'पहले 1 और फ़ोटो चाहिए',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gateUploadsPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count बदलाव अपलोड होने बाकी — सिग्नल का इंतज़ार',
+      one: '1 बदलाव अपलोड होना बाकी — सिग्नल का इंतज़ार',
+    );
+    return '$_temp0';
+  }
 }

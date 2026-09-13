@@ -1179,3 +1179,39 @@ putting a getter on each would have duplicated the arithmetic and the mistake. C
 on device is what showed why: the review step said `1.5x peak` and the detail screen for the very
 same booking said `1.5x`, because each had built its own caption. The surge caption is also where
 `peak` had been an English word compiled into a screen, unreachable from the Hindi catalogue.
+
+### D135 — A lint finds untranslated copy in screens, not just in packages — 2026-09-14
+**Decision.** `dcw_no_copy_in_screens` scans `apps/*/lib/` and `packages/dcw_ui/lib/` for string
+literals that read as copy. The generated catalogues, the entry points and `bootstrap.dart` are
+exempt; everything else argues its case through a `dcw-lint-ignore` reason. It found 74 on its first
+run, and all 74 were fixed in the same commit.
+**Reason.** D117 guarded the shared packages on the reasoning that they cannot reach a Flutter
+catalogue. That left the apps, where the catalogue *is* reachable — and reaching it is optional,
+which turns out to be the harder problem. Both apps carried complete Hindi translations their own
+screens walked straight past:
+
+- all five booking step titles, sitting in `app_hi.arb` while `BookingStepX.title` returned English,
+  so every header in the funnel asked its question in English;
+- all six photo angles and all three photo sentences in the washer app, translated and unused;
+- `dcw_ui`'s own catalogue, almost entirely unused — including a slot chip whose hardcoded hints
+  *disagreed* with its keys, so a sighted user read "Gone" and a screen-reader user "This time has
+  passed", and a hand-rolled "2 left" beside a `slotPlacesLeft` plural that already handled it;
+- a `DcwVehicleCard` Semantics label that interpolated `$vehicleClass` and then read the characters
+  ".label(context)" aloud;
+- `bookings_screen` building a clock out of `hour % 12` and a literal "AM", three lines below a
+  Semantics label that already asked the catalogue for the same card's service name, and with
+  `DcwTimeFormatting` — written for exactly this, and documented with exactly this argument —
+  sitting unused one package away;
+- `service_step` showing the customer `vehicleClass.wireName`, so the sentence read "we do not
+  currently wash a suv".
+
+Screen-reader copy is over-represented in that list, which is the point: nobody looking at the
+screen sees it, so it stays English longest.
+
+The rule examines every literal and exempts the contexts that legitimately hold English, rather than
+looking for a particular shape the way the shared check does — in a package copy hides in a `String`
+getter, in a screen it is any literal at all. Two things needed care. `parseFile` gives an
+unresolved AST, so `Key('x')` and `DateFormat('EEE d MMM')` arrive as method invocations rather than
+constructors and the exemption has to cover both. And the waiver has to sit on the line directly
+above the literal, not above the widget that holds it — three of the first waivers written here
+silently did nothing until that was noticed.

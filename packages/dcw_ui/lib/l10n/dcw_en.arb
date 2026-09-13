@@ -15,6 +15,15 @@
     "placeholders": { "count": { "type": "int" } }
   },
 
+  "offerSecondsToAccept": "{seconds} seconds remaining to accept",
+  "@offerSecondsToAccept": {
+    "placeholders": { "seconds": { "type": "int" } }
+  },
+  "otpFieldLabel": "Verification code, {length} digits",
+  "@otpFieldLabel": {
+    "placeholders": { "length": { "type": "int" } }
+  },
+
   "addressDefault": "Default",
   "loading": "Loading",
   "stepOf": "Step {current} of {total}",

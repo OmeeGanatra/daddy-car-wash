@@ -55,7 +55,7 @@ class JobsScreen extends ConsumerWidget {
           padding: const EdgeInsets.all(DcwSpacing.lg),
           children: [
             Text(
-              'Hello, ${profile?.fullName ?? 'there'}',
+              s.jobsGreeting(profile?.fullName ?? s.jobsGreetingFallback),
               style: context.text.headingLarge,
             ),
             if (washer != null) ...[

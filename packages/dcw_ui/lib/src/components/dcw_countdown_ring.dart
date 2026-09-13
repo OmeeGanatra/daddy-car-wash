@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:dcw_ui/src/l10n/dcw_strings.dart';
 
 import 'package:dcw_ui/src/theme/dcw_theme.dart';
 import 'package:flutter/material.dart';
@@ -81,7 +82,7 @@ class _DcwCountdownRingState extends State<DcwCountdownRing> {
         : colors.danger;
 
     return Semantics(
-      label: '$seconds seconds remaining to accept',
+      label: DcwStrings.of(context).offerSecondsToAccept(seconds),
       liveRegion: true,
       excludeSemantics: true,
       child: SizedBox(

@@ -152,6 +152,18 @@ abstract class DcwStrings {
   /// **'{count, plural, =1{1 place left} other{{count} places left}}'**
   String slotPlacesLeft(int count);
 
+  /// No description provided for @offerSecondsToAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} seconds remaining to accept'**
+  String offerSecondsToAccept(int seconds);
+
+  /// No description provided for @otpFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification code, {length} digits'**
+  String otpFieldLabel(int length);
+
   /// No description provided for @addressDefault.
   ///
   /// In en, this message translates to:

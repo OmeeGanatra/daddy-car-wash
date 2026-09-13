@@ -1,4 +1,5 @@
 import 'package:dcw_core/dcw_core.dart';
+import 'package:dcw_ui/src/l10n/dcw_strings.dart';
 import 'package:dcw_ui/src/theme/dcw_theme.dart';
 import 'package:dcw_ui/src/tokens/dcw_money.dart';
 import 'package:dcw_ui/src/tokens/dcw_motion.dart';
@@ -138,7 +139,7 @@ class DcwStepProgress extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return Semantics(
-      label: 'Step $current of $total',
+      label: DcwStrings.of(context).stepOf(current, total),
       excludeSemantics: true,
       child: Row(
         children: [

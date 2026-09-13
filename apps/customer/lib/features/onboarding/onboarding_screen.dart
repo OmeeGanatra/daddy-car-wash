@@ -97,7 +97,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               child: Padding(
                 padding: const EdgeInsets.all(DcwSpacing.sm),
                 child: DcwButton(
-                  label: 'Skip',
+                  label: s.onboardSkip,
                   onPressed: _finish,
                   variant: DcwButtonVariant.ghost,
                   size: DcwButtonSize.sm,
@@ -133,7 +133,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             Padding(
               padding: const EdgeInsets.all(DcwSpacing.xxl),
               child: DcwButton(
-                label: isLast ? s.onboardStart : 'Next',
+                label: isLast ? s.onboardStart : s.onboardNext,
                 onPressed: _next,
                 size: DcwButtonSize.lg,
                 isFullWidth: true,

@@ -1,3 +1,4 @@
+import 'package:dcw_ui/src/l10n/dcw_strings.dart';
 import 'package:dcw_ui/src/theme/dcw_theme.dart';
 import 'package:dcw_ui/src/tokens/dcw_motion.dart';
 import 'package:dcw_ui/src/tokens/dcw_spacing.dart';
@@ -103,7 +104,7 @@ class DcwButton extends StatelessWidget {
       label: semanticLabel ?? label,
       // Announced so a screen reader user knows the tap registered and the
       // app is working, rather than that nothing happened.
-      hint: isLoading ? 'Loading' : null,
+      hint: isLoading ? DcwStrings.of(context).loading : null,
       excludeSemantics: true,
       child: ConstrainedBox(
         constraints: BoxConstraints(

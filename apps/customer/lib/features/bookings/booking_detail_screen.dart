@@ -59,7 +59,7 @@ class BookingDetailScreen extends ConsumerWidget {
               Text(s.commonPrice, style: context.text.headingSmall),
               const SizedBox(height: DcwSpacing.sm),
               DcwPriceRow(
-                label: b.serviceName ?? 'Wash',
+                label: b.serviceName ?? s.commonWash,
                 amount: b.basePricePaise,
               ),
               if (b.addonsPricePaise.isPositive)

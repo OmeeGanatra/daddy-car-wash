@@ -28,8 +28,21 @@ class AddAddressScreen extends ConsumerStatefulWidget {
   ConsumerState<AddAddressScreen> createState() => _AddAddressScreenState();
 }
 
+/// The only city we serve, stamped on every address saved here.
+///
+/// Values written to a database row, not copy: `zones` is what actually
+/// decides serviceability, and when a second city opens these come from the
+/// picked point rather than from a constant.
+// dcw-lint-ignore: dcw_no_copy_in_screens — a stored value, never read back
+// to a customer as a sentence.
+const _launchCity = 'Mumbai';
+
+// dcw-lint-ignore: dcw_no_copy_in_screens — stored beside [_launchCity], and
+// for the same reason.
+const _launchState = 'Maharashtra';
+
 class _AddAddressScreenState extends ConsumerState<AddAddressScreen> {
-  final _label = TextEditingController(text: 'Home');
+  final _label = TextEditingController();
   final _line1 = TextEditingController();
   final _line2 = TextEditingController();
   final _landmark = TextEditingController();
@@ -190,8 +203,8 @@ class _AddAddressScreenState extends ConsumerState<AddAddressScreen> {
             landmark: _landmark.text.trim().isEmpty
                 ? null
                 : _landmark.text.trim(),
-            city: 'Mumbai',
-            state: 'Maharashtra',
+            city: _launchCity,
+            state: _launchState,
             pincode: pincode.valueOrNull!,
             location: point,
             parkingNotes: _parking.text.trim().isEmpty
@@ -239,13 +252,13 @@ class _AddAddressScreenState extends ConsumerState<AddAddressScreen> {
                     DcwTextField(
                       label: s.addAddressLabel,
                       controller: _label,
-                      hint: 'Home',
+                      hint: s.addAddressLabelHint,
                       textInputAction: TextInputAction.next,
                     ),
                     DcwTextField(
                       label: s.addAddressLine1,
                       controller: _line1,
-                      hint: '12 Hill Road',
+                      hint: s.addAddressLine1Hint,
                       textInputAction: TextInputAction.next,
                       errorText: _line1Error,
                       autofillHints: const [AutofillHints.streetAddressLine1],
@@ -380,8 +393,8 @@ class _ServiceabilityBanner extends StatelessWidget {
             child: Text(
               isServiceable
                   ? s.addAddressServed(zone!.name)
-                  : 'We do not wash here yet. '
-                        'Save it anyway and we will tell you when we do.',
+                  : '${s.pickLocationNotServed} '
+                        '${s.addAddressNotServedSave}',
               style: context.text.bodySmall.copyWith(
                 color: isServiceable ? colors.success : colors.warning,
               ),

@@ -54,6 +54,7 @@
       }
     }
   },
+  "authOtpYourNumber": "your number",
   "authOtpResend": "Resend code",
   "authOtpWrong": "That code is not right.",
   "authOtpExpired": "That code has expired. Request a new one.",
@@ -119,7 +120,9 @@
   "addressesStepEmptyTitle": "Add an address first",
   "addressesStepEmptyBody": "We come to you, so we need to know where.",
   "addAddressLabel": "Label",
+  "addAddressLabelHint": "Home",
   "addAddressLine1": "Flat, building, street",
+  "addAddressLine1Hint": "12 Hill Road",
   "addAddressArea": "Area (optional)",
   "addAddressAreaHint": "Bandra West",
   "addAddressLandmark": "Landmark (optional)",
@@ -184,6 +187,17 @@
   "dayToday": "Today",
   "dayTomorrow": "Tomorrow",
   "dayYesterday": "Yesterday",
+  "whenDayTime": "{day}, {time}",
+  "@whenDayTime": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "reviewPriceFailed": "Could not price your booking",
   "reviewIncompleteTitle": "Something is missing",
   "reviewIncompleteBody": "Go back and complete the earlier steps.",
@@ -433,6 +447,7 @@
   "vehiclesEmptyListBody": "Add the car you would like washed.",
   "addVehicleMake": "Make",
   "addVehicleMakeHint": "Honda",
+  "addVehicleModelHint": "City",
   "addVehicleModel": "Model",
   "addVehicleModelHint": "City",
   "addVehicleRegistration": "Registration number",
@@ -447,6 +462,8 @@
   "addVehicleSaveFailed": "Could not save this vehicle. Please try again.",
   "onboardBody5Full": "UPI, card or cash when the job is done. A GST invoice either way.",
   "onboardStart": "Get started",
+  "onboardSkip": "Skip",
+  "onboardNext": "Next",
   "authOtpWrongWithAttempts": "That code is not right. {attempts} attempts left.",
   "@authOtpWrongWithAttempts": {
     "placeholders": {

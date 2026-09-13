@@ -11,4 +11,5 @@
 library;
 
 export 'src/design_system_check.dart';
+export 'src/screen_copy_check.dart';
 export 'src/shared_copy_check.dart';

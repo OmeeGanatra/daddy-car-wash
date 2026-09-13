@@ -40,15 +40,20 @@ void main() {
       // A disabled control that explains itself beats one that just ignores
       // the user.
       final node = tester.getSemantics(find.byType(DcwSlotChip));
-      expect(node.hint, 'This time has passed');
+      expect(node.hint, en.slotPast);
     });
 
     testWidgets('each unavailable reason announces distinctly', (tester) async {
-      const expected = {
-        DcwSlotUnavailableReason.past: 'This time has passed',
-        DcwSlotUnavailableReason.full: 'Fully booked',
-        DcwSlotUnavailableReason.insideLeadTime: 'Too soon to book',
+      // Read from the catalogue rather than restated here. The hint used to
+      // be three literals in the widget that disagreed with these three keys,
+      // and a test spelling the copy out a third time would have agreed with
+      // the widget and missed it.
+      final expected = {
+        DcwSlotUnavailableReason.past: en.slotPast,
+        DcwSlotUnavailableReason.full: en.slotFullyBooked,
+        DcwSlotUnavailableReason.insideLeadTime: en.slotTooSoon,
       };
+      expect(expected.values.toSet(), hasLength(3));
       for (final entry in expected.entries) {
         await tester.pumpWidget(
           harness(
@@ -80,7 +85,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('2 left'), findsOneWidget);
+      expect(find.text(en.slotPlacesLeft(2)), findsOneWidget);
 
       // "8 left" is not information, it is noise.
       await tester.pumpWidget(

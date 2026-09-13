@@ -98,6 +98,9 @@ class AppStringsEn extends AppStrings {
   }
 
   @override
+  String get authOtpYourNumber => 'your number';
+
+  @override
   String get authOtpResend => 'Resend code';
 
   @override
@@ -262,7 +265,13 @@ class AppStringsEn extends AppStrings {
   String get addAddressLabel => 'Label';
 
   @override
+  String get addAddressLabelHint => 'Home';
+
+  @override
   String get addAddressLine1 => 'Flat, building, street';
+
+  @override
+  String get addAddressLine1Hint => '12 Hill Road';
 
   @override
   String get addAddressArea => 'Area (optional)';
@@ -394,6 +403,11 @@ class AppStringsEn extends AppStrings {
 
   @override
   String get dayYesterday => 'Yesterday';
+
+  @override
+  String whenDayTime(String day, String time) {
+    return '$day, $time';
+  }
 
   @override
   String get reviewPriceFailed => 'Could not price your booking';
@@ -891,10 +905,10 @@ class AppStringsEn extends AppStrings {
   String get addVehicleMakeHint => 'Honda';
 
   @override
-  String get addVehicleModel => 'Model';
+  String get addVehicleModelHint => 'City';
 
   @override
-  String get addVehicleModelHint => 'City';
+  String get addVehicleModel => 'Model';
 
   @override
   String get addVehicleRegistration => 'Registration number';
@@ -934,6 +948,12 @@ class AppStringsEn extends AppStrings {
 
   @override
   String get onboardStart => 'Get started';
+
+  @override
+  String get onboardSkip => 'Skip';
+
+  @override
+  String get onboardNext => 'Next';
 
   @override
   String authOtpWrongWithAttempts(int attempts) {

@@ -254,6 +254,12 @@ abstract class AppStrings {
   /// **'Sent to {phone}'**
   String authOtpSentTo(String phone);
 
+  /// No description provided for @authOtpYourNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'your number'**
+  String get authOtpYourNumber;
+
   /// No description provided for @authOtpResend.
   ///
   /// In en, this message translates to:
@@ -560,11 +566,23 @@ abstract class AppStrings {
   /// **'Label'**
   String get addAddressLabel;
 
+  /// No description provided for @addAddressLabelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get addAddressLabelHint;
+
   /// No description provided for @addAddressLine1.
   ///
   /// In en, this message translates to:
   /// **'Flat, building, street'**
   String get addAddressLine1;
+
+  /// No description provided for @addAddressLine1Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'12 Hill Road'**
+  String get addAddressLine1Hint;
 
   /// No description provided for @addAddressArea.
   ///
@@ -805,6 +823,12 @@ abstract class AppStrings {
   /// In en, this message translates to:
   /// **'Yesterday'**
   String get dayYesterday;
+
+  /// No description provided for @whenDayTime.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}, {time}'**
+  String whenDayTime(String day, String time);
 
   /// No description provided for @reviewPriceFailed.
   ///
@@ -1694,17 +1718,17 @@ abstract class AppStrings {
   /// **'Honda'**
   String get addVehicleMakeHint;
 
-  /// No description provided for @addVehicleModel.
-  ///
-  /// In en, this message translates to:
-  /// **'Model'**
-  String get addVehicleModel;
-
   /// No description provided for @addVehicleModelHint.
   ///
   /// In en, this message translates to:
   /// **'City'**
   String get addVehicleModelHint;
+
+  /// No description provided for @addVehicleModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get addVehicleModel;
 
   /// No description provided for @addVehicleRegistration.
   ///
@@ -1777,6 +1801,18 @@ abstract class AppStrings {
   /// In en, this message translates to:
   /// **'Get started'**
   String get onboardStart;
+
+  /// No description provided for @onboardSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get onboardSkip;
+
+  /// No description provided for @onboardNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get onboardNext;
 
   /// No description provided for @authOtpWrongWithAttempts.
   ///

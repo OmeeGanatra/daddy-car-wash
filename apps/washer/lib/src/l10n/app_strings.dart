@@ -176,6 +176,12 @@ abstract class AppStrings {
   /// **'Sent to {phone}'**
   String authOtpSentTo(String phone);
 
+  /// No description provided for @authOtpYourNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'your number'**
+  String get authOtpYourNumber;
+
   /// No description provided for @authOtpResend.
   ///
   /// In en, this message translates to:
@@ -614,6 +620,36 @@ abstract class AppStrings {
   /// **'Other'**
   String get angleOther;
 
+  /// No description provided for @washerStatusApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied'**
+  String get washerStatusApplied;
+
+  /// No description provided for @washerStatusUnderReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Under review'**
+  String get washerStatusUnderReview;
+
+  /// No description provided for @washerStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get washerStatusActive;
+
+  /// No description provided for @washerStatusPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get washerStatusPaused;
+
+  /// No description provided for @washerStatusBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked'**
+  String get washerStatusBlocked;
+
   /// No description provided for @photoTake.
   ///
   /// In en, this message translates to:
@@ -955,6 +991,54 @@ abstract class AppStrings {
   /// In en, this message translates to:
   /// **'No maps app could open that.'**
   String get jobNavigateFailed;
+
+  /// No description provided for @jobsGreetingFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'there'**
+  String get jobsGreetingFallback;
+
+  /// No description provided for @commonJob.
+  ///
+  /// In en, this message translates to:
+  /// **'Job'**
+  String get commonJob;
+
+  /// No description provided for @durationMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{1 min} other{{minutes} min}}'**
+  String durationMinutes(int minutes);
+
+  /// No description provided for @durationHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours, plural, =1{1 hr} other{{hours} hr}}'**
+  String durationHours(int hours);
+
+  /// No description provided for @durationHoursMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} hr {minutes} min'**
+  String durationHoursMinutes(int hours, int minutes);
+
+  /// No description provided for @gateChecklistLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 checklist item left} other{{count} checklist items left}}'**
+  String gateChecklistLeft(int count);
+
+  /// No description provided for @gatePhotosNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more photo needed first} other{{count} more photos needed first}}'**
+  String gatePhotosNeeded(int count);
+
+  /// No description provided for @gateUploadsPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change still to upload — waiting for signal} other{{count} changes still to upload — waiting for signal}}'**
+  String gateUploadsPending(int count);
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

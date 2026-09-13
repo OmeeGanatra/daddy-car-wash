@@ -44,7 +44,7 @@ class JobScreen extends ConsumerWidget {
     });
 
     return Scaffold(
-      appBar: AppBar(title: Text(job.value?.serviceName ?? 'Job')),
+      appBar: AppBar(title: Text(job.value?.serviceName ?? s.commonJob)),
       body: DcwAsyncView(
         isLoading: job.isLoading && job.value == null,
         // Only a job we have never loaded becomes an error screen. A washer
@@ -347,7 +347,7 @@ class _Action extends ConsumerWidget {
 /// One function rather than a widget and a provider that each work it out,
 /// because a button that is disabled for a reason the text does not give is
 /// the most infuriating screen in any app.
-String? _blockReason(WidgetRef ref, WasherJob job) {
+String? _blockReason(AppStrings s, WidgetRef ref, WasherJob job) {
   final phase = job.step == JobStep.work ? PhotoPhase.after : PhotoPhase.before;
   final queued = ref.watch(pendingWorkProvider(job.bookingId));
 
@@ -360,7 +360,7 @@ String? _blockReason(WidgetRef ref, WasherJob job) {
         )
         .length;
     if (pending > 0) {
-      return '$pending checklist item${pending == 1 ? '' : 's'} left';
+      return s.gateChecklistLeft(pending);
     }
   }
 
@@ -369,7 +369,7 @@ String? _blockReason(WidgetRef ref, WasherJob job) {
   final missing =
       PhotoAngle.mandatory.length - taken - queued.anglesFor(phase).length;
   if (missing > 0) {
-    return '$missing more photo${missing == 1 ? '' : 's'} needed first';
+    return s.gatePhotosNeeded(missing);
   }
 
   // Everything is done, but not everything has arrived. Deliberately a
@@ -378,9 +378,7 @@ String? _blockReason(WidgetRef ref, WasherJob job) {
   // you get eight photos and a confused washer. The gate stays shut because
   // the server counts rows, not intentions.
   if (!queued.isEmpty) {
-    return queued.count == 1
-        ? '1 change still to upload — waiting for signal'
-        : '${queued.count} changes still to upload — waiting for signal';
+    return s.gateUploadsPending(queued.count);
   }
 
   return null;
@@ -463,7 +461,7 @@ class _CodeActionState extends ConsumerState<_CodeAction> {
     // Disabled rather than left tappable-and-refused: the server counts the
     // photos too, but being told "not yet" after tapping is worse than seeing
     // why the button is not ready.
-    final reason = _blockReason(ref, widget.job);
+    final reason = _blockReason(AppStrings.of(context), ref, widget.job);
     final blocked = reason != null;
 
     return Column(

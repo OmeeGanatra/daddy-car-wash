@@ -1,6 +1,7 @@
 import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:washer/features/jobs/job_duration.dart';
 import 'package:washer/src/l10n/app_strings.dart';
 
 /// A live offer, with the time left to answer it.
@@ -80,7 +81,7 @@ class OfferCard extends StatelessWidget {
             icon: Icons.schedule_rounded,
             label:
                 '${context.timeOf(job.scheduledStart)} · '
-                '${job.durationMinutes} min',
+                '${jobDuration(s, job.durationMinutes)}',
           ),
           if (job.cashToCollect.value > 0)
             _Row(

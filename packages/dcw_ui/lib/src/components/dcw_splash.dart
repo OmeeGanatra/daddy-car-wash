@@ -20,6 +20,9 @@ class DcwSplash extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
+              // dcw-lint-ignore: dcw_no_copy_in_screens — the brand name is
+              // the same word in every language; translating it would name a
+              // different company.
               'Daddy Car Wash',
               style: context.text.headingLarge.copyWith(color: colors.onBrand),
             ),

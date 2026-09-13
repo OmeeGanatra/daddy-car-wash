@@ -1,4 +1,5 @@
 import 'package:customer/features/booking/booking_controller.dart';
+import 'package:customer/features/booking/booking_step_title.dart';
 import 'package:customer/features/booking/steps/address_step.dart';
 import 'package:customer/features/booking/steps/review_step.dart';
 import 'package:customer/features/booking/steps/service_step.dart';
@@ -57,7 +58,7 @@ class _BookingFunnelScreenState extends ConsumerState<BookingFunnelScreen> {
       child: Scaffold(
         appBar: AppBar(
           leading: BackButton(onPressed: _back),
-          title: Text(_step.title),
+          title: Text(bookingStepTitle(s, _step)),
           bottom: PreferredSize(
             preferredSize: const Size.fromHeight(DcwSpacing.lg),
             child: Padding(

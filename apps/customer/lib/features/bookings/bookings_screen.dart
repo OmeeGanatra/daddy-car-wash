@@ -147,14 +147,14 @@ class _BookingCard extends StatelessWidget {
                 ),
                 const SizedBox(height: DcwSpacing.md),
                 Text(
-                  booking.serviceName ?? 'Wash',
+                  booking.serviceName ?? s.commonWash,
                   style: context.text.headingSmall,
                 ),
                 const SizedBox(height: DcwSpacing.xxs),
                 Text(
                   [
                     if (booking.vehicleLabel != null) booking.vehicleLabel,
-                    _whenLabel(booking.scheduledStart),
+                    _whenLabel(context, s, booking.scheduledStart),
                   ].whereType<String>().join(' · '),
                   style: context.text.bodySmall.copyWith(
                     color: colors.textSecondary,
@@ -173,22 +173,24 @@ class _BookingCard extends StatelessWidget {
     );
   }
 
-  /// "Today, 10:00 AM" reads better than a date for the bookings that matter.
-  String _whenLabel(DateTime utc) {
-    final ist = Ist.toIst(utc);
+  /// "Today, 10:00 am" reads better than a date for the bookings that matter.
+  ///
+  /// Every part of it comes from intl or the catalogue. This used to build the
+  /// clock by hand — `hour % 12`, a padded minute and a literal "AM" — three
+  /// lines below a Semantics label that already asked the catalogue for the
+  /// same card's service name. See DECISIONS.md D135.
+  String _whenLabel(BuildContext context, AppStrings s, DateTime utc) {
     final today = Ist.startOfDay(Ist.now());
-    final day = Ist.startOfDay(ist);
-    final hour12 = ist.hour % 12 == 0 ? 12 : ist.hour % 12;
-    final time =
-        '$hour12:${ist.minute.toString().padLeft(2, '0')} '
-        '${ist.hour < 12 ? 'AM' : 'PM'}';
+    final day = Ist.startOfDay(Ist.toIst(utc));
+    final time = context.timeOf(utc);
 
-    final difference = day.difference(today).inDays;
-    return switch (difference) {
-      0 => 'Today, $time',
-      1 => 'Tomorrow, $time',
-      -1 => 'Yesterday, $time',
-      _ => '${ist.day}/${ist.month}/${ist.year}, $time',
+    return switch (day.difference(today).inDays) {
+      0 => s.whenDayTime(s.dayToday, time),
+      1 => s.whenDayTime(s.dayTomorrow, time),
+      -1 => s.whenDayTime(s.dayYesterday, time),
+      // Beyond a day either way the weekday stops helping and the date is
+      // what somebody is looking for.
+      _ => context.dayTimeOf(utc),
     };
   }
 }

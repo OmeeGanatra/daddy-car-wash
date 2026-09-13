@@ -173,15 +173,16 @@ class _DayChip extends StatelessWidget {
   final bool isSelected;
   final VoidCallback onTap;
 
-  static const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final colors = context.colors;
     return Semantics(
       button: true,
       selected: isSelected,
-      label: isToday ? 'Today' : '${_weekdays[day.weekday - 1]} ${day.day}',
+      label: isToday
+          ? s.dayToday
+          : '${context.weekdayOfIstWallClock(day)} ${day.day}',
       excludeSemantics: true,
       child: Material(
         color: isSelected ? colors.brand : colors.surfaceRaised,
@@ -202,7 +203,7 @@ class _DayChip extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  isToday ? 'Today' : _weekdays[day.weekday - 1],
+                  isToday ? s.dayToday : context.weekdayOfIstWallClock(day),
                   style: context.text.labelSmall.copyWith(
                     color: isSelected ? colors.onBrand : colors.textSecondary,
                   ),

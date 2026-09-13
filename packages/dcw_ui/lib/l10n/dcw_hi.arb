@@ -12,6 +12,9 @@
   "slotTooSoon": "बहुत जल्दी है",
   "slotPlacesLeft": "{count, plural, =1{1 जगह बाकी} other{{count} जगह बाकी}}",
 
+  "offerSecondsToAccept": "स्वीकार करने के लिए {seconds} सेकंड बाकी",
+  "otpFieldLabel": "सत्यापन कोड, {length} अंक",
+
   "addressDefault": "मुख्य",
   "loading": "लोड हो रहा है",
   "stepOf": "चरण {current}, कुल {total}",

@@ -97,6 +97,9 @@ class AppStringsHi extends AppStrings {
   }
 
   @override
+  String get authOtpYourNumber => 'आपके नंबर';
+
+  @override
   String get authOtpResend => 'कोड दोबारा भेजें';
 
   @override
@@ -262,7 +265,13 @@ class AppStringsHi extends AppStrings {
   String get addAddressLabel => 'नाम';
 
   @override
+  String get addAddressLabelHint => 'घर';
+
+  @override
   String get addAddressLine1 => 'फ़्लैट, बिल्डिंग, सड़क';
+
+  @override
+  String get addAddressLine1Hint => '12 हिल रोड';
 
   @override
   String get addAddressArea => 'इलाक़ा (ज़रूरी नहीं)';
@@ -394,6 +403,11 @@ class AppStringsHi extends AppStrings {
 
   @override
   String get dayYesterday => 'बीता कल';
+
+  @override
+  String whenDayTime(String day, String time) {
+    return '$day, $time';
+  }
 
   @override
   String get reviewPriceFailed => 'आपकी बुकिंग का दाम नहीं निकल पाया';
@@ -886,10 +900,10 @@ class AppStringsHi extends AppStrings {
   String get addVehicleMakeHint => 'होंडा';
 
   @override
-  String get addVehicleModel => 'मॉडल';
+  String get addVehicleModelHint => 'सिटी';
 
   @override
-  String get addVehicleModelHint => 'सिटी';
+  String get addVehicleModel => 'मॉडल';
 
   @override
   String get addVehicleRegistration => 'गाड़ी नंबर';
@@ -929,6 +943,12 @@ class AppStringsHi extends AppStrings {
 
   @override
   String get onboardStart => 'शुरू करें';
+
+  @override
+  String get onboardSkip => 'छोड़ें';
+
+  @override
+  String get onboardNext => 'आगे';
 
   @override
   String authOtpWrongWithAttempts(int attempts) {

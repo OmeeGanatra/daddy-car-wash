@@ -1,4 +1,5 @@
 import 'package:dcw_ui/src/components/dcw_button.dart';
+import 'package:dcw_ui/src/l10n/dcw_strings.dart';
 import 'package:dcw_ui/src/theme/dcw_theme.dart';
 import 'package:dcw_ui/src/tokens/dcw_spacing.dart';
 import 'package:flutter/material.dart';
@@ -75,14 +76,18 @@ class DcwErrorState extends StatelessWidget {
     required this.title,
     required this.onRetry,
     this.message,
-    this.retryLabel = 'Try again',
+    this.retryLabel,
     super.key,
   });
 
   final String title;
   final String? message;
   final VoidCallback onRetry;
-  final String retryLabel;
+
+  /// Overrides the default. Nullable because the default is not a constant:
+  /// "Try again" is `tryAgain` in the reader's language, which needs a
+  /// context, which a const constructor does not have.
+  final String? retryLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -112,7 +117,7 @@ class DcwErrorState extends StatelessWidget {
             ],
             const SizedBox(height: DcwSpacing.xl),
             DcwButton(
-              label: retryLabel,
+              label: retryLabel ?? DcwStrings.of(context).tryAgain,
               onPressed: onRetry,
               icon: Icons.refresh_rounded,
               variant: DcwButtonVariant.secondary,

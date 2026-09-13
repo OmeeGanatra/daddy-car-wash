@@ -1,3 +1,4 @@
+import 'package:dcw_ui/src/l10n/dcw_strings.dart';
 import 'package:dcw_ui/src/theme/dcw_theme.dart';
 import 'package:dcw_ui/src/tokens/dcw_motion.dart';
 import 'package:dcw_ui/src/tokens/dcw_spacing.dart';
@@ -32,16 +33,23 @@ class DcwSlotChip extends StatelessWidget {
 
   bool get _isEnabled => unavailable == DcwSlotUnavailableReason.none;
 
-  String get _unavailableHint => switch (unavailable) {
+  /// Why assistive tech says the chip will not respond.
+  ///
+  /// Takes the catalogue rather than being a bare getter, which is what it
+  /// was: three English sentences that also disagreed with the three keys
+  /// already sitting in `dcw_en.arb` for exactly this — a sighted user was
+  /// told "Gone" and a screen-reader user "This time has passed".
+  String _unavailableHint(DcwStrings strings) => switch (unavailable) {
     DcwSlotUnavailableReason.none => '',
-    DcwSlotUnavailableReason.past => 'This time has passed',
-    DcwSlotUnavailableReason.full => 'Fully booked',
-    DcwSlotUnavailableReason.insideLeadTime => 'Too soon to book',
+    DcwSlotUnavailableReason.past => strings.slotPast,
+    DcwSlotUnavailableReason.full => strings.slotFullyBooked,
+    DcwSlotUnavailableReason.insideLeadTime => strings.slotTooSoon,
   };
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final strings = DcwStrings.of(context);
     final showCapacity =
         _isEnabled && remainingCapacity != null && remainingCapacity! <= 3;
 
@@ -61,7 +69,7 @@ class DcwSlotChip extends StatelessWidget {
       selected: isSelected,
       enabled: _isEnabled,
       label: label,
-      hint: _isEnabled ? null : _unavailableHint,
+      hint: _isEnabled ? null : _unavailableHint(strings),
       excludeSemantics: true,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: DcwSize.minTapTarget),
@@ -98,9 +106,7 @@ class DcwSlotChip extends StatelessWidget {
                   ),
                   if (showCapacity)
                     Text(
-                      remainingCapacity == 1
-                          ? '1 left'
-                          : '$remainingCapacity left',
+                      strings.slotPlacesLeft(remainingCapacity!),
                       style: context.text.labelSmall.copyWith(
                         color: colors.warning,
                       ),

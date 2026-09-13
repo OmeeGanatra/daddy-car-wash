@@ -118,7 +118,7 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     DcwTextField(
-                      label: 'Make',
+                      label: s.addVehicleMake,
                       controller: _make,
                       hint: s.addVehicleMakeHint,
                       autofocus: true,
@@ -128,7 +128,7 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
                     DcwTextField(
                       label: s.addVehicleModel,
                       controller: _model,
-                      hint: 'City',
+                      hint: s.addVehicleModelHint,
                       textInputAction: TextInputAction.next,
                       errorText: _modelError,
                     ),
@@ -171,13 +171,7 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
                       children: [
                         for (final option in VehicleClass.values)
                           DcwSlotChip(
-                            label: switch (option) {
-                              VehicleClass.hatchback => 'Hatchback',
-                              VehicleClass.sedan => 'Sedan',
-                              VehicleClass.suv => 'SUV',
-                              VehicleClass.luxury => 'Luxury',
-                              VehicleClass.bike => 'Two wheeler',
-                            },
+                            label: option.label(context),
                             isSelected: _vehicleClass == option,
                             onTap: () => setState(() => _vehicleClass = option),
                           ),

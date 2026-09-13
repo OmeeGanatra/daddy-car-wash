@@ -3,6 +3,7 @@ import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:washer/features/status/washer_status_label.dart';
 import 'package:washer/src/l10n/app_strings.dart';
 
 /// What to say instead of the job list, as a headline and a detail.
@@ -144,13 +145,7 @@ class _StatusBadge extends StatelessWidget {
         borderRadius: DcwRadius.allPill,
       ),
       child: Text(
-        switch (status) {
-          WasherStatus.applied => 'Applied',
-          WasherStatus.underReview => 'Under review',
-          WasherStatus.active => 'Active',
-          WasherStatus.paused => 'Paused',
-          WasherStatus.blocked => 'Blocked',
-        },
+        washerStatusLabel(AppStrings.of(context), status),
         style: context.text.labelSmall.copyWith(color: foreground),
       ),
     );

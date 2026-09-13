@@ -44,6 +44,16 @@ class DcwStringsHi extends DcwStrings {
   }
 
   @override
+  String offerSecondsToAccept(int seconds) {
+    return 'स्वीकार करने के लिए $seconds सेकंड बाकी';
+  }
+
+  @override
+  String otpFieldLabel(int length) {
+    return 'सत्यापन कोड, $length अंक';
+  }
+
+  @override
   String get addressDefault => 'मुख्य';
 
   @override

@@ -182,7 +182,7 @@ class _EarningRow extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  earning.bookingCode ?? 'Job',
+                  earning.bookingCode ?? s.commonJob,
                   style: context.text.mono.copyWith(
                     color: colors.textSecondary,
                   ),

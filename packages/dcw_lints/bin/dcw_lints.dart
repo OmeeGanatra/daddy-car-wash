@@ -11,6 +11,7 @@ void main(List<String> args) {
   final violations = [
     ...const DesignSystemCheck().scanDirectories(roots),
     ...const SharedCopyCheck().scanDirectories(roots),
+    ...const ScreenCopyCheck().scanDirectories(roots),
   ];
 
   if (violations.isEmpty) {

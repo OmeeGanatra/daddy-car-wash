@@ -54,7 +54,7 @@ class HomeScreen extends ConsumerWidget {
     final bookings = ref.watch(myBookingsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Daddy Car Wash')),
+      appBar: AppBar(title: Text(s.appTitle)),
       body: RefreshIndicator(
         onRefresh: () async {
           ref

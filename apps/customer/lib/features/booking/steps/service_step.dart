@@ -46,9 +46,9 @@ class ServiceStep extends ConsumerWidget {
       ),
       empty: (context) => DcwEmptyState(
         title: s.serviceNoneTitle,
-        message:
-            'We do not currently wash a '
-            '${vehicleClass.wireName}. Try another vehicle.',
+        // `label`, not `wireName`: the wire value is "suv", and that is
+        // what this sentence used to show the customer.
+        message: s.serviceNoneBody(vehicleClass.label(context)),
         icon: Icons.local_car_wash_outlined,
       ),
       loaded: (context) {

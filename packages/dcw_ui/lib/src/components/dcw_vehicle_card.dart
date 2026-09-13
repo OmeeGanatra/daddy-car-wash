@@ -1,4 +1,5 @@
 import 'package:dcw_core/dcw_core.dart';
+import 'package:dcw_ui/src/l10n/dcw_strings.dart';
 import 'package:dcw_ui/src/theme/dcw_theme.dart';
 import 'package:dcw_ui/src/tokens/dcw_labels.dart';
 import 'package:dcw_ui/src/tokens/dcw_spacing.dart';
@@ -35,16 +36,19 @@ class DcwVehicleCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final strings = DcwStrings.of(context);
 
     return Semantics(
       button: onTap != null,
       selected: isSelected,
       // Read as one phrase. The registration is spelled out rather than
       // announced as a word, since "MH12AB1234" is meaningless spoken whole.
-      label:
-          '$title, $vehicleClass.label(context), '
-          '${registration.split('').join(' ')}'
-          '${isDefault ? ', default' : ''}',
+      label: [
+        title,
+        vehicleClass.label(context),
+        registration.split('').join(' '),
+        if (isDefault) strings.addressDefault,
+      ].join(', '),
       excludeSemantics: true,
       child: Material(
         color: isSelected ? colors.surfaceSunken : colors.surfaceRaised,
@@ -127,6 +131,7 @@ class _DefaultBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final strings = DcwStrings.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: DcwSpacing.sm,
@@ -137,7 +142,7 @@ class _DefaultBadge extends StatelessWidget {
         borderRadius: DcwRadius.allPill,
       ),
       child: Text(
-        'Default',
+        strings.addressDefault,
         style: context.text.labelSmall.copyWith(color: colors.textSecondary),
       ),
     );

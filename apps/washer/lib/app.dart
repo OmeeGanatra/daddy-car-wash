@@ -42,6 +42,8 @@ class WasherApp extends ConsumerWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
+      // dcw-lint-ignore: dcw_no_copy_in_screens — ISO 3166 country codes,
+      // which are the same two letters in every language.
       supportedLocales: const [Locale('en', 'IN'), Locale('hi', 'IN')],
       builder: (context, child) {
         if (child == null) return const SizedBox.shrink();

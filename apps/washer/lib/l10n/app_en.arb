@@ -27,6 +27,7 @@
       }
     }
   },
+  "authOtpYourNumber": "your number",
   "authOtpResend": "Resend code",
   "authOtpWrongWithAttempts": "That code is not right. {attempts} attempts left.",
   "@authOtpWrongWithAttempts": {
@@ -206,6 +207,11 @@
   "angleRight": "Right",
   "angleInterior": "Inside",
   "angleOther": "Other",
+  "washerStatusApplied": "Applied",
+  "washerStatusUnderReview": "Under review",
+  "washerStatusActive": "Active",
+  "washerStatusPaused": "Paused",
+  "washerStatusBlocked": "Blocked",
   "photoTake": "Take {angle} photo",
   "@photoTake": {
     "placeholders": {
@@ -304,5 +310,58 @@
   "navEarnings": "Earnings",
   "navAccount": "Account",
   "jobNavigate": "Directions",
-  "jobNavigateFailed": "No maps app could open that."
+  "jobNavigateFailed": "No maps app could open that.",
+  "jobsGreetingFallback": "there",
+  "commonJob": "Job",
+  "durationMinutes": "{minutes, plural, =1{1 min} other{{minutes} min}}",
+  "@durationMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHours": "{hours, plural, =1{1 hr} other{{hours} hr}}",
+  "@durationHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHoursMinutes": "{hours} hr {minutes} min",
+  "@durationHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "gateChecklistLeft": "{count, plural, =1{1 checklist item left} other{{count} checklist items left}}",
+  "@gateChecklistLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gatePhotosNeeded": "{count, plural, =1{1 more photo needed first} other{{count} more photos needed first}}",
+  "@gatePhotosNeeded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gateUploadsPending": "{count, plural, =1{1 change still to upload — waiting for signal} other{{count} changes still to upload — waiting for signal}}",
+  "@gateUploadsPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -119,25 +119,32 @@ class _AngleTile extends StatelessWidget {
   final bool isWaiting;
   final VoidCallback onTap;
 
-  String get _label => switch (angle) {
-    PhotoAngle.front => 'Front',
-    PhotoAngle.rear => 'Rear',
-    PhotoAngle.left => 'Left',
-    PhotoAngle.right => 'Right',
-    PhotoAngle.interior => 'Inside',
-    PhotoAngle.other => 'Other',
+  /// Which side of the car this is, in the washer's language.
+  ///
+  /// Takes the catalogue rather than being a getter: `angleFront` and its five
+  /// siblings were already translated in `app_hi.arb`, and this switch
+  /// returned English past all of them. See DECISIONS.md D135.
+  String _label(AppStrings s) => switch (angle) {
+    PhotoAngle.front => s.angleFront,
+    PhotoAngle.rear => s.angleRear,
+    PhotoAngle.left => s.angleLeft,
+    PhotoAngle.right => s.angleRight,
+    PhotoAngle.interior => s.angleInterior,
+    PhotoAngle.other => s.angleOther,
   };
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final colors = context.colors;
+    final angleLabel = _label(s);
 
     return Semantics(
       button: true,
       label: switch ((isTaken, isWaiting)) {
-        (true, true) => '$_label photo taken, waiting to upload. Retake',
-        (true, false) => '$_label photo taken. Retake',
-        _ => 'Take $_label photo',
+        (true, true) => s.photoWaiting(angleLabel),
+        (true, false) => s.photoTaken(angleLabel),
+        _ => s.photoTake(angleLabel),
       },
       excludeSemantics: true,
       child: Material(
@@ -160,7 +167,7 @@ class _AngleTile extends StatelessWidget {
                 ),
                 const SizedBox(height: DcwSpacing.xxs),
                 Text(
-                  _label,
+                  angleLabel,
                   style: context.text.labelSmall.copyWith(
                     color: isTaken ? colors.success : colors.textSecondary,
                   ),

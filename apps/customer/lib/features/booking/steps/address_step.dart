@@ -89,7 +89,7 @@ class AddressStep extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              address.label ?? 'Address',
+                              address.label ?? s.commonAddress,
                               style: context.text.headingSmall,
                             ),
                             const SizedBox(height: DcwSpacing.xxs),

@@ -9,14 +9,6 @@ enum BookingStep { vehicle, service, address, slot, review }
 extension BookingStepX on BookingStep {
   int get number => index + 1;
   static int get total => BookingStep.values.length;
-
-  String get title => switch (this) {
-    BookingStep.vehicle => 'Which car?',
-    BookingStep.service => 'What kind of wash?',
-    BookingStep.address => 'Where are you?',
-    BookingStep.slot => 'When suits you?',
-    BookingStep.review => 'Review and pay',
-  };
 }
 
 /// The booking being composed.

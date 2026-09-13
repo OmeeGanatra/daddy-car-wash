@@ -44,6 +44,16 @@ class DcwStringsEn extends DcwStrings {
   }
 
   @override
+  String offerSecondsToAccept(int seconds) {
+    return '$seconds seconds remaining to accept';
+  }
+
+  @override
+  String otpFieldLabel(int length) {
+    return 'Verification code, $length digits';
+  }
+
+  @override
   String get addressDefault => 'Default';
 
   @override
