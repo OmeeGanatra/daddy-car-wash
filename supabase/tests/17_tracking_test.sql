@@ -6,7 +6,7 @@
 -- on their day off.
 
 begin;
-select plan(18);
+select plan(20);
 
 insert into profiles (id, firebase_uid, phone, full_name, role) values
   ('a2000000-0000-4000-8000-000000000001', 'fb_trk_cust_000000000', '+919876500401', 'Asha', 'customer'),
@@ -191,6 +191,20 @@ select ok(
   (select abs(latitude - 19.09) < 0.0001 from booking_washer_position_v
     where booking_id = (select id from live)),
   'at the most recent point, not the first');
+
+-- The doorstep, so the map can draw both ends of the journey. It is the
+-- customer's own address; withholding it from them would be theatre.
+select ok(
+  (select abs(destination_latitude - 7.05) < 0.0001
+     from booking_washer_position_v where booking_id = (select id from live)),
+  'the view returns the destination the washer is heading for');
+
+select ok(
+  (select abs(destination_longitude - 70.05) < 0.0001
+     from booking_washer_position_v where booking_id = (select id from live)),
+  'with longitude and latitude the right way round — swapped, the map draws '
+  'the customer in the Indian Ocean');
+
 
 set local request.jwt.claims = '{"sub":"fb_trk_nosy_000000000","role":"authenticated"}';
 

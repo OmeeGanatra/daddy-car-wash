@@ -854,3 +854,25 @@ the Hindi copy invented its own variables in ten templates — `{{address_label}
 said `{{distance}}` — which would have shipped Hindi notifications with blanks where the amount
 should be. The first version of the test checked only the title and passed while eight bodies were
 still wrong; it now checks both.
+
+### D106 — Mapbox, not Google Maps — 2026-09-13
+**Decision.** `mapbox_maps_flutter` on the customer's tracking screen, with the public token in the
+build config and the map behind a swappable builder.
+**Reason.** The owner's call. It also settles D073: a token-less build renders no map at all rather
+than a grey rectangle, because `trackingMapBuilderProvider` returns null and the screen keeps its
+distance-and-ETA layout — which is what a customer actually asks. The builder seam is what makes the
+map's behaviour testable, since a widget test has no GL renderer.
+
+### D107 — Mapbox needs two tokens and only one of them is public — 2026-09-13
+**Decision.** `pk.…` ships in the bundle via `--dart-define`. `sk.…` lives in `~/.netrc` and
+`~/.gradle/gradle.properties` on the build machine and appears nowhere in this repository.
+**Reason.** The public token is scoped and URL-restricted, exactly like the Supabase publishable key
+(D019). The download token grants account access and exists only so the native SDK can be fetched at
+build time. Confusing the two is the usual way this goes wrong, so the README tabulates them.
+
+### D108 — A stale fix is not drawn on the map — 2026-09-13
+**Decision.** The map is omitted when the last position is more than two minutes old; the headline
+says "last seen N min ago" instead.
+**Reason.** A dot that has not moved in five minutes reads as a washer who has stopped, which is a
+support call. The same reasoning as D-none-before-first-fix: an empty map frame looks like a broken
+app rather than like a washer who has not set out.

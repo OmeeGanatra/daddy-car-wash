@@ -1,3 +1,4 @@
+import 'package:customer/features/map/tracking_map.dart';
 import 'package:customer/src/l10n/app_strings.dart';
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/dcw_data.dart';
@@ -62,7 +63,31 @@ class _Body extends StatelessWidget {
       padding: const EdgeInsets.all(DcwSpacing.lg),
       children: [
         _Headline(booking: booking, position: position),
-        const SizedBox(height: DcwSpacing.xl),
+        const SizedBox(height: DcwSpacing.lg),
+
+        // Above the timeline and below the headline: the sentence answers
+        // "how long", and the map is the thing people then look at while they
+        // wait. A stale fix is not drawn at all — a dot that has not moved in
+        // five minutes reads as a washer who has stopped.
+        if (position != null && !position!.isStale())
+          Consumer(
+            builder: (context, ref, _) {
+              final build = ref.watch(trackingMapBuilderProvider);
+              if (build == null) return const SizedBox.shrink();
+              return Padding(
+                padding: const EdgeInsets.only(bottom: DcwSpacing.lg),
+                child: build(
+                  context,
+                  TrackingMapData(
+                    washer: position!.location,
+                    destination: position!.destination,
+                  ),
+                ),
+              );
+            },
+          ),
+
+        const SizedBox(height: DcwSpacing.xs),
         _Timeline(status: booking.status),
         const SizedBox(height: DcwSpacing.xl),
         if (booking.washerName != null)

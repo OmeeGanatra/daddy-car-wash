@@ -49,6 +49,7 @@ class DcwConfig {
     required this.supabaseUrl,
     required this.supabasePublishableKey,
     required this.firebaseProjectId,
+    required this.mapboxPublicToken,
   });
 
   /// Reads the compile-time environment.
@@ -59,12 +60,27 @@ class DcwConfig {
       'DCW_SUPABASE_PUBLISHABLE_KEY',
     ),
     firebaseProjectId: const String.fromEnvironment('DCW_FIREBASE_PROJECT_ID'),
+    mapboxPublicToken: const String.fromEnvironment('DCW_MAPBOX_PUBLIC_TOKEN'),
   );
 
   final DcwFlavor flavor;
   final String supabaseUrl;
   final String supabasePublishableKey;
   final String firebaseProjectId;
+
+  /// Mapbox public access token, `pk.…`.
+  ///
+  /// Ships in the bundle by design, like the Supabase publishable key: it is
+  /// scoped to public styles and tiles, and Mapbox defends it with URL and
+  /// bundle-ID restrictions rather than with secrecy. The *secret* download
+  /// token, `sk.…`, is a build-machine credential and never appears here or
+  /// anywhere else in this repository.
+  ///
+  /// Empty is a supported state. Tracking falls back to distance and an ETA,
+  /// which is what a customer actually asks, and says nothing about a map.
+  final String mapboxPublicToken;
+
+  bool get hasMaps => mapboxPublicToken.isNotEmpty;
 
   /// Whether the build has everything it needs to talk to a backend.
   ///
@@ -75,6 +91,8 @@ class DcwConfig {
       supabasePublishableKey.isNotEmpty &&
       firebaseProjectId.isNotEmpty;
 
+  /// Deliberately not part of [isComplete]: an app with no map token is a
+  /// working app with a simpler tracking screen, not a broken one.
   List<String> get missingKeys => [
     if (supabaseUrl.isEmpty) 'DCW_SUPABASE_URL',
     if (supabasePublishableKey.isEmpty) 'DCW_SUPABASE_PUBLISHABLE_KEY',

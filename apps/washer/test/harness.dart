@@ -66,6 +66,10 @@ class TestDeps {
     supabaseUrl: 'http://localhost:54321',
     supabasePublishableKey: 'test',
     firebaseProjectId: 'test',
+    // No map token: the tracking screen's textual fallback is what most tests
+    // exercise, and a real map needs platform channels a widget test has not
+    // got. The map's own behaviour is tested through its builder seam.
+    mapboxPublicToken: '',
   );
 
   List<Override> get overrides => [

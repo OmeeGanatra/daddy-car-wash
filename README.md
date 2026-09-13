@@ -106,7 +106,7 @@ Note the `API URL` and `PUBLISHABLE_KEY` it prints — the apps need them.
 ### 5. Run an app
 
 ```bash
-cd apps/customer && flutter run --flavor dev -t lib/main_dev.dart --dart-define=DCW_SUPABASE_URL=http://127.0.0.1:54321 --dart-define=DCW_SUPABASE_PUBLISHABLE_KEY=<publishable key> --dart-define=DCW_FIREBASE_PROJECT_ID=daddy-car-wash-dev
+cd apps/customer && flutter run --flavor dev -t lib/main_dev.dart --dart-define=DCW_SUPABASE_URL=http://127.0.0.1:54321 --dart-define=DCW_SUPABASE_PUBLISHABLE_KEY=<publishable key> --dart-define=DCW_FIREBASE_PROJECT_ID=daddy-car-wash-dev --dart-define=DCW_MAPBOX_PUBLIC_TOKEN=<pk token>
 ```
 
 Swap `customer` for `washer`, and `dev` for `staging` or `prod`, to run the other combinations.
@@ -163,6 +163,36 @@ CI runs all of it on every pull request.
 
 ---
 
+## Maps
+
+The customer's tracking screen draws a Mapbox map when a token is configured,
+and falls back to distance and an ETA when it is not. Both are supported
+states; a build with no token is a working app with a simpler screen.
+
+Mapbox needs **two different tokens**, and confusing them is the usual way
+this goes wrong:
+
+| Token | Looks like | Where it goes | Secret? |
+| --- | --- | --- | --- |
+| Public access token | `pk.…` | `--dart-define=DCW_MAPBOX_PUBLIC_TOKEN`, ships in the bundle | No — scoped and URL-restricted |
+| Secret download token | `sk.…` | `~/.netrc` and `~/.gradle/gradle.properties` on the build machine | **Yes** — never in this repository |
+
+The download token exists only so the native SDK can be fetched at build time.
+Create one in the Mapbox dashboard with the `DOWNLOADS:READ` scope, then:
+
+```bash
+printf 'machine api.mapbox.com\n  login mapbox\n  password sk.YOUR_TOKEN\n' >> ~/.netrc && chmod 600 ~/.netrc
+```
+
+```bash
+echo 'MAPBOX_DOWNLOADS_TOKEN=sk.YOUR_TOKEN' >> ~/.gradle/gradle.properties
+```
+
+Android also needs the location permissions Mapbox declares, which the plugin
+merges in; nothing further is required in the manifest.
+
+---
+
 ## Repository layout
 
 ```
@@ -180,6 +210,27 @@ tools/             verify.sh, git hooks, the concurrency test, widgetbook
 Domain logic shared by both apps lives in `dcw_core` and `dcw_data` rather than in a
 separate package: the split was planned and did not earn itself, and a package that exists
 to hold three files is a build step nobody benefits from.
+
+---
+
+## Languages
+
+English and Hindi, everywhere a customer or washer reads. The catalogues are
+`lib/l10n/app_{en,hi}.arb` in each app and in `packages/dcw_ui`. After editing
+one:
+
+```bash
+cd apps/customer && flutter gen-l10n
+```
+
+Notification copy lives in the database, not the bundle — `supabase/seeds/04`
+for English and `05` for Hindi — so support can fix a confusing message
+without a release. A pgTAP test asserts both languages use identical
+`{{placeholders}}`, because the sender substitutes before it knows which
+language it is sending.
+
+The ops console is English only, deliberately: an alert that does not match
+the screen it sends you to is harder to act on, not easier.
 
 ---
 

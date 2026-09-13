@@ -33,6 +33,7 @@ Future<void> _run(DcwFlavor flavor) async {
       'DCW_SUPABASE_PUBLISHABLE_KEY',
     ),
     firebaseProjectId: const String.fromEnvironment('DCW_FIREBASE_PROJECT_ID'),
+    mapboxPublicToken: const String.fromEnvironment('DCW_MAPBOX_PUBLIC_TOKEN'),
   );
 
   FlutterError.onError = (details) {

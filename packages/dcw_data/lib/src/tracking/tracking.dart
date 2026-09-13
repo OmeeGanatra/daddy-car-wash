@@ -15,6 +15,7 @@ class WasherPosition {
     required this.recordedAt,
     this.heading,
     this.distanceMetres,
+    this.destination,
   });
 
   factory WasherPosition.fromJson(Map<String, dynamic> json) => WasherPosition(
@@ -25,6 +26,12 @@ class WasherPosition {
     recordedAt: DateTime.parse(json['recorded_at']! as String).toUtc(),
     heading: (json['heading'] as num?)?.toDouble(),
     distanceMetres: (json['distance_metres'] as num?)?.toInt(),
+    destination: json['destination_latitude'] == null
+        ? null
+        : LatLng(
+            latitude: (json['destination_latitude']! as num).toDouble(),
+            longitude: (json['destination_longitude']! as num).toDouble(),
+          ),
   );
 
   final LatLng location;
@@ -37,6 +44,12 @@ class WasherPosition {
   /// door is — only the last stored point carries it. The UI falls back to
   /// what it last knew rather than blanking the ETA every fifteen seconds.
   final int? distanceMetres;
+
+  /// The doorstep this washer is heading for.
+  ///
+  /// Absent on a broadcast, for the same reason the distance is: the washer's
+  /// phone does not know where the door is, and does not need to.
+  final LatLng? destination;
 
   /// How old this fix is.
   Duration age({DateTime? now}) =>
@@ -55,6 +68,8 @@ class WasherPosition {
     'recorded_at': recordedAt.toIso8601String(),
     'heading': ?heading,
     'distance_metres': ?distanceMetres,
+    'destination_latitude': ?destination?.latitude,
+    'destination_longitude': ?destination?.longitude,
   };
 }
 

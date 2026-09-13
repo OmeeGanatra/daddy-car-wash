@@ -42,11 +42,26 @@ class TestDeps {
     overrides: overrides,
   );
 
+  ProviderContainer? _extended;
+
+  /// The same fakes, plus overrides a single test needs.
+  ///
+  /// Cached, because a container rebuilt on every pump would lose the state
+  /// the test just set up in it.
+  ProviderContainer containerWith(List<Override> extra) {
+    if (extra.isEmpty) return container;
+    return _extended ??= ProviderContainer(overrides: [...overrides, ...extra]);
+  }
+
   static const config = DcwConfig(
     flavor: DcwFlavor.dev,
     supabaseUrl: 'http://localhost:54321',
     supabasePublishableKey: 'test',
     firebaseProjectId: 'test',
+    // No map token: the tracking screen's textual fallback is what most tests
+    // exercise, and a real map needs platform channels a widget test has not
+    // got. The map's own behaviour is tested through its builder seam.
+    mapboxPublicToken: '',
   );
 
   List<Override> get overrides => [
@@ -102,6 +117,7 @@ class TestDeps {
   }
 
   void dispose() {
+    _extended?.dispose();
     container.dispose();
     auth.dispose();
   }
@@ -117,9 +133,10 @@ Widget harness(
   Brightness brightness = Brightness.light,
   double textScale = 1.0,
   Locale locale = const Locale('en'),
+  List<Override> extraOverrides = const [],
 }) {
   return UncontrolledProviderScope(
-    container: deps.container,
+    container: deps.containerWith(extraOverrides),
     child: MaterialApp(
       // The real delegates, so a test asserting "No bookings yet" is
       // asserting what the catalogue says rather than a literal that has
