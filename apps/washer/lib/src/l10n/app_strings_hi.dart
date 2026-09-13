@@ -509,4 +509,13 @@ class AppStringsHi extends AppStrings {
   @override
   String get statusBlockedBody =>
       'अगर आपको लगता है कि यह ग़लती है तो सपोर्ट से संपर्क करें।';
+
+  @override
+  String get navJobs => 'काम';
+
+  @override
+  String get navEarnings => 'कमाई';
+
+  @override
+  String get navAccount => 'अकाउंट';
 }

@@ -512,4 +512,13 @@ class AppStringsEn extends AppStrings {
   @override
   String get statusBlockedBody =>
       'Contact support if you believe this is a mistake.';
+
+  @override
+  String get navJobs => 'Jobs';
+
+  @override
+  String get navEarnings => 'Earnings';
+
+  @override
+  String get navAccount => 'Account';
 }

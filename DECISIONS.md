@@ -1107,3 +1107,14 @@ platform where the plugin is not registered, and a caller asking roughly where s
 never have to handle that. Asking for permission stays the caller's decision, because the washer
 asks when a job is in hand and the customer asks when they tap "go to my location", and neither
 moment belongs to this class.
+
+### D130 — The washer app gets the same three-tab shell — 2026-09-14
+**Decision.** Jobs, Earnings and Account, sharing `DcwNavBar` with the customer app. A job is a
+child of the Jobs branch. The status gate stays outside the shell.
+**Reason.** Earnings, language and sign-out were three icons in the jobs screen's app bar, which put
+"sign out" one mis-tap from the button a washer presses all day. The job lives inside its tab rather
+than over the bar because a washer mid-job who checks their earnings and comes back should find the
+job where they left it, photographs and all. The gate stays outside because a bottom bar there would
+offer three tabs the washer is not allowed into. The verification checklist appears on both the gate
+and Account: a washer whose account is paused mid-shift finds out from the job list going quiet, and
+Account is where they look first.

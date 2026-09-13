@@ -44,23 +44,6 @@ class JobsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(s.jobsTitle),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.translate_rounded),
-            tooltip: s.languageTitle,
-            onPressed: () => unawaited(context.push(Routes.language)),
-          ),
-          IconButton(
-            icon: const Icon(Icons.account_balance_wallet_outlined),
-            tooltip: s.jobsEarnings,
-            onPressed: () => unawaited(context.push(Routes.earnings)),
-          ),
-          IconButton(
-            icon: const Icon(Icons.logout_rounded),
-            tooltip: s.jobsSignOut,
-            onPressed: () => ref.read(authServiceProvider).signOut(),
-          ),
-        ],
       ),
       body: RefreshIndicator(
         onRefresh: () async {

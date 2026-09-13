@@ -137,5 +137,8 @@
   "statusPausedTitle": "आपका अकाउंट रोका गया है",
   "statusPausedBody": "दोबारा काम शुरू करने के लिए सपोर्ट से संपर्क करें।",
   "statusBlockedTitle": "आपका अकाउंट ब्लॉक है",
-  "statusBlockedBody": "अगर आपको लगता है कि यह ग़लती है तो सपोर्ट से संपर्क करें।"
+  "statusBlockedBody": "अगर आपको लगता है कि यह ग़लती है तो सपोर्ट से संपर्क करें।",
+  "navJobs": "काम",
+  "navEarnings": "कमाई",
+  "navAccount": "अकाउंट"
 }

@@ -94,11 +94,11 @@ class StatusScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: DcwSpacing.xxxl),
-                _ChecklistRow(
+                ChecklistRow(
                   label: s.statusIdentityVerified,
                   isDone: profile.kycStatus.isVerified,
                 ),
-                _ChecklistRow(
+                ChecklistRow(
                   label: s.statusApprovedToWork,
                   isDone: profile.canWork,
                 ),
@@ -157,8 +157,12 @@ class _StatusBadge extends StatelessWidget {
   }
 }
 
-class _ChecklistRow extends StatelessWidget {
-  const _ChecklistRow({required this.label, required this.isDone});
+/// One line of "what is still outstanding".
+///
+/// Shared with the account screen, which shows the same two facts to a washer
+/// who is already working and wants to check nothing has lapsed.
+class ChecklistRow extends StatelessWidget {
+  const ChecklistRow({required this.label, required this.isDone, super.key});
 
   final String label;
   final bool isDone;

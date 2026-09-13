@@ -299,5 +299,8 @@
   "statusPausedTitle": "Your account is paused",
   "statusPausedBody": "Contact support to start taking jobs again.",
   "statusBlockedTitle": "Your account is blocked",
-  "statusBlockedBody": "Contact support if you believe this is a mistake."
+  "statusBlockedBody": "Contact support if you believe this is a mistake.",
+  "navJobs": "Jobs",
+  "navEarnings": "Earnings",
+  "navAccount": "Account"
 }

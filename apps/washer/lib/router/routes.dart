@@ -10,10 +10,12 @@ abstract final class Routes {
 
   static const jobs = '/';
 
-  /// One job's live flow. `$job/:id`.
+  /// One job's live flow, `$job/:id`. A child of the jobs tab, so the bar
+  /// stays put while a washer works.
   static const job = '/job';
 
   static const earnings = '/earnings';
+  static const account = '/account';
   static const language = '/settings/language';
 
   static const Set<String> publicRoutes = {phone, otp};

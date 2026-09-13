@@ -3,6 +3,7 @@ import 'package:dcw_ui/dcw_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:washer/features/account/account_screen.dart';
 import 'package:washer/features/auth/otp_screen.dart';
 import 'package:washer/features/auth/phone_screen.dart';
 import 'package:washer/features/auth/profile_screen.dart';
@@ -10,6 +11,7 @@ import 'package:washer/features/earnings/earnings_screen.dart';
 import 'package:washer/features/jobs/job_screen.dart';
 import 'package:washer/features/jobs/jobs_screen.dart';
 import 'package:washer/features/settings/language_screen.dart';
+import 'package:washer/features/shell/jobs_shell.dart';
 import 'package:washer/features/status/status_screen.dart';
 import 'package:washer/router/routes.dart';
 
@@ -65,22 +67,50 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
         path: Routes.status,
         builder: (context, state) => const StatusScreen(),
       ),
-      GoRoute(
-        path: Routes.jobs,
-        builder: (context, state) => const JobsScreen(),
+      // The three tabs. A job lives inside the Jobs branch rather than over
+      // the bar: a washer mid-job who checks their earnings and comes back
+      // should find the job exactly where they left it, photographs and all.
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => JobsShell(shell: shell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.jobs,
+                builder: (context, state) => const JobsScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'job/:id',
+                    builder: (context, state) =>
+                        JobScreen(bookingId: state.pathParameters['id']!),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.earnings,
+                builder: (context, state) => const EarningsScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.account,
+                builder: (context, state) => const AccountScreen(),
+              ),
+            ],
+          ),
+        ],
       ),
+
+      // Over the bar: a setting, not a place.
       GoRoute(
         path: Routes.language,
         builder: (context, state) => const LanguageScreen(),
-      ),
-      GoRoute(
-        path: Routes.earnings,
-        builder: (context, state) => const EarningsScreen(),
-      ),
-      GoRoute(
-        path: '${Routes.job}/:id',
-        builder: (context, state) =>
-            JobScreen(bookingId: state.pathParameters['id']!),
       ),
     ],
   );

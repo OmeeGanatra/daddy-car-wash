@@ -925,6 +925,24 @@ abstract class AppStrings {
   /// In en, this message translates to:
   /// **'Contact support if you believe this is a mistake.'**
   String get statusBlockedBody;
+
+  /// No description provided for @navJobs.
+  ///
+  /// In en, this message translates to:
+  /// **'Jobs'**
+  String get navJobs;
+
+  /// No description provided for @navEarnings.
+  ///
+  /// In en, this message translates to:
+  /// **'Earnings'**
+  String get navEarnings;
+
+  /// No description provided for @navAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get navAccount;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {
