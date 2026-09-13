@@ -3,6 +3,7 @@ import 'package:dcw_data/src/models/booking.dart';
 import 'package:dcw_data/src/models/catalog.dart';
 import 'package:dcw_data/src/models/earnings.dart';
 import 'package:dcw_data/src/models/quote.dart';
+import 'package:dcw_data/src/repositories/catalogue_language.dart';
 import 'package:dcw_data/src/repositories/error_mapping.dart';
 import 'package:meta/meta.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -100,9 +101,19 @@ class CreatedBooking {
 }
 
 class SupabaseBookingRepository implements BookingRepository {
-  const SupabaseBookingRepository(this._client);
+  const SupabaseBookingRepository(
+    this._client, {
+    this.language = CatalogueLanguage.english,
+  });
 
   final SupabaseClient _client;
+
+  /// Which language catalogue names come back in.
+  ///
+  /// Content negotiation, held here rather than at the screens for the reason
+  /// an Accept-Language header is: every caller wants the same answer, and a
+  /// screen that picks for itself is a screen that can pick differently.
+  final CatalogueLanguage language;
 
   @override
   Future<Result<List<ServiceOffering>>> servicesFor(
@@ -111,9 +122,10 @@ class SupabaseBookingRepository implements BookingRepository {
     final rows = await _client
         .from('service_prices')
         .select(
-          'base_price_paise, services!inner(id, name, slug, description, '
-          'duration_minutes, water_litres_estimate, image_url, sort_order, '
-          'is_active)',
+          'base_price_paise, '
+          'services!inner(id, ${language.columns('name')}, slug, '
+          '${language.columns('description')}, duration_minutes, '
+          'water_litres_estimate, image_url, sort_order, is_active)',
         )
         .eq('vehicle_class', vehicleClass.wireName)
         .eq('services.is_active', true);
@@ -122,6 +134,8 @@ class SupabaseBookingRepository implements BookingRepository {
       final service = row['services']! as Map<String, dynamic>;
       return ServiceOffering.fromJson({
         ...service,
+        'name': language.pick(service, 'name'),
+        'description': language.pick(service, 'description'),
         'base_price': row['base_price_paise'],
       });
     }).toList()..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
@@ -136,9 +150,9 @@ class SupabaseBookingRepository implements BookingRepository {
     final rows = await _client
         .from('service_addons')
         .select(
-          'sort_order, addons!inner(id, name, slug, description, '
-          'price_paise, duration_minutes, applicable_vehicle_classes, '
-          'is_active)',
+          'sort_order, addons!inner(id, ${language.columns('name')}, slug, '
+          '${language.columns('description')}, price_paise, '
+          'duration_minutes, applicable_vehicle_classes, is_active)',
         )
         .eq('service_id', serviceId)
         .eq('addons.is_active', true);
@@ -154,7 +168,13 @@ class SupabaseBookingRepository implements BookingRepository {
               .cast<String>()
               .contains(vehicleClass.wireName),
         )
-        .map(AddonOffering.fromJson)
+        .map(
+          (addon) => AddonOffering.fromJson({
+            ...addon,
+            'name': language.pick(addon, 'name'),
+            'description': language.pick(addon, 'description'),
+          }),
+        )
         .toList();
   });
 
@@ -187,7 +207,8 @@ class SupabaseBookingRepository implements BookingRepository {
     base_price_paise, addons_price_paise, travel_fee_paise,
     surge_uplift_paise, discount_paise, subtotal_paise, gst_paise,
     round_off_paise, total_paise, surge_multiplier_bps, gst_rate_bps,
-    services(name), vehicles(make, model), addresses(label, line1, city)
+    services(name, name_hi), vehicles(make, model),
+    addresses(label, line1, city)
   ''';
 
   Booking _toBooking(Map<String, dynamic> row) {
@@ -196,7 +217,7 @@ class SupabaseBookingRepository implements BookingRepository {
     final address = row['addresses'] as Map<String, dynamic>?;
     return Booking.fromJson({
       ...row,
-      'service_name': service?['name'],
+      'service_name': service == null ? null : language.pick(service, 'name'),
       'vehicle_label': vehicle == null
           ? null
           : '${vehicle['make']} ${vehicle['model']}',
@@ -309,7 +330,7 @@ class SupabaseBookingRepository implements BookingRepository {
         'p_coupon_code': couponCode,
       },
     );
-    return Quote.fromJson(json);
+    return Quote.fromJson(language.quote(json));
   });
 
   @override

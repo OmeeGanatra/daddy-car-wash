@@ -66,6 +66,11 @@ Future<void> _run(DcwFlavor flavor) async {
     ProviderScope(
       overrides: [
         configProvider.overrideWithValue(config),
+        // Catalogue rows follow the interface language rather than the
+        // server's default, which is English.
+        contentLanguageProvider.overrideWith(
+          (ref) => ref.watch(contentLanguageOverrideProvider),
+        ),
         supabaseClientProvider.overrideWithValue(client),
         authServiceProvider.overrideWithValue(authService),
         // Which app this is, so a device token is filed against the right

@@ -13,6 +13,7 @@ import 'package:dcw_data/src/push/push_controller.dart';
 import 'package:dcw_data/src/push/push_service.dart';
 import 'package:dcw_data/src/repositories/address_repository.dart';
 import 'package:dcw_data/src/repositories/booking_repository.dart';
+import 'package:dcw_data/src/repositories/catalogue_language.dart';
 import 'package:dcw_data/src/repositories/earnings_repository.dart';
 import 'package:dcw_data/src/repositories/payment_repository.dart';
 import 'package:dcw_data/src/repositories/profile_repository.dart';
@@ -398,8 +399,22 @@ final FutureProviderFamily<List<JobPhoto>, String> jobPhotosProvider =
 // The booking funnel
 // ---------------------------------------------------------------------------
 
+/// The language catalogue content comes back in.
+///
+/// English unless an app overrides it, because English is what every row is
+/// guaranteed to have: a service without a translation reads in English rather
+/// than blank. Overridden by each app from the locale the widget tree actually
+/// resolved — which is not the same as the stored preference, since "match my
+/// phone" is stored as no preference at all. See DECISIONS.md D136.
+final contentLanguageProvider = Provider<CatalogueLanguage>(
+  (ref) => CatalogueLanguage.english,
+);
+
 final bookingRepositoryProvider = Provider<BookingRepository>(
-  (ref) => SupabaseBookingRepository(ref.watch(supabaseClientProvider)),
+  (ref) => SupabaseBookingRepository(
+    ref.watch(supabaseClientProvider),
+    language: ref.watch(contentLanguageProvider),
+  ),
 );
 
 /// Services offered for a vehicle class, with that class's price.

@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:ui';
-
-import 'package:flutter/widgets.dart';
+import 'package:dcw_data/dcw_data.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -53,3 +52,20 @@ class LocaleController extends Notifier<Locale?> {
 
 final NotifierProvider<LocaleController, Locale?> localeProvider =
     NotifierProvider<LocaleController, Locale?>(LocaleController.new);
+
+/// The language the app has actually resolved to, as a bare code.
+///
+/// Overrides `contentLanguageProvider` so catalogue rows — service names,
+/// add-on labels, zone names — come back in the same language the interface is
+/// in. Resolved rather than read: [localeProvider] holds null for "match my
+/// phone", which is a preference, not a language.
+///
+/// The rule is the one `MaterialApp` applies to `supportedLocales`, kept short
+/// because there are two languages: an explicit choice wins, otherwise the
+/// phone, and anything we do not have falls back to English — which every row
+/// is guaranteed to have. See DECISIONS.md D136.
+final contentLanguageOverrideProvider = Provider<CatalogueLanguage>((ref) {
+  final chosen = ref.watch(localeProvider)?.languageCode;
+  final resolved = chosen ?? PlatformDispatcher.instance.locale.languageCode;
+  return CatalogueLanguage(resolved == 'hi' ? 'hi' : 'en');
+});

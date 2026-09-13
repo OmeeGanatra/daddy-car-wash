@@ -26,6 +26,7 @@ export 'src/push/push_controller.dart';
 export 'src/push/push_service.dart';
 export 'src/repositories/address_repository.dart';
 export 'src/repositories/booking_repository.dart';
+export 'src/repositories/catalogue_language.dart';
 export 'src/repositories/earnings_repository.dart';
 export 'src/repositories/error_mapping.dart';
 export 'src/repositories/fakes.dart';

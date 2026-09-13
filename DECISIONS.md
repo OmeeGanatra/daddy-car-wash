@@ -1215,3 +1215,34 @@ unresolved AST, so `Key('x')` and `DateFormat('EEE d MMM')` arrive as method inv
 constructors and the exemption has to cover both. And the waiver has to sit on the line directly
 above the literal, not above the widget that holds it — three of the first waivers written here
 silently did nothing until that was noticed.
+
+### D136 — The catalogue is translated too, and falls back to English — 2026-09-14
+**Decision.** `services`, `addons`, `service_categories` and `zones` carry a nullable `name_hi` (and
+`description_hi` where there is a description). `public.quote_booking` attaches `service_name_hi`,
+`zone_name_hi` and a `label_hi` per add-on line. `CatalogueLanguage` in `dcw_data` picks between
+them once, in the repository, so `Quote` and `ServiceOffering` stay single-valued and no screen
+knows there was a choice.
+**Reason.** D135 left the app in a state where every word the *app* owned was Hindi and every word
+the *database* owned was English: the Hindi funnel asked "किस तरह का वॉश?" and then offered "Foam
+Wash · Snow foam, hand wash, tyre dressing and dry." This is the same shape as `notification_templates`,
+which has carried `title_hi`/`body_hi` since the start — so the pattern was already decided here,
+and the catalogue simply never got it.
+
+Nullable rather than not-null: a service added next week has no translation, and what a Hindi phone
+must show then is the English name — visible and obviously untranslated — rather than a blank row,
+which reads as a loading bug. Every read falls back, and the pgTAP and Dart suites both test the
+untranslated case rather than only the happy one.
+
+Only `public.quote_booking` changed, not `app.quote_booking`. That one is the pricing implementation
+and `create_booking` calls it inside the insert transaction (D027); what somebody is charged cannot
+depend on what language they read, and putting a display concern inside the function that must not
+drift would be the wrong kind of coupling. The wrapper exists precisely because it is the client
+boundary, so the names are attached there — and a test asserts the two totals are identical whether
+the name is translated or not.
+
+The resolved language, not the stored preference: `localeProvider` holds null for "match my phone",
+which is a preference rather than a language, and a repository given null would quietly serve
+English to a Hindi phone. Each app resolves it the way `MaterialApp` resolves `supportedLocales` —
+an explicit choice, else the phone, else English — and overrides `contentLanguageProvider` with the
+answer. Service *descriptions* are translated along with names, because a name a customer half
+recognises above a sentence they cannot read is worse than either.
