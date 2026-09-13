@@ -936,3 +936,14 @@ asynchronously would have fixed the persistence and introduced a flicker: the ro
 whatever it can read now, so a returning customer would be shown the carousel for a frame and then
 bounced off it. Same reasoning as the `resolving` session stage. No storage is a supported state —
 the app runs and the carousel repeats, which is annoying rather than broken.
+
+### D115 — The tracking stream polls behind the broadcasts — 2026-09-13
+**Decision.** `SupabaseTrackingRepository.watch` re-reads the stored track every thirty seconds
+alongside the Realtime subscription. A stored read is emitted only if it is strictly newer than
+what has already gone out; a broadcast is never held to that test.
+**Reason.** A missed broadcast or a socket that dropped without saying so froze the screen until the
+customer left and came back — found while demonstrating, when a row written straight to the database
+never appeared. One indexed row every thirty seconds per open tracking screen is a cheap backstop,
+and autoDispose (D109) is what bounds it. Broadcasts are exempt from the ordering test on purpose:
+they carry the washer's phone clock, and a phone running slow must not be able to silence the live
+path.

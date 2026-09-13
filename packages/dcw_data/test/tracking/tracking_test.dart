@@ -89,6 +89,75 @@ void main() {
     });
   });
 
+  group('metresBetween', () {
+    test('measures a known distance', () {
+      // Marine Drive to Bandra, about 8 km as the crow flies.
+      const marineDrive = LatLng(latitude: 18.9440, longitude: 72.8240);
+      const bandra = LatLng(latitude: 19.0176, longitude: 72.8300);
+      expect(metresBetween(marineDrive, bandra), closeTo(8200, 400));
+    });
+
+    test('is zero for a point and itself', () {
+      const point = LatLng(latitude: 19.05, longitude: 72.85);
+      expect(metresBetween(point, point), 0);
+    });
+  });
+
+  group('a broadcast told where the door is', () {
+    final when = DateTime.utc(2026, 9, 13, 10);
+    const door = LatLng(latitude: 18.944, longitude: 72.824);
+
+    /// What the washer's phone sends: a point and a time, nothing else.
+    WasherPosition broadcast(LatLng at) =>
+        WasherPosition(location: at, recordedAt: when);
+
+    final stored = WasherPosition(
+      location: const LatLng(latitude: 18.962, longitude: 72.833),
+      recordedAt: when.subtract(const Duration(seconds: 15)),
+      distanceMetres: 2206,
+      destination: door,
+    );
+
+    test('keeps the destination the stored fix knew', () {
+      // Without this the pin leaves the map every fifteen seconds and the
+      // camera re-frames on the washer alone.
+      expect(
+        broadcast(
+          const LatLng(latitude: 18.955, longitude: 72.830),
+        ).toldTheDestinationBy(stored).destination,
+        door,
+      );
+    });
+
+    test('recomputes the distance instead of carrying the old one', () {
+      // Carrying it forward would report how far away the washer *was*, and
+      // the ETA would sit still while they drove.
+      final closer = broadcast(
+        const LatLng(latitude: 18.950, longitude: 72.826),
+      ).toldTheDestinationBy(stored);
+
+      expect(closer.distanceMetres, lessThan(stored.distanceMetres!));
+      expect(closer.distanceMetres, closeTo(700, 200));
+    });
+
+    test('a stored fix keeps the distance PostGIS measured', () {
+      expect(stored.toldTheDestinationBy(null).distanceMetres, 2206);
+    });
+
+    test('the first fix of all is left alone', () {
+      final first = broadcast(const LatLng(latitude: 18.95, longitude: 72.83));
+      expect(first.toldTheDestinationBy(null).destination, isNull);
+      expect(first.toldTheDestinationBy(null).distanceMetres, isNull);
+    });
+
+    test('the location and time are always the new ones', () {
+      const moved = LatLng(latitude: 18.950, longitude: 72.826);
+      final merged = broadcast(moved).toldTheDestinationBy(stored);
+      expect(merged.location, moved);
+      expect(merged.recordedAt, when);
+    });
+  });
+
   group('FakeTrackingRepository', () {
     test('a watcher gets the seeded position before any broadcast', () async {
       final repo = FakeTrackingRepository()
@@ -123,6 +192,38 @@ void main() {
 
       expect(received, hasLength(1));
       expect(received.single.location.longitude, 72.86);
+    });
+
+    test('a later broadcast still knows where the door is', () async {
+      // The live path is the one that blanks things: a broadcast carries a
+      // point and a time and nothing else, so a stream that passes it straight
+      // through drops the destination pin off the map and turns the ETA back
+      // into "moving towards you" every fifteen seconds.
+      final repo = FakeTrackingRepository()
+        ..seed(
+          'b1',
+          WasherPosition(
+            location: const LatLng(latitude: 18.962, longitude: 72.833),
+            recordedAt: DateTime.utc(2026, 9, 13, 10),
+            distanceMetres: 2206,
+            destination: const LatLng(latitude: 18.944, longitude: 72.824),
+          ),
+        );
+      addTearDown(repo.dispose);
+
+      final received = <WasherPosition>[];
+      final sub = repo.watch('b1').listen(received.add);
+      addTearDown(sub.cancel);
+
+      await repo.publish(
+        bookingId: 'b1',
+        at: const LatLng(latitude: 18.950, longitude: 72.826),
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      expect(received, hasLength(2));
+      expect(received.last.destination, isNotNull);
+      expect(received.last.distanceMetres, lessThan(2206));
     });
   });
 }
