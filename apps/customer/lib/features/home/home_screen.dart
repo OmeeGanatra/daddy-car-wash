@@ -14,13 +14,25 @@ import 'package:go_router/go_router.dart';
 /// Null when there is nothing coming, which is the common state — most people
 /// book a wash, have it, and do not open the app again for a fortnight.
 ///
-/// Terminal bookings and finished ones are excluded, so a customer who
-/// cancelled this morning is not still being shown it this afternoon.
+/// Three exclusions, each for its own reason. Terminal and completed, so a
+/// customer who cancelled this morning is not still being shown it this
+/// afternoon. And `draft`, which is a funnel somebody walked away from rather
+/// than a wash anybody booked — it has a slot and a price and no agreement,
+/// and announcing it as "your next wash" is the app inventing a commitment.
+///
+/// A failed payment stays: it is not booked either, but the customer needs to
+/// know, and tapping it is how they pay.
+///
+/// Sorted by when it starts, so a wash happening right now wins over one
+/// tomorrow — its start time is already behind us.
 Booking? nextWash(List<Booking> bookings) {
   final upcoming =
       bookings
           .where(
-            (b) => !b.status.isTerminal && b.status != BookingStatus.completed,
+            (b) =>
+                !b.status.isTerminal &&
+                b.status != BookingStatus.completed &&
+                b.status != BookingStatus.draft,
           )
           .toList()
         ..sort((a, b) => a.scheduledStart.compareTo(b.scheduledStart));

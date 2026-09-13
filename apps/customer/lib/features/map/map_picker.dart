@@ -43,6 +43,13 @@ class MapPickerScreen extends ConsumerStatefulWidget {
 }
 
 class _MapPickerScreenState extends ConsumerState<MapPickerScreen> {
+  /// Room at the bottom of the map for the confirm card.
+  ///
+  /// Mapbox's terms require the logo and the attribution notice to stay
+  /// visible, so the card is not allowed to simply sit on top of them — the
+  /// ornaments are pushed above it instead.
+  static const _cardHeight = 168.0;
+
   mb.MapboxMap? _map;
   late LatLng _centre = widget.start;
 
@@ -143,6 +150,12 @@ class _MapPickerScreenState extends ConsumerState<MapPickerScreen> {
                 await map.scaleBar.updateSettings(
                   mb.ScaleBarSettings(enabled: false),
                 );
+                await map.logo.updateSettings(
+                  mb.LogoSettings(marginBottom: _cardHeight),
+                );
+                await map.attribution.updateSettings(
+                  mb.AttributionSettings(marginBottom: _cardHeight),
+                );
               },
               onMapIdleListener: (_) => unawaited(_settled()),
             ),
@@ -150,6 +163,11 @@ class _MapPickerScreenState extends ConsumerState<MapPickerScreen> {
 
           // The pin. Offset upward by half its height so the point rather than
           // the middle of the glyph sits on the centre of the map.
+          //
+          // Deliberately not nudged up to centre it in the space above the
+          // card: `getCameraState` reports the centre of the whole widget, so
+          // moving the pin off that would have it mark a spot we do not
+          // return. Agreeing with the coordinate beats looking centred.
           IgnorePointer(
             child: Center(
               child: Transform.translate(
@@ -163,9 +181,12 @@ class _MapPickerScreenState extends ConsumerState<MapPickerScreen> {
             ),
           ),
 
+          // Above the ornament row, not beside it. Mapbox's attribution
+          // button sits bottom-right, and a control parked on top of it is
+          // both a terms problem and a tap the customer cannot make.
           Positioned(
             right: DcwSpacing.lg,
-            bottom: DcwSpacing.giant,
+            bottom: _cardHeight + DcwSpacing.giant,
             child: FloatingActionButton.small(
               heroTag: 'locate-me',
               onPressed: () => unawaited(_goToMe()),

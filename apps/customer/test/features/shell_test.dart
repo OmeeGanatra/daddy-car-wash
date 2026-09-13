@@ -171,6 +171,32 @@ void main() {
     test('an empty list has no next wash', () {
       expect(nextWash(const []), isNull);
     });
+
+    test('a draft is not a wash anybody booked', () {
+      // A funnel somebody walked away from. It has a slot and a price and no
+      // agreement, and it was being announced as "your next wash".
+      expect(
+        nextWash([at(DateTime.utc(2026, 9, 20), status: BookingStatus.draft)]),
+        isNull,
+      );
+    });
+
+    test('a wash already under way beats one tomorrow', () {
+      final now = at(
+        DateTime.utc(2026, 9, 20, 9),
+        status: BookingStatus.inProgress,
+      );
+      final tomorrow = at(DateTime.utc(2026, 9, 21));
+      expect(nextWash([tomorrow, now]), now);
+    });
+
+    test('a failed payment still counts — it is how they pay', () {
+      final failed = at(
+        DateTime.utc(2026, 9, 20),
+        status: BookingStatus.failedPayment,
+      );
+      expect(nextWash([failed]), failed);
+    });
   });
 }
 
