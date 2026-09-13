@@ -168,7 +168,7 @@ class _ReviewStepState extends ConsumerState<ReviewStep> {
                     DcwPriceRow(
                       label: s.commonSurge,
                       amount: q.surgeUpliftPaise,
-                      caption: '${q.surgeLabel} peak',
+                      caption: s.surgeAtPeak(q.surgeMultiplier),
                       style: DcwPriceRowStyle.subtle,
                     ),
                   if (q.hasDiscount)
@@ -185,7 +185,7 @@ class _ReviewStepState extends ConsumerState<ReviewStep> {
                     style: DcwPriceRowStyle.subtle,
                   ),
                   DcwPriceRow(
-                    label: s.gstAt(q.gstLabel),
+                    label: s.gstAt(q.gstRatePercent),
                     amount: q.gstPaise,
                     style: DcwPriceRowStyle.subtle,
                     showExactPaise: true,

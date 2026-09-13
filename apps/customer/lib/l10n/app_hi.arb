@@ -15,6 +15,7 @@
   "commonAddons": "अतिरिक्त सेवाएँ",
   "commonCoupon": "कूपन",
   "gstAt": "जीएसटी @{rate}%",
+  "surgeAtPeak": "{multiplier}x व्यस्त समय",
   "authPhoneTitle": "आपका नंबर क्या है?",
   "authPhoneSubtitle": "पुष्टि के लिए हम आपको एक कोड भेजेंगे।",
   "authPhoneLabel": "मोबाइल नंबर",

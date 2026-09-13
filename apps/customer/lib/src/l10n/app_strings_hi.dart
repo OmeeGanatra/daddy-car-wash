@@ -56,6 +56,11 @@ class AppStringsHi extends AppStrings {
   }
 
   @override
+  String surgeAtPeak(String multiplier) {
+    return '${multiplier}x व्यस्त समय';
+  }
+
+  @override
   String get authPhoneTitle => 'आपका नंबर क्या है?';
 
   @override

@@ -6,6 +6,7 @@ import 'package:customer/src/l10n/app_strings.dart';
 import 'package:customer/src/l10n/app_strings_en.dart';
 import 'package:customer/src/l10n/app_strings_hi.dart';
 import 'package:dcw_core/dcw_core.dart';
+import 'package:dcw_data/dcw_data.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The copy that used to live on shared models, checked in both languages.
@@ -116,6 +117,62 @@ void main() {
       // Support statuses are added server-side. A raw word a customer can
       // quote to us beats a label that hides which one it was.
       expect(ticketStatusLabel(catalogues['en']!, 'escalated'), 'escalated');
+    });
+  });
+
+  group('price breakdown captions', () {
+    // These compose exactly the way review_step.dart composes them: a bare
+    // number off the quote, punctuated by the catalogue. Asserting the
+    // finished string rather than the two halves is the point — the bug this
+    // replaces was "GST @18%%", where each half was individually defensible.
+    const quote = Quote(
+      serviceId: 's',
+      serviceName: 'Foam Wash',
+      durationMinutes: 45,
+      vehicleId: 'v',
+      addressId: 'a',
+      zoneId: 'z',
+      zoneName: 'Zone 3',
+      basePricePaise: Paise(59900),
+      addonsPricePaise: Paise.zero,
+      travelFeePaise: Paise(9900),
+      surgeUpliftPaise: Paise(34900),
+      discountPaise: Paise.zero,
+      subtotalPaise: Paise(104700),
+      gstPaise: Paise(18846),
+      roundOffPaise: Paise(54),
+      totalPaise: Paise(123600),
+      surgeMultiplierBps: 15000,
+      gstRateBps: 1800,
+    );
+
+    test('the GST line carries one percent sign', () {
+      forEachLanguage((tag, s) {
+        final line = s.gstAt(quote.gstRatePercent);
+        expect(line, contains('18'), reason: tag);
+        expect('%'.allMatches(line), hasLength(1), reason: tag);
+      });
+    });
+
+    test('the surge caption carries one multiplier sign', () {
+      forEachLanguage((tag, s) {
+        final caption = s.surgeAtPeak(quote.surgeMultiplier);
+        expect(caption, contains('1.5'), reason: tag);
+        expect('x'.allMatches(caption), hasLength(1), reason: tag);
+      });
+    });
+
+    test('reads as a customer expects in English', () {
+      final s = catalogues['en']!;
+      expect(s.gstAt(quote.gstRatePercent), 'GST @18%');
+      expect(s.surgeAtPeak(quote.surgeMultiplier), '1.5x peak');
+    });
+
+    test('the word beside the multiplier is translated', () {
+      // "peak" was hardcoded English inside the screen until this test's
+      // catalogue key existed.
+      final hi = catalogues['hi']!;
+      expect(hi.surgeAtPeak(quote.surgeMultiplier), isNot(contains('peak')));
     });
   });
 

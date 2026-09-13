@@ -22,6 +22,14 @@
       }
     }
   },
+  "surgeAtPeak": "{multiplier}x peak",
+  "@surgeAtPeak": {
+    "placeholders": {
+      "multiplier": {
+        "type": "String"
+      }
+    }
+  },
   "authPhoneTitle": "What is your number?",
   "authPhoneSubtitle": "We will text you a code to confirm it is you.",
   "authPhoneLabel": "Mobile number",

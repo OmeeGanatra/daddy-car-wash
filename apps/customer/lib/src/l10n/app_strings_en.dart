@@ -57,6 +57,11 @@ class AppStringsEn extends AppStrings {
   }
 
   @override
+  String surgeAtPeak(String multiplier) {
+    return '${multiplier}x peak';
+  }
+
+  @override
   String get authPhoneTitle => 'What is your number?';
 
   @override

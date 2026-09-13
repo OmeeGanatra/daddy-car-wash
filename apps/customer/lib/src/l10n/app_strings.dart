@@ -188,6 +188,12 @@ abstract class AppStrings {
   /// **'GST @{rate}%'**
   String gstAt(String rate);
 
+  /// No description provided for @surgeAtPeak.
+  ///
+  /// In en, this message translates to:
+  /// **'{multiplier}x peak'**
+  String surgeAtPeak(String multiplier);
+
   /// No description provided for @authPhoneTitle.
   ///
   /// In en, this message translates to:
