@@ -31,6 +31,11 @@ abstract class Booking with _$Booking {
     @PaiseConverter() required Paise totalPaise,
     required int surgeMultiplierBps,
     required int gstRateBps,
+
+    /// Needed to offer other slots when rescheduling: slots are per zone,
+    /// and a move across zones is refused because the travel fee and the
+    /// washer pool are both zone-derived.
+    String? zoneId,
     String? serviceName,
     String? vehicleLabel,
     String? addressLine,

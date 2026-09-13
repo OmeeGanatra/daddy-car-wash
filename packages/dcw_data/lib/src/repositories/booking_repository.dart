@@ -178,7 +178,7 @@ class SupabaseBookingRepository implements BookingRepository {
   /// Joined so a list row can name the service and vehicle without a second
   /// round trip per booking.
   static const _columns = '''
-    id, booking_code, status, scheduled_start, scheduled_end,
+    id, booking_code, zone_id, status, scheduled_start, scheduled_end,
     payment_mode, payment_status, customer_notes, rating,
     base_price_paise, addons_price_paise, travel_fee_paise,
     surge_uplift_paise, discount_paise, subtotal_paise, gst_paise,

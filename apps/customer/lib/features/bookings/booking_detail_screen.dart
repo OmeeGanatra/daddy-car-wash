@@ -1,5 +1,6 @@
 import 'package:customer/features/bookings/cancel_sheet.dart';
 import 'package:customer/features/bookings/rate_sheet.dart';
+import 'package:customer/features/bookings/reschedule_sheet.dart';
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
@@ -101,6 +102,22 @@ class BookingDetailScreen extends ConsumerWidget {
               if (!b.status.isTerminal &&
                   b.status != BookingStatus.completed) ...[
                 const SizedBox(height: DcwSpacing.xxl),
+                // Offered above cancelling, and only while it can succeed —
+                // one move, and not inside the two-hour window. Beyond either,
+                // cancellation terms are the honest answer and showing a
+                // button that will be refused is not.
+                if (b.zoneId != null &&
+                    b.status == BookingStatus.confirmed) ...[
+                  DcwButton(
+                    label: 'Move to another time',
+                    icon: Icons.event_repeat_rounded,
+                    onPressed: () =>
+                        RescheduleSheet.show(context, b, b.zoneId!),
+                    variant: DcwButtonVariant.secondary,
+                    isFullWidth: true,
+                  ),
+                  const SizedBox(height: DcwSpacing.sm),
+                ],
                 DcwButton(
                   label: 'Cancel booking',
                   onPressed: () => CancelSheet.show(context, bookingId),

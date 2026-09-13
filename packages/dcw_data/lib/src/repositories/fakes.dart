@@ -308,6 +308,9 @@ class FakeBookingRepository implements BookingRepository {
   /// the fake with a list so they can add one after an initial failure.
   void seed(Booking booking) => _bookings.add(booking);
 
+  /// Adds a bookable slot this fake will offer.
+  void seedSlot(BookingSlot slot) => _slots.add(slot);
+
   @override
   Future<Result<List<Booking>>> listMine() async {
     final failure = _take();
