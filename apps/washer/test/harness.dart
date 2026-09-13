@@ -28,7 +28,8 @@ class TestDeps {
       tracking = FakeTrackingRepository(),
       location = FakeLocationSource(),
       push = NoopPushService(),
-      notifications = FakeNotificationRepository();
+      notifications = FakeNotificationRepository(),
+      earnings = FakeEarningsRepository();
 
   final FakeAuthService auth;
   final FakeProfileRepository profiles;
@@ -48,6 +49,7 @@ class TestDeps {
   final FakeTrackingRepository tracking;
   final NoopPushService push;
   final FakeNotificationRepository notifications;
+  final FakeEarningsRepository earnings;
   final FakeLocationSource location;
 
   /// Shared between the test body and the widget tree, so a test can drive a
@@ -79,6 +81,7 @@ class TestDeps {
     trackingRepositoryProvider.overrideWithValue(tracking),
     pushServiceProvider.overrideWithValue(push),
     notificationRepositoryProvider.overrideWithValue(notifications),
+    earningsRepositoryProvider.overrideWithValue(earnings),
     PushRegistrar.appNameProvider.overrideWithValue('washer'),
     locationSourceProvider.overrideWithValue(location),
     // No background retry by default: a test that deliberately leaves work

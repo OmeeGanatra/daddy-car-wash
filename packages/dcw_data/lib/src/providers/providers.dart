@@ -3,6 +3,7 @@ import 'package:dcw_data/src/auth/auth_service.dart';
 import 'package:dcw_data/src/models/address.dart';
 import 'package:dcw_data/src/models/booking.dart';
 import 'package:dcw_data/src/models/catalog.dart';
+import 'package:dcw_data/src/models/earnings.dart';
 import 'package:dcw_data/src/models/profile.dart';
 import 'package:dcw_data/src/models/vehicle.dart';
 import 'package:dcw_data/src/models/washer_job.dart';
@@ -12,6 +13,7 @@ import 'package:dcw_data/src/push/push_controller.dart';
 import 'package:dcw_data/src/push/push_service.dart';
 import 'package:dcw_data/src/repositories/address_repository.dart';
 import 'package:dcw_data/src/repositories/booking_repository.dart';
+import 'package:dcw_data/src/repositories/earnings_repository.dart';
 import 'package:dcw_data/src/repositories/profile_repository.dart';
 import 'package:dcw_data/src/repositories/vehicle_repository.dart';
 import 'package:dcw_data/src/repositories/washer_job_repository.dart';
@@ -230,6 +232,39 @@ final NotifierProvider<PushRegistrar, PushRegistrationState>
 pushRegistrarProvider = NotifierProvider<PushRegistrar, PushRegistrationState>(
   PushRegistrar.new,
 );
+
+// ---------------------------------------------------------------------------
+// Earnings
+// ---------------------------------------------------------------------------
+
+final Provider<EarningsRepository> earningsRepositoryProvider =
+    Provider<EarningsRepository>(
+      (ref) => SupabaseEarningsRepository(ref.watch(supabaseClientProvider)),
+    );
+
+/// This washer's earnings per job.
+final FutureProvider<List<JobEarning>> myEarningsProvider =
+    FutureProvider<List<JobEarning>>((ref) async {
+      ref.watch(authStateProvider);
+      final result = await ref.watch(earningsRepositoryProvider).recent();
+      return result.fold((earnings) => earnings, (failure) => throw failure);
+    });
+
+/// This washer's running balance.
+final FutureProvider<List<LedgerEntry>> myLedgerProvider =
+    FutureProvider<List<LedgerEntry>>((ref) async {
+      ref.watch(authStateProvider);
+      final result = await ref.watch(earningsRepositoryProvider).ledger();
+      return result.fold((entries) => entries, (failure) => throw failure);
+    });
+
+/// Payments made to this washer's bank.
+final FutureProvider<List<Payout>> myPayoutsProvider =
+    FutureProvider<List<Payout>>((ref) async {
+      ref.watch(authStateProvider);
+      final result = await ref.watch(earningsRepositoryProvider).payouts();
+      return result.fold((payouts) => payouts, (failure) => throw failure);
+    });
 
 // ---------------------------------------------------------------------------
 // Live tracking

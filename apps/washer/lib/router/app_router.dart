@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:washer/features/auth/otp_screen.dart';
 import 'package:washer/features/auth/phone_screen.dart';
 import 'package:washer/features/auth/profile_screen.dart';
+import 'package:washer/features/earnings/earnings_screen.dart';
 import 'package:washer/features/jobs/job_screen.dart';
 import 'package:washer/features/jobs/jobs_screen.dart';
 import 'package:washer/features/status/status_screen.dart';
@@ -66,6 +67,10 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.jobs,
         builder: (context, state) => const JobsScreen(),
+      ),
+      GoRoute(
+        path: Routes.earnings,
+        builder: (context, state) => const EarningsScreen(),
       ),
       GoRoute(
         path: '${Routes.job}/:id',

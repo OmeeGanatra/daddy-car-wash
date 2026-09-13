@@ -1,0 +1,881 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
+// ignore_for_file: type=lint
+// ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
+
+part of 'earnings.dart';
+
+// **************************************************************************
+// FreezedGenerator
+// **************************************************************************
+
+// dart format off
+T _$identity<T>(T value) => value;
+
+/// @nodoc
+mixin _$JobEarning {
+
+ String get id; String get bookingId;@SupplyModelConverter() SupplyModel get supplyModel;@PaiseConverter() Paise get grossPaise;@PaiseConverter() Paise get commissionPaise;@PaiseConverter() Paise get incentivePaise;@PaiseConverter() Paise get tcsPaise;@PaiseConverter() Paise get tds194oPaise;@PaiseConverter() Paise get gstOnCommissionPaise;@PaiseConverter() Paise get netPaise; DateTime get createdAt; String? get payoutId; String? get bookingCode;
+/// Create a copy of JobEarning
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$JobEarningCopyWith<JobEarning> get copyWith => _$JobEarningCopyWithImpl<JobEarning>(this as JobEarning, _$identity);
+
+  /// Serializes this JobEarning to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is JobEarning&&(identical(other.id, id) || other.id == id)&&(identical(other.bookingId, bookingId) || other.bookingId == bookingId)&&(identical(other.supplyModel, supplyModel) || other.supplyModel == supplyModel)&&(identical(other.grossPaise, grossPaise) || other.grossPaise == grossPaise)&&(identical(other.commissionPaise, commissionPaise) || other.commissionPaise == commissionPaise)&&(identical(other.incentivePaise, incentivePaise) || other.incentivePaise == incentivePaise)&&(identical(other.tcsPaise, tcsPaise) || other.tcsPaise == tcsPaise)&&(identical(other.tds194oPaise, tds194oPaise) || other.tds194oPaise == tds194oPaise)&&(identical(other.gstOnCommissionPaise, gstOnCommissionPaise) || other.gstOnCommissionPaise == gstOnCommissionPaise)&&(identical(other.netPaise, netPaise) || other.netPaise == netPaise)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.payoutId, payoutId) || other.payoutId == payoutId)&&(identical(other.bookingCode, bookingCode) || other.bookingCode == bookingCode));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,id,bookingId,supplyModel,grossPaise,commissionPaise,incentivePaise,tcsPaise,tds194oPaise,gstOnCommissionPaise,netPaise,createdAt,payoutId,bookingCode);
+
+@override
+String toString() {
+  return 'JobEarning(id: $id, bookingId: $bookingId, supplyModel: $supplyModel, grossPaise: $grossPaise, commissionPaise: $commissionPaise, incentivePaise: $incentivePaise, tcsPaise: $tcsPaise, tds194oPaise: $tds194oPaise, gstOnCommissionPaise: $gstOnCommissionPaise, netPaise: $netPaise, createdAt: $createdAt, payoutId: $payoutId, bookingCode: $bookingCode)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $JobEarningCopyWith<$Res>  {
+  factory $JobEarningCopyWith(JobEarning value, $Res Function(JobEarning) _then) = _$JobEarningCopyWithImpl;
+@useResult
+$Res call({
+ String id, String bookingId,@SupplyModelConverter() SupplyModel supplyModel,@PaiseConverter() Paise grossPaise,@PaiseConverter() Paise commissionPaise,@PaiseConverter() Paise incentivePaise,@PaiseConverter() Paise tcsPaise,@PaiseConverter() Paise tds194oPaise,@PaiseConverter() Paise gstOnCommissionPaise,@PaiseConverter() Paise netPaise, DateTime createdAt, String? payoutId, String? bookingCode
+});
+
+
+
+
+}
+/// @nodoc
+class _$JobEarningCopyWithImpl<$Res>
+    implements $JobEarningCopyWith<$Res> {
+  _$JobEarningCopyWithImpl(this._self, this._then);
+
+  final JobEarning _self;
+  final $Res Function(JobEarning) _then;
+
+/// Create a copy of JobEarning
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? bookingId = null,Object? supplyModel = null,Object? grossPaise = null,Object? commissionPaise = null,Object? incentivePaise = null,Object? tcsPaise = null,Object? tds194oPaise = null,Object? gstOnCommissionPaise = null,Object? netPaise = null,Object? createdAt = null,Object? payoutId = freezed,Object? bookingCode = freezed,}) {
+  return _then(_self.copyWith(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,bookingId: null == bookingId ? _self.bookingId : bookingId // ignore: cast_nullable_to_non_nullable
+as String,supplyModel: null == supplyModel ? _self.supplyModel : supplyModel // ignore: cast_nullable_to_non_nullable
+as SupplyModel,grossPaise: null == grossPaise ? _self.grossPaise : grossPaise // ignore: cast_nullable_to_non_nullable
+as Paise,commissionPaise: null == commissionPaise ? _self.commissionPaise : commissionPaise // ignore: cast_nullable_to_non_nullable
+as Paise,incentivePaise: null == incentivePaise ? _self.incentivePaise : incentivePaise // ignore: cast_nullable_to_non_nullable
+as Paise,tcsPaise: null == tcsPaise ? _self.tcsPaise : tcsPaise // ignore: cast_nullable_to_non_nullable
+as Paise,tds194oPaise: null == tds194oPaise ? _self.tds194oPaise : tds194oPaise // ignore: cast_nullable_to_non_nullable
+as Paise,gstOnCommissionPaise: null == gstOnCommissionPaise ? _self.gstOnCommissionPaise : gstOnCommissionPaise // ignore: cast_nullable_to_non_nullable
+as Paise,netPaise: null == netPaise ? _self.netPaise : netPaise // ignore: cast_nullable_to_non_nullable
+as Paise,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime,payoutId: freezed == payoutId ? _self.payoutId : payoutId // ignore: cast_nullable_to_non_nullable
+as String?,bookingCode: freezed == bookingCode ? _self.bookingCode : bookingCode // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [JobEarning].
+extension JobEarningPatterns on JobEarning {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _JobEarning value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _JobEarning() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _JobEarning value)  $default,){
+final _that = this;
+switch (_that) {
+case _JobEarning():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _JobEarning value)?  $default,){
+final _that = this;
+switch (_that) {
+case _JobEarning() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String bookingId, @SupplyModelConverter()  SupplyModel supplyModel, @PaiseConverter()  Paise grossPaise, @PaiseConverter()  Paise commissionPaise, @PaiseConverter()  Paise incentivePaise, @PaiseConverter()  Paise tcsPaise, @PaiseConverter()  Paise tds194oPaise, @PaiseConverter()  Paise gstOnCommissionPaise, @PaiseConverter()  Paise netPaise,  DateTime createdAt,  String? payoutId,  String? bookingCode)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _JobEarning() when $default != null:
+return $default(_that.id,_that.bookingId,_that.supplyModel,_that.grossPaise,_that.commissionPaise,_that.incentivePaise,_that.tcsPaise,_that.tds194oPaise,_that.gstOnCommissionPaise,_that.netPaise,_that.createdAt,_that.payoutId,_that.bookingCode);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String bookingId, @SupplyModelConverter()  SupplyModel supplyModel, @PaiseConverter()  Paise grossPaise, @PaiseConverter()  Paise commissionPaise, @PaiseConverter()  Paise incentivePaise, @PaiseConverter()  Paise tcsPaise, @PaiseConverter()  Paise tds194oPaise, @PaiseConverter()  Paise gstOnCommissionPaise, @PaiseConverter()  Paise netPaise,  DateTime createdAt,  String? payoutId,  String? bookingCode)  $default,) {final _that = this;
+switch (_that) {
+case _JobEarning():
+return $default(_that.id,_that.bookingId,_that.supplyModel,_that.grossPaise,_that.commissionPaise,_that.incentivePaise,_that.tcsPaise,_that.tds194oPaise,_that.gstOnCommissionPaise,_that.netPaise,_that.createdAt,_that.payoutId,_that.bookingCode);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String bookingId, @SupplyModelConverter()  SupplyModel supplyModel, @PaiseConverter()  Paise grossPaise, @PaiseConverter()  Paise commissionPaise, @PaiseConverter()  Paise incentivePaise, @PaiseConverter()  Paise tcsPaise, @PaiseConverter()  Paise tds194oPaise, @PaiseConverter()  Paise gstOnCommissionPaise, @PaiseConverter()  Paise netPaise,  DateTime createdAt,  String? payoutId,  String? bookingCode)?  $default,) {final _that = this;
+switch (_that) {
+case _JobEarning() when $default != null:
+return $default(_that.id,_that.bookingId,_that.supplyModel,_that.grossPaise,_that.commissionPaise,_that.incentivePaise,_that.tcsPaise,_that.tds194oPaise,_that.gstOnCommissionPaise,_that.netPaise,_that.createdAt,_that.payoutId,_that.bookingCode);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _JobEarning extends JobEarning {
+  const _JobEarning({required this.id, required this.bookingId, @SupplyModelConverter() required this.supplyModel, @PaiseConverter() required this.grossPaise, @PaiseConverter() required this.commissionPaise, @PaiseConverter() required this.incentivePaise, @PaiseConverter() required this.tcsPaise, @PaiseConverter() required this.tds194oPaise, @PaiseConverter() required this.gstOnCommissionPaise, @PaiseConverter() required this.netPaise, required this.createdAt, this.payoutId, this.bookingCode}): super._();
+  factory _JobEarning.fromJson(Map<String, dynamic> json) => _$JobEarningFromJson(json);
+
+@override final  String id;
+@override final  String bookingId;
+@override@SupplyModelConverter() final  SupplyModel supplyModel;
+@override@PaiseConverter() final  Paise grossPaise;
+@override@PaiseConverter() final  Paise commissionPaise;
+@override@PaiseConverter() final  Paise incentivePaise;
+@override@PaiseConverter() final  Paise tcsPaise;
+@override@PaiseConverter() final  Paise tds194oPaise;
+@override@PaiseConverter() final  Paise gstOnCommissionPaise;
+@override@PaiseConverter() final  Paise netPaise;
+@override final  DateTime createdAt;
+@override final  String? payoutId;
+@override final  String? bookingCode;
+
+/// Create a copy of JobEarning
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$JobEarningCopyWith<_JobEarning> get copyWith => __$JobEarningCopyWithImpl<_JobEarning>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$JobEarningToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _JobEarning&&(identical(other.id, id) || other.id == id)&&(identical(other.bookingId, bookingId) || other.bookingId == bookingId)&&(identical(other.supplyModel, supplyModel) || other.supplyModel == supplyModel)&&(identical(other.grossPaise, grossPaise) || other.grossPaise == grossPaise)&&(identical(other.commissionPaise, commissionPaise) || other.commissionPaise == commissionPaise)&&(identical(other.incentivePaise, incentivePaise) || other.incentivePaise == incentivePaise)&&(identical(other.tcsPaise, tcsPaise) || other.tcsPaise == tcsPaise)&&(identical(other.tds194oPaise, tds194oPaise) || other.tds194oPaise == tds194oPaise)&&(identical(other.gstOnCommissionPaise, gstOnCommissionPaise) || other.gstOnCommissionPaise == gstOnCommissionPaise)&&(identical(other.netPaise, netPaise) || other.netPaise == netPaise)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.payoutId, payoutId) || other.payoutId == payoutId)&&(identical(other.bookingCode, bookingCode) || other.bookingCode == bookingCode));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,id,bookingId,supplyModel,grossPaise,commissionPaise,incentivePaise,tcsPaise,tds194oPaise,gstOnCommissionPaise,netPaise,createdAt,payoutId,bookingCode);
+
+@override
+String toString() {
+  return 'JobEarning(id: $id, bookingId: $bookingId, supplyModel: $supplyModel, grossPaise: $grossPaise, commissionPaise: $commissionPaise, incentivePaise: $incentivePaise, tcsPaise: $tcsPaise, tds194oPaise: $tds194oPaise, gstOnCommissionPaise: $gstOnCommissionPaise, netPaise: $netPaise, createdAt: $createdAt, payoutId: $payoutId, bookingCode: $bookingCode)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$JobEarningCopyWith<$Res> implements $JobEarningCopyWith<$Res> {
+  factory _$JobEarningCopyWith(_JobEarning value, $Res Function(_JobEarning) _then) = __$JobEarningCopyWithImpl;
+@override @useResult
+$Res call({
+ String id, String bookingId,@SupplyModelConverter() SupplyModel supplyModel,@PaiseConverter() Paise grossPaise,@PaiseConverter() Paise commissionPaise,@PaiseConverter() Paise incentivePaise,@PaiseConverter() Paise tcsPaise,@PaiseConverter() Paise tds194oPaise,@PaiseConverter() Paise gstOnCommissionPaise,@PaiseConverter() Paise netPaise, DateTime createdAt, String? payoutId, String? bookingCode
+});
+
+
+
+
+}
+/// @nodoc
+class __$JobEarningCopyWithImpl<$Res>
+    implements _$JobEarningCopyWith<$Res> {
+  __$JobEarningCopyWithImpl(this._self, this._then);
+
+  final _JobEarning _self;
+  final $Res Function(_JobEarning) _then;
+
+/// Create a copy of JobEarning
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? bookingId = null,Object? supplyModel = null,Object? grossPaise = null,Object? commissionPaise = null,Object? incentivePaise = null,Object? tcsPaise = null,Object? tds194oPaise = null,Object? gstOnCommissionPaise = null,Object? netPaise = null,Object? createdAt = null,Object? payoutId = freezed,Object? bookingCode = freezed,}) {
+  return _then(_JobEarning(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,bookingId: null == bookingId ? _self.bookingId : bookingId // ignore: cast_nullable_to_non_nullable
+as String,supplyModel: null == supplyModel ? _self.supplyModel : supplyModel // ignore: cast_nullable_to_non_nullable
+as SupplyModel,grossPaise: null == grossPaise ? _self.grossPaise : grossPaise // ignore: cast_nullable_to_non_nullable
+as Paise,commissionPaise: null == commissionPaise ? _self.commissionPaise : commissionPaise // ignore: cast_nullable_to_non_nullable
+as Paise,incentivePaise: null == incentivePaise ? _self.incentivePaise : incentivePaise // ignore: cast_nullable_to_non_nullable
+as Paise,tcsPaise: null == tcsPaise ? _self.tcsPaise : tcsPaise // ignore: cast_nullable_to_non_nullable
+as Paise,tds194oPaise: null == tds194oPaise ? _self.tds194oPaise : tds194oPaise // ignore: cast_nullable_to_non_nullable
+as Paise,gstOnCommissionPaise: null == gstOnCommissionPaise ? _self.gstOnCommissionPaise : gstOnCommissionPaise // ignore: cast_nullable_to_non_nullable
+as Paise,netPaise: null == netPaise ? _self.netPaise : netPaise // ignore: cast_nullable_to_non_nullable
+as Paise,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime,payoutId: freezed == payoutId ? _self.payoutId : payoutId // ignore: cast_nullable_to_non_nullable
+as String?,bookingCode: freezed == bookingCode ? _self.bookingCode : bookingCode // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$LedgerEntry {
+
+ String get id; String get direction;@PaiseConverter() Paise get amountPaise;@PaiseConverter() Paise get balanceAfterPaise; String get reason; DateTime get createdAt; String? get bookingId;
+/// Create a copy of LedgerEntry
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$LedgerEntryCopyWith<LedgerEntry> get copyWith => _$LedgerEntryCopyWithImpl<LedgerEntry>(this as LedgerEntry, _$identity);
+
+  /// Serializes this LedgerEntry to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LedgerEntry&&(identical(other.id, id) || other.id == id)&&(identical(other.direction, direction) || other.direction == direction)&&(identical(other.amountPaise, amountPaise) || other.amountPaise == amountPaise)&&(identical(other.balanceAfterPaise, balanceAfterPaise) || other.balanceAfterPaise == balanceAfterPaise)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.bookingId, bookingId) || other.bookingId == bookingId));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,id,direction,amountPaise,balanceAfterPaise,reason,createdAt,bookingId);
+
+@override
+String toString() {
+  return 'LedgerEntry(id: $id, direction: $direction, amountPaise: $amountPaise, balanceAfterPaise: $balanceAfterPaise, reason: $reason, createdAt: $createdAt, bookingId: $bookingId)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $LedgerEntryCopyWith<$Res>  {
+  factory $LedgerEntryCopyWith(LedgerEntry value, $Res Function(LedgerEntry) _then) = _$LedgerEntryCopyWithImpl;
+@useResult
+$Res call({
+ String id, String direction,@PaiseConverter() Paise amountPaise,@PaiseConverter() Paise balanceAfterPaise, String reason, DateTime createdAt, String? bookingId
+});
+
+
+
+
+}
+/// @nodoc
+class _$LedgerEntryCopyWithImpl<$Res>
+    implements $LedgerEntryCopyWith<$Res> {
+  _$LedgerEntryCopyWithImpl(this._self, this._then);
+
+  final LedgerEntry _self;
+  final $Res Function(LedgerEntry) _then;
+
+/// Create a copy of LedgerEntry
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? direction = null,Object? amountPaise = null,Object? balanceAfterPaise = null,Object? reason = null,Object? createdAt = null,Object? bookingId = freezed,}) {
+  return _then(_self.copyWith(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,direction: null == direction ? _self.direction : direction // ignore: cast_nullable_to_non_nullable
+as String,amountPaise: null == amountPaise ? _self.amountPaise : amountPaise // ignore: cast_nullable_to_non_nullable
+as Paise,balanceAfterPaise: null == balanceAfterPaise ? _self.balanceAfterPaise : balanceAfterPaise // ignore: cast_nullable_to_non_nullable
+as Paise,reason: null == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
+as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime,bookingId: freezed == bookingId ? _self.bookingId : bookingId // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [LedgerEntry].
+extension LedgerEntryPatterns on LedgerEntry {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _LedgerEntry value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _LedgerEntry() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _LedgerEntry value)  $default,){
+final _that = this;
+switch (_that) {
+case _LedgerEntry():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _LedgerEntry value)?  $default,){
+final _that = this;
+switch (_that) {
+case _LedgerEntry() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String direction, @PaiseConverter()  Paise amountPaise, @PaiseConverter()  Paise balanceAfterPaise,  String reason,  DateTime createdAt,  String? bookingId)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _LedgerEntry() when $default != null:
+return $default(_that.id,_that.direction,_that.amountPaise,_that.balanceAfterPaise,_that.reason,_that.createdAt,_that.bookingId);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String direction, @PaiseConverter()  Paise amountPaise, @PaiseConverter()  Paise balanceAfterPaise,  String reason,  DateTime createdAt,  String? bookingId)  $default,) {final _that = this;
+switch (_that) {
+case _LedgerEntry():
+return $default(_that.id,_that.direction,_that.amountPaise,_that.balanceAfterPaise,_that.reason,_that.createdAt,_that.bookingId);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String direction, @PaiseConverter()  Paise amountPaise, @PaiseConverter()  Paise balanceAfterPaise,  String reason,  DateTime createdAt,  String? bookingId)?  $default,) {final _that = this;
+switch (_that) {
+case _LedgerEntry() when $default != null:
+return $default(_that.id,_that.direction,_that.amountPaise,_that.balanceAfterPaise,_that.reason,_that.createdAt,_that.bookingId);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _LedgerEntry extends LedgerEntry {
+  const _LedgerEntry({required this.id, required this.direction, @PaiseConverter() required this.amountPaise, @PaiseConverter() required this.balanceAfterPaise, required this.reason, required this.createdAt, this.bookingId}): super._();
+  factory _LedgerEntry.fromJson(Map<String, dynamic> json) => _$LedgerEntryFromJson(json);
+
+@override final  String id;
+@override final  String direction;
+@override@PaiseConverter() final  Paise amountPaise;
+@override@PaiseConverter() final  Paise balanceAfterPaise;
+@override final  String reason;
+@override final  DateTime createdAt;
+@override final  String? bookingId;
+
+/// Create a copy of LedgerEntry
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$LedgerEntryCopyWith<_LedgerEntry> get copyWith => __$LedgerEntryCopyWithImpl<_LedgerEntry>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$LedgerEntryToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LedgerEntry&&(identical(other.id, id) || other.id == id)&&(identical(other.direction, direction) || other.direction == direction)&&(identical(other.amountPaise, amountPaise) || other.amountPaise == amountPaise)&&(identical(other.balanceAfterPaise, balanceAfterPaise) || other.balanceAfterPaise == balanceAfterPaise)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.bookingId, bookingId) || other.bookingId == bookingId));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,id,direction,amountPaise,balanceAfterPaise,reason,createdAt,bookingId);
+
+@override
+String toString() {
+  return 'LedgerEntry(id: $id, direction: $direction, amountPaise: $amountPaise, balanceAfterPaise: $balanceAfterPaise, reason: $reason, createdAt: $createdAt, bookingId: $bookingId)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$LedgerEntryCopyWith<$Res> implements $LedgerEntryCopyWith<$Res> {
+  factory _$LedgerEntryCopyWith(_LedgerEntry value, $Res Function(_LedgerEntry) _then) = __$LedgerEntryCopyWithImpl;
+@override @useResult
+$Res call({
+ String id, String direction,@PaiseConverter() Paise amountPaise,@PaiseConverter() Paise balanceAfterPaise, String reason, DateTime createdAt, String? bookingId
+});
+
+
+
+
+}
+/// @nodoc
+class __$LedgerEntryCopyWithImpl<$Res>
+    implements _$LedgerEntryCopyWith<$Res> {
+  __$LedgerEntryCopyWithImpl(this._self, this._then);
+
+  final _LedgerEntry _self;
+  final $Res Function(_LedgerEntry) _then;
+
+/// Create a copy of LedgerEntry
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? direction = null,Object? amountPaise = null,Object? balanceAfterPaise = null,Object? reason = null,Object? createdAt = null,Object? bookingId = freezed,}) {
+  return _then(_LedgerEntry(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,direction: null == direction ? _self.direction : direction // ignore: cast_nullable_to_non_nullable
+as String,amountPaise: null == amountPaise ? _self.amountPaise : amountPaise // ignore: cast_nullable_to_non_nullable
+as Paise,balanceAfterPaise: null == balanceAfterPaise ? _self.balanceAfterPaise : balanceAfterPaise // ignore: cast_nullable_to_non_nullable
+as Paise,reason: null == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
+as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime,bookingId: freezed == bookingId ? _self.bookingId : bookingId // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$Payout {
+
+ String get id; DateTime get periodStart; DateTime get periodEnd;@PaiseConverter() Paise get amountPaise; String get status; DateTime get createdAt; String? get utr; String? get failureReason; DateTime? get processedAt;
+/// Create a copy of Payout
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$PayoutCopyWith<Payout> get copyWith => _$PayoutCopyWithImpl<Payout>(this as Payout, _$identity);
+
+  /// Serializes this Payout to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Payout&&(identical(other.id, id) || other.id == id)&&(identical(other.periodStart, periodStart) || other.periodStart == periodStart)&&(identical(other.periodEnd, periodEnd) || other.periodEnd == periodEnd)&&(identical(other.amountPaise, amountPaise) || other.amountPaise == amountPaise)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.utr, utr) || other.utr == utr)&&(identical(other.failureReason, failureReason) || other.failureReason == failureReason)&&(identical(other.processedAt, processedAt) || other.processedAt == processedAt));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,id,periodStart,periodEnd,amountPaise,status,createdAt,utr,failureReason,processedAt);
+
+@override
+String toString() {
+  return 'Payout(id: $id, periodStart: $periodStart, periodEnd: $periodEnd, amountPaise: $amountPaise, status: $status, createdAt: $createdAt, utr: $utr, failureReason: $failureReason, processedAt: $processedAt)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $PayoutCopyWith<$Res>  {
+  factory $PayoutCopyWith(Payout value, $Res Function(Payout) _then) = _$PayoutCopyWithImpl;
+@useResult
+$Res call({
+ String id, DateTime periodStart, DateTime periodEnd,@PaiseConverter() Paise amountPaise, String status, DateTime createdAt, String? utr, String? failureReason, DateTime? processedAt
+});
+
+
+
+
+}
+/// @nodoc
+class _$PayoutCopyWithImpl<$Res>
+    implements $PayoutCopyWith<$Res> {
+  _$PayoutCopyWithImpl(this._self, this._then);
+
+  final Payout _self;
+  final $Res Function(Payout) _then;
+
+/// Create a copy of Payout
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? periodStart = null,Object? periodEnd = null,Object? amountPaise = null,Object? status = null,Object? createdAt = null,Object? utr = freezed,Object? failureReason = freezed,Object? processedAt = freezed,}) {
+  return _then(_self.copyWith(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,periodStart: null == periodStart ? _self.periodStart : periodStart // ignore: cast_nullable_to_non_nullable
+as DateTime,periodEnd: null == periodEnd ? _self.periodEnd : periodEnd // ignore: cast_nullable_to_non_nullable
+as DateTime,amountPaise: null == amountPaise ? _self.amountPaise : amountPaise // ignore: cast_nullable_to_non_nullable
+as Paise,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime,utr: freezed == utr ? _self.utr : utr // ignore: cast_nullable_to_non_nullable
+as String?,failureReason: freezed == failureReason ? _self.failureReason : failureReason // ignore: cast_nullable_to_non_nullable
+as String?,processedAt: freezed == processedAt ? _self.processedAt : processedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [Payout].
+extension PayoutPatterns on Payout {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _Payout value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _Payout() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _Payout value)  $default,){
+final _that = this;
+switch (_that) {
+case _Payout():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _Payout value)?  $default,){
+final _that = this;
+switch (_that) {
+case _Payout() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  DateTime periodStart,  DateTime periodEnd, @PaiseConverter()  Paise amountPaise,  String status,  DateTime createdAt,  String? utr,  String? failureReason,  DateTime? processedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _Payout() when $default != null:
+return $default(_that.id,_that.periodStart,_that.periodEnd,_that.amountPaise,_that.status,_that.createdAt,_that.utr,_that.failureReason,_that.processedAt);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  DateTime periodStart,  DateTime periodEnd, @PaiseConverter()  Paise amountPaise,  String status,  DateTime createdAt,  String? utr,  String? failureReason,  DateTime? processedAt)  $default,) {final _that = this;
+switch (_that) {
+case _Payout():
+return $default(_that.id,_that.periodStart,_that.periodEnd,_that.amountPaise,_that.status,_that.createdAt,_that.utr,_that.failureReason,_that.processedAt);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  DateTime periodStart,  DateTime periodEnd, @PaiseConverter()  Paise amountPaise,  String status,  DateTime createdAt,  String? utr,  String? failureReason,  DateTime? processedAt)?  $default,) {final _that = this;
+switch (_that) {
+case _Payout() when $default != null:
+return $default(_that.id,_that.periodStart,_that.periodEnd,_that.amountPaise,_that.status,_that.createdAt,_that.utr,_that.failureReason,_that.processedAt);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _Payout extends Payout {
+  const _Payout({required this.id, required this.periodStart, required this.periodEnd, @PaiseConverter() required this.amountPaise, required this.status, required this.createdAt, this.utr, this.failureReason, this.processedAt}): super._();
+  factory _Payout.fromJson(Map<String, dynamic> json) => _$PayoutFromJson(json);
+
+@override final  String id;
+@override final  DateTime periodStart;
+@override final  DateTime periodEnd;
+@override@PaiseConverter() final  Paise amountPaise;
+@override final  String status;
+@override final  DateTime createdAt;
+@override final  String? utr;
+@override final  String? failureReason;
+@override final  DateTime? processedAt;
+
+/// Create a copy of Payout
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$PayoutCopyWith<_Payout> get copyWith => __$PayoutCopyWithImpl<_Payout>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$PayoutToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Payout&&(identical(other.id, id) || other.id == id)&&(identical(other.periodStart, periodStart) || other.periodStart == periodStart)&&(identical(other.periodEnd, periodEnd) || other.periodEnd == periodEnd)&&(identical(other.amountPaise, amountPaise) || other.amountPaise == amountPaise)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.utr, utr) || other.utr == utr)&&(identical(other.failureReason, failureReason) || other.failureReason == failureReason)&&(identical(other.processedAt, processedAt) || other.processedAt == processedAt));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,id,periodStart,periodEnd,amountPaise,status,createdAt,utr,failureReason,processedAt);
+
+@override
+String toString() {
+  return 'Payout(id: $id, periodStart: $periodStart, periodEnd: $periodEnd, amountPaise: $amountPaise, status: $status, createdAt: $createdAt, utr: $utr, failureReason: $failureReason, processedAt: $processedAt)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$PayoutCopyWith<$Res> implements $PayoutCopyWith<$Res> {
+  factory _$PayoutCopyWith(_Payout value, $Res Function(_Payout) _then) = __$PayoutCopyWithImpl;
+@override @useResult
+$Res call({
+ String id, DateTime periodStart, DateTime periodEnd,@PaiseConverter() Paise amountPaise, String status, DateTime createdAt, String? utr, String? failureReason, DateTime? processedAt
+});
+
+
+
+
+}
+/// @nodoc
+class __$PayoutCopyWithImpl<$Res>
+    implements _$PayoutCopyWith<$Res> {
+  __$PayoutCopyWithImpl(this._self, this._then);
+
+  final _Payout _self;
+  final $Res Function(_Payout) _then;
+
+/// Create a copy of Payout
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? periodStart = null,Object? periodEnd = null,Object? amountPaise = null,Object? status = null,Object? createdAt = null,Object? utr = freezed,Object? failureReason = freezed,Object? processedAt = freezed,}) {
+  return _then(_Payout(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,periodStart: null == periodStart ? _self.periodStart : periodStart // ignore: cast_nullable_to_non_nullable
+as DateTime,periodEnd: null == periodEnd ? _self.periodEnd : periodEnd // ignore: cast_nullable_to_non_nullable
+as DateTime,amountPaise: null == amountPaise ? _self.amountPaise : amountPaise // ignore: cast_nullable_to_non_nullable
+as Paise,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime,utr: freezed == utr ? _self.utr : utr // ignore: cast_nullable_to_non_nullable
+as String?,failureReason: freezed == failureReason ? _self.failureReason : failureReason // ignore: cast_nullable_to_non_nullable
+as String?,processedAt: freezed == processedAt ? _self.processedAt : processedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,
+  ));
+}
+
+
+}
+
+// dart format on

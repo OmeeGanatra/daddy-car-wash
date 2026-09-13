@@ -39,6 +39,11 @@ class JobsScreen extends ConsumerWidget {
         title: const Text('Your jobs'),
         actions: [
           IconButton(
+            icon: const Icon(Icons.account_balance_wallet_outlined),
+            tooltip: 'Earnings',
+            onPressed: () => unawaited(context.push(Routes.earnings)),
+          ),
+          IconButton(
             icon: const Icon(Icons.logout_rounded),
             tooltip: 'Sign out',
             onPressed: () => ref.read(authServiceProvider).signOut(),
