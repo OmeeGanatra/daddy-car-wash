@@ -22,6 +22,7 @@ restrictions rather than by obscurity (D019).
 | `SUPABASE_SERVICE_ROLE_KEY` | Edge Function env, ops server env | any `NEXT_PUBLIC_*` |
 | `SUPABASE_JWT_SECRET` | ops server env | client |
 | `push.scheduler_secret` | `app_config` | source control |
+| `EXOTEL_API_TOKEN` | Edge Function env | anywhere the washer app can reach |
 
 Set the Edge Function ones with:
 
@@ -67,7 +68,7 @@ D041, D043, D079).
 ### 3. Edge Functions
 
 ```bash
-supabase functions deploy razorpay-webhook create-payment-order send-push
+supabase functions deploy razorpay-webhook create-payment-order send-push place-masked-call
 ```
 
 Then point Razorpay's webhook at
@@ -158,6 +159,22 @@ hour. If either has grown, its cron job has stopped:
 ```sql
 select jobname, last_run from cron.job_run_details where jobname like 'dcw-%';
 ```
+
+---
+
+### 7. Masked calling
+
+```bash
+supabase secrets set EXOTEL_SID=… EXOTEL_API_KEY=… EXOTEL_API_TOKEN=… EXOTEL_CALLER_ID=…
+```
+
+Until these are set, `place-masked-call` returns 503 and the washer app says calling is
+unavailable rather than hanging. That is a real state, not a broken one — but the app ships
+with a call button, so it is the last thing to configure before a pilot.
+
+The customer's number is never sent to the washer's device. `washer_job_v` has no phone
+column, the function returns nothing about who was dialled, and a widget test asserts no
+number appears anywhere on the job screen.
 
 ---
 

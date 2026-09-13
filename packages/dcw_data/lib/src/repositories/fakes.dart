@@ -684,6 +684,18 @@ class FakeWasherJobRepository implements WasherJobRepository {
     return const Result.ok(null);
   }
 
+  /// Bookings a call was requested for.
+  final List<String> calls = [];
+
+  @override
+  Future<Result<void>> callCustomer(String bookingId) async {
+    await _settle();
+    final failure = _take();
+    if (failure != null) return Result.err(failure);
+    calls.add(bookingId);
+    return const Result.ok(null);
+  }
+
   @override
   Future<Result<List<JobPhoto>>> photos(String bookingId) async {
     await _settle();

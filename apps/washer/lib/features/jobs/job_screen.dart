@@ -69,6 +69,8 @@ class JobScreen extends ConsumerWidget {
     final ValidationFailure v when v.field == 'code' =>
       'That code is not right. Ask the customer to read it again.',
     final NotFoundFailure _ => 'This job is no longer yours.',
+    final DcwFailure f when f.code == 'unexpected' =>
+      'Could not place the call. Try again, or message support.',
     final ConflictFailure _ =>
       'This job has moved on. Pull down to see where it stands.',
     final DcwFailure f when f.code.startsWith('network') =>
@@ -133,6 +135,24 @@ class _JobBody extends ConsumerWidget {
               _Note(
                 icon: Icons.meeting_room_outlined,
                 text: job.gateAccessNotes!,
+              ),
+            ],
+            if (job.step == JobStep.arrive ||
+                job.step == JobStep.start ||
+                job.step == JobStep.work) ...[
+              const SizedBox(height: DcwSpacing.md),
+              // No number shown, because the app never receives one. The
+              // platform rings both of you.
+              DcwButton(
+                label: 'Call the customer',
+                icon: Icons.phone_outlined,
+                variant: DcwButtonVariant.secondary,
+                isFullWidth: true,
+                onPressed: () => unawaited(
+                  ref
+                      .read(jobControllerProvider.notifier)
+                      .callCustomer(job.bookingId),
+                ),
               ),
             ],
             if (job.customerNotes != null) ...[

@@ -807,3 +807,12 @@ It was found by querying the database as a seeded customer.
 A first name only, because the surname is somebody's and recognising a stranger at your gate does
 not need it. Deliberately not symmetric with `washer_job_v`, which gives the washer no customer name
 at all — only the customer has to recognise someone.
+
+### D100 — Masked calling returns nothing about who was called — 2026-09-13
+**Decision.** `place-masked-call` reads both numbers with the service role, hands them to the
+provider, and responds `{placed: true}`.
+**Reason.** A number the app never receives is one it cannot cache, display, or leak in a
+screenshot — and the washer's job view has no phone column for the same reason. Calling is offered
+only between arrival and completion: before that the washer has nothing to say, and afterwards it is
+contact with a stranger the customer never agreed to. An unconfigured provider returns 503 and the
+app says so, because a spinner that never resolves is worse than a plain no.

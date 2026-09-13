@@ -93,6 +93,25 @@ class JobController extends Notifier<JobControllerState> {
     payload: const {},
   );
 
+  /// Asks the platform to ring both parties.
+  ///
+  /// Returns whether a call is coming, never a number — the app has no
+  /// customer phone number to show, which is the point.
+  Future<bool> callCustomer(String bookingId) async {
+    state = state.copyWith(isSubmitting: true, clearFailure: true);
+    final result = await _repo.callCustomer(bookingId);
+    return result.fold(
+      (_) {
+        state = state.copyWith(isSubmitting: false);
+        return true;
+      },
+      (failure) {
+        state = state.copyWith(isSubmitting: false, failure: failure);
+        return false;
+      },
+    );
+  }
+
   Future<bool> start(String bookingId, String code) =>
       _step(bookingId, () => _repo.startJob(bookingId, code));
 

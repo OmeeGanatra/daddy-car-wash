@@ -50,6 +50,13 @@ abstract interface class WasherJobRepository {
   /// Photographs already recorded against this job.
   Future<Result<List<JobPhoto>>> photos(String bookingId);
 
+  /// Asks the platform to connect this washer to the customer.
+  ///
+  /// Returns nothing about who was called. The washer's app never receives
+  /// the customer's number — that is the whole point, and a number it never
+  /// holds is one it cannot cache, display or leak in a screenshot.
+  Future<Result<void>> callCustomer(String bookingId);
+
   /// Uploads [bytes] and records the photograph against the job.
   ///
   /// Upload and record are one call because a file in storage that no row
@@ -211,6 +218,14 @@ class SupabaseWasherJobRepository implements WasherJobRepository {
         'p_item_id': itemId,
         'p_is_done': isDone,
       },
+    );
+  });
+
+  @override
+  Future<Result<void>> callCustomer(String bookingId) => guard(() async {
+    await _client.functions.invoke(
+      'place-masked-call',
+      body: {'booking_id': bookingId},
     );
   });
 
