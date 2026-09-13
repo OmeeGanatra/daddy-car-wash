@@ -58,6 +58,9 @@ if [[ -d web/ops/node_modules ]]; then
 
   step "Ops console lint"
   (cd web/ops && pnpm lint) || FAILED=1
+
+  step "Ops console tests"
+  (cd web/ops && pnpm test) || FAILED=1
 else
   printf '\n\033[33mSkipping ops console checks: run `pnpm --dir web/ops install` first.\033[0m\n'
 fi

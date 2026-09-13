@@ -1129,3 +1129,20 @@ handlebar. Two URLs rather than one web link for the same reason: a `https://` m
 browser. `geo:` is claimed by whichever maps app the washer already uses, which is the one they
 know. The launcher returns false silently on a phone with nothing registered for the URL, so that
 case is said out loud rather than looking like a dead button.
+
+### D132 — The ops console gets a test suite — 2026-09-14
+**Decision.** Vitest in `web/ops`, node environment, run by `verify.sh` and CI. Covers the session
+and token minting, the middleware guard and its matcher, money and IST formatting, and the request
+clock.
+**Reason.** It was the only surface here with no tests at all — 414 pgTAP assertions, 31 Deno, some
+three hundred Flutter, and zero for the screens that cancel bookings, issue refunds and change
+config. The RPC wrappers are deliberately left alone: they are one line each and the rules they
+call live in Postgres, where `18_ops_actions_test.sql` already exercises them. What was untested and
+worth testing is everything around them — that dev sign-in cannot appear outside the dev flavour,
+that an expired cookie is no session, that the middleware admits every page and skips every static
+asset, and that "today" means the operator's today, which for five and a half hours each evening is
+not UTC's.
+
+A node environment rather than a browser one: everything here is server-side or renders to a string.
+`server-only` is aliased to an empty module for the runner — the guard it provides is a build-time
+check that `next build` still performs in CI.
