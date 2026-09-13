@@ -25,6 +25,15 @@ class PushRegistrar extends Notifier<PushRegistrationState> {
     (ref) => throw StateError('appNameProvider must be overridden'),
   );
 
+  /// The language this device should be pushed in.
+  ///
+  /// Overridden by each app from its own locale controller, and re-read on
+  /// every registration — so changing the language in the app changes the
+  /// language of the next notification without anything else happening.
+  static final Provider<String> localeProvider = Provider<String>(
+    (ref) => 'en',
+  );
+
   @override
   PushRegistrationState build() {
     ref.onDispose(() {
@@ -86,6 +95,7 @@ class PushRegistrar extends Notifier<PushRegistrationState> {
               ? 'ios'
               : 'android',
           app: ref.read(appNameProvider),
+          locale: ref.read(PushRegistrar.localeProvider),
         );
     state = result.fold(
       (_) => state.copyWith(token: token, clearFailure: true),

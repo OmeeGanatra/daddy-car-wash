@@ -108,13 +108,32 @@ export function apnsInterruption(
  * Data values must all be strings — FCM rejects the message otherwise, and it
  * rejects the whole batch rather than the offending key.
  */
+/**
+ * The copy for one device's language, falling back to English.
+ *
+ * A template with no Hindi is sent in English rather than not sent: a missing
+ * translation should degrade to a message the reader can probably follow, not
+ * to silence about their booking.
+ */
+export function copyFor(
+  template: Template,
+  locale: string,
+): { title: string; body: string } {
+  if (locale === "hi" && template.title_hi && template.body_hi) {
+    return { title: template.title_hi, body: template.body_hi };
+  }
+  return { title: template.title_en, body: template.body_en };
+}
+
 export function buildMessage(
   token: string,
   template: Template,
   notification: Notification,
+  locale = "en",
 ): Record<string, unknown> {
-  const title = render(template.title_en, notification.payload);
-  const body = render(template.body_en, notification.payload);
+  const copy = copyFor(template, locale);
+  const title = render(copy.title, notification.payload);
+  const body = render(copy.body, notification.payload);
   const link = renderLink(template.deep_link, notification.payload);
 
   const data: Record<string, string> = {

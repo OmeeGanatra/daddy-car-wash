@@ -9,6 +9,7 @@ import 'package:washer/features/auth/profile_screen.dart';
 import 'package:washer/features/earnings/earnings_screen.dart';
 import 'package:washer/features/jobs/job_screen.dart';
 import 'package:washer/features/jobs/jobs_screen.dart';
+import 'package:washer/features/settings/language_screen.dart';
 import 'package:washer/features/status/status_screen.dart';
 import 'package:washer/router/routes.dart';
 
@@ -67,6 +68,10 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.jobs,
         builder: (context, state) => const JobsScreen(),
+      ),
+      GoRoute(
+        path: Routes.language,
+        builder: (context, state) => const LanguageScreen(),
       ),
       GoRoute(
         path: Routes.earnings,

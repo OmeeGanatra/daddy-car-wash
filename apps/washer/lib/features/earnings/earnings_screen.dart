@@ -3,6 +3,7 @@ import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:washer/src/l10n/app_strings.dart';
 
 /// What the washer has earned, and where it is.
 ///
@@ -14,12 +15,13 @@ class EarningsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppStrings.of(context);
     final earnings = ref.watch(myEarningsProvider);
     final ledger = ref.watch(myLedgerProvider);
     final payouts = ref.watch(myPayoutsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Earnings')),
+      appBar: AppBar(title: Text(s.earningsTitle)),
       body: DcwAsyncView(
         isLoading: earnings.isLoading && earnings.value == null,
         hasError: earnings.hasError && earnings.value == null,
@@ -29,8 +31,8 @@ class EarningsScreen extends ConsumerWidget {
           child: DcwShimmer(height: 180),
         ),
         error: (context) => DcwErrorState(
-          title: 'Could not load your earnings',
-          message: 'Check your connection and try again.',
+          title: s.earningsLoadFailed,
+          message: s.commonTryAgain,
           onRetry: () => ref.invalidate(myEarningsProvider),
         ),
         empty: (context) => const SizedBox.shrink(),
@@ -65,6 +67,7 @@ class _Body extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final colors = context.colors;
 
     // The balance is the latest ledger line, not a sum of this page. Summing
@@ -96,7 +99,7 @@ class _Body extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Your balance',
+                s.earningsBalance,
                 style: context.text.labelSmall.copyWith(
                   color: colors.textSecondary,
                 ),
@@ -109,18 +112,17 @@ class _Body extends StatelessWidget {
               const SizedBox(height: DcwSpacing.md),
               const Divider(height: 1),
               const SizedBox(height: DcwSpacing.md),
-              _Line(label: 'Not yet paid out', value: unpaid),
+              _Line(label: s.earningsUnpaid, value: unpaid),
               if (cashHeld.value > 0) ...[
                 const SizedBox(height: DcwSpacing.xs),
                 _Line(
-                  label: 'Cash you are holding',
+                  label: s.earningsCashHeld,
                   value: cashHeld,
                   isDebit: true,
                 ),
                 const SizedBox(height: DcwSpacing.xs),
                 Text(
-                  'Cash you collected counts against what we owe you. Hand it '
-                  'in and your next payout goes up by the same amount.',
+                  s.earningsCashNote,
                   style: context.text.bodySmall.copyWith(
                     color: colors.textSecondary,
                   ),
@@ -132,18 +134,18 @@ class _Body extends StatelessWidget {
         const SizedBox(height: DcwSpacing.xl),
 
         if (payouts.isNotEmpty) ...[
-          Text('Payments to you', style: context.text.headingSmall),
+          Text(s.earningsPayouts, style: context.text.headingSmall),
           const SizedBox(height: DcwSpacing.sm),
           for (final payout in payouts) _PayoutRow(payout: payout),
           const SizedBox(height: DcwSpacing.xl),
         ],
 
-        Text('Job by job', style: context.text.headingSmall),
+        Text(s.earningsJobByJob, style: context.text.headingSmall),
         const SizedBox(height: DcwSpacing.sm),
         if (earnings.isEmpty)
-          const DcwEmptyState(
-            title: 'Nothing yet',
-            message: 'Finish a job and it appears here.',
+          DcwEmptyState(
+            title: s.earningsEmptyTitle,
+            message: s.earningsEmptyBody,
             icon: Icons.receipt_long_outlined,
           )
         else
@@ -161,6 +163,7 @@ class _EarningRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final colors = context.colors;
 
     return Container(
@@ -192,26 +195,26 @@ class _EarningRow extends StatelessWidget {
           ),
           if (earning.hasDeductions) ...[
             const SizedBox(height: DcwSpacing.sm),
-            _Deduction(label: 'Job value', value: earning.grossPaise),
+            _Deduction(label: s.earningsJobValue, value: earning.grossPaise),
             _Deduction(
-              label: 'Platform commission',
+              label: s.earningsCommission,
               value: earning.commissionPaise,
               isDebit: true,
             ),
             _Deduction(
-              label: 'GST on commission',
+              label: s.earningsGstOnCommission,
               value: earning.gstOnCommissionPaise,
               isDebit: true,
             ),
             // Named in full. "TCS" alone means nothing; the section it comes
             // from is what a washer's accountant will ask for.
             _Deduction(
-              label: 'TCS (GST §52)',
+              label: s.earningsTcs,
               value: earning.tcsPaise,
               isDebit: true,
             ),
             _Deduction(
-              label: 'TDS (income tax §194-O)',
+              label: s.earningsTds,
               value: earning.tds194oPaise,
               isDebit: true,
             ),
@@ -219,7 +222,7 @@ class _EarningRow extends StatelessWidget {
           if (earning.isPaid) ...[
             const SizedBox(height: DcwSpacing.xs),
             Text(
-              'Paid out',
+              s.earningsPaidOut,
               style: context.text.labelSmall.copyWith(color: colors.success),
             ),
           ],
@@ -274,6 +277,7 @@ class _PayoutRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final colors = context.colors;
     final start = Ist.toIst(payout.periodStart);
     final end = Ist.toIst(payout.periodEnd);
@@ -310,7 +314,7 @@ class _PayoutRow extends StatelessWidget {
                 // it" is a question only a UTR answers.
                 if (payout.utr != null)
                   Text(
-                    'Ref ${payout.utr}',
+                    s.earningsRef(payout.utr!),
                     style: context.text.mono.copyWith(
                       color: colors.textDisabled,
                     ),

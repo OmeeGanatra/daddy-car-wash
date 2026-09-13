@@ -6,7 +6,7 @@
 -- consent question, not a courtesy.
 
 begin;
-select plan(25);
+select plan(29);
 
 insert into profiles (id, firebase_uid, phone, full_name, role) values
   ('f1000000-0000-4000-8000-000000000001', 'fb_ntf_cust_000000000', '+919876500301', 'Asha', 'customer'),
@@ -235,9 +235,9 @@ select is(app.inside_quiet_hours('2026-09-13T03:00:00Z'::timestamptz), false,
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"fb_ntf_cust_000000000","role":"authenticated"}';
-select public.register_device_token('tok-abc', 'ios', 'customer');
+select public.register_device_token('tok-abc', 'ios', 'customer', 'en');
 set local request.jwt.claims = '{"sub":"fb_ntf_w1_00000000000","role":"authenticated"}';
-select public.register_device_token('tok-abc', 'ios', 'washer');
+select public.register_device_token('tok-abc', 'ios', 'washer', 'en');
 reset role;
 
 select is(
@@ -245,6 +245,53 @@ select is(
   'f1000000-0000-4000-8000-000000000011'::uuid,
   'a handset signed into a second account moves with it — keying on the user '
   'would leave the previous owner receiving this device''s notifications');
+
+-- ===========================================================================
+-- Language
+-- ===========================================================================
+
+select is(
+  (select count(*)::integer from notification_templates
+    where is_transactional and category <> 'admin' and title_hi is null),
+  0, 'every message a customer or washer can receive has Hindi copy — an '
+  'English push to a Hindi phone is a message that does not arrive');
+
+-- Title AND body. The first version of this test checked only the title and
+-- passed while eight bodies used entirely different variables — which would
+-- have shipped as Hindi notifications with blanks where the amount should be.
+select is(
+  (select count(*)::integer from notification_templates
+    where title_hi is not null
+      and coalesce((select string_agg(m[1], ',' order by m[1])
+                      from regexp_matches(title_en || ' ' || body_en,
+                                          '\{\{(\w+)\}\}', 'g') m), '-')
+        is distinct from
+          coalesce((select string_agg(m[1], ',' order by m[1])
+                      from regexp_matches(title_hi || ' ' || body_hi,
+                                          '\{\{(\w+)\}\}', 'g') m), '-')),
+  0,
+  'and both languages use exactly the same placeholders — the sender '
+  'substitutes before it knows which language it is sending, so a variable '
+  'named differently in one renders as an empty gap in the other');
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"fb_ntf_cust_000000000","role":"authenticated"}';
+select public.register_device_token('tok-hi', 'android', 'customer', 'hi');
+reset role;
+
+select is(
+  (select locale from device_tokens where token = 'tok-hi'),
+  'hi', 'a device registers the language it is being read in');
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"fb_ntf_cust_000000000","role":"authenticated"}';
+select public.register_device_token('tok-odd', 'android', 'customer', 'ta');
+reset role;
+
+select is(
+  (select locale from device_tokens where token = 'tok-odd'),
+  'en', 'and a language we do not have falls back rather than refusing the '
+  'registration, which would cost the device every notification');
 
 select * from finish();
 rollback;

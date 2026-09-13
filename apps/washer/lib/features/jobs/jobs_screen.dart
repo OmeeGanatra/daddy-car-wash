@@ -11,6 +11,7 @@ import 'package:washer/features/jobs/offer_card.dart';
 import 'package:washer/features/notifications/notification_prompt.dart';
 import 'package:washer/features/outbox/outbox_banner.dart';
 import 'package:washer/router/routes.dart';
+import 'package:washer/src/l10n/app_strings.dart';
 
 /// The washer's home: live offers first, then today's work.
 class JobsScreen extends ConsumerWidget {
@@ -18,6 +19,7 @@ class JobsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppStrings.of(context);
     final colors = context.colors;
     final profile = ref.watch(myProfileProvider).value;
     final washer = ref.watch(myWasherProfileProvider).value;
@@ -30,22 +32,31 @@ class JobsScreen extends ConsumerWidget {
       if (failure != null && failure != previous?.failure) {
         ScaffoldMessenger.of(context)
           ..clearSnackBars()
-          ..showSnackBar(SnackBar(content: Text(_offerError(failure))));
+          ..showSnackBar(
+            SnackBar(
+              content: Text(_offerError(AppStrings.of(context), failure)),
+            ),
+          );
       }
     });
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Your jobs'),
+        title: Text(s.jobsTitle),
         actions: [
           IconButton(
+            icon: const Icon(Icons.translate_rounded),
+            tooltip: s.languageTitle,
+            onPressed: () => unawaited(context.push(Routes.language)),
+          ),
+          IconButton(
             icon: const Icon(Icons.account_balance_wallet_outlined),
-            tooltip: 'Earnings',
+            tooltip: s.jobsEarnings,
             onPressed: () => unawaited(context.push(Routes.earnings)),
           ),
           IconButton(
             icon: const Icon(Icons.logout_rounded),
-            tooltip: 'Sign out',
+            tooltip: s.jobsSignOut,
             onPressed: () => ref.read(authServiceProvider).signOut(),
           ),
         ],
@@ -66,8 +77,12 @@ class JobsScreen extends ConsumerWidget {
             if (washer != null) ...[
               const SizedBox(height: DcwSpacing.xs),
               Text(
-                '${washer.jobsCompleted} jobs completed'
-                '${washer.ratingAvg == null ? '' : ' · ${washer.ratingAvg} ★'}',
+                washer.ratingAvg == null
+                    ? s.jobsStats(washer.jobsCompleted)
+                    : s.jobsStatsRated(
+                        washer.jobsCompleted,
+                        washer.ratingAvg.toString(),
+                      ),
                 style: context.text.bodyMedium.copyWith(
                   color: colors.textSecondary,
                 ),
@@ -112,13 +127,12 @@ class JobsScreen extends ConsumerWidget {
     );
   }
 
-  String _offerError(DcwFailure failure) => switch (failure) {
-    final NotFoundFailure _ => 'That job has already gone to someone else.',
+  String _offerError(AppStrings s, DcwFailure failure) => switch (failure) {
+    final NotFoundFailure _ => s.jobsOfferTaken,
     final ConflictFailure c when c.code == 'conflict.washer_unavailable' =>
-      'You already have a job at that time.',
-    final DcwFailure f when f.code.startsWith('network') =>
-      'No connection. Check your network and try again.',
-    _ => 'Something went wrong. Pull down to refresh.',
+      s.jobsAlreadyBusy,
+    final DcwFailure f when f.code.startsWith('network') => s.commonOffline,
+    _ => s.jobsGenericError,
   };
 }
 
@@ -130,6 +144,7 @@ class _JobsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final list = (jobs.value ?? const <WasherJob>[])
         .where((job) => job.step != JobStep.done)
         .toList();
@@ -142,9 +157,9 @@ class _JobsSection extends StatelessWidget {
       // contradiction, so the empty state defers to the offer above it.
       return hasOffers
           ? const SizedBox.shrink()
-          : const DcwEmptyState(
-              title: 'No jobs right now',
-              message: 'Offers will appear here when work is nearby.',
+          : DcwEmptyState(
+              title: s.jobsEmptyTitle,
+              message: s.jobsEmptyBody,
               icon: Icons.local_car_wash_outlined,
             );
     }
@@ -152,7 +167,7 @@ class _JobsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Your work', style: context.text.headingSmall),
+        Text(s.jobsYourWork, style: context.text.headingSmall),
         const SizedBox(height: DcwSpacing.md),
         for (final job in list) ...[
           _JobRow(job: job),
@@ -171,11 +186,7 @@ class _JobRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final start = Ist.toIst(job.scheduledStart);
-    final hour12 = start.hour % 12 == 0 ? 12 : start.hour % 12;
-    final time =
-        '$hour12:${start.minute.toString().padLeft(2, '0')} '
-        '${start.hour < 12 ? 'AM' : 'PM'}';
+    final time = context.timeOf(job.scheduledStart);
 
     return Material(
       color: colors.surfaceRaised,

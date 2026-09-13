@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:washer/router/routes.dart';
+import 'package:washer/src/l10n/app_strings.dart';
 
 /// Step one: the phone number.
 class PhoneScreen extends ConsumerStatefulWidget {
@@ -39,21 +40,19 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final colors = context.colors;
     final state = ref.watch(authControllerProvider);
     final failure = state.failure;
 
     // A rate-limit refusal says when, not just no.
     final errorText = switch (failure) {
-      final ValidationFailure v when v.field == 'phone' =>
-        'Enter a valid Indian mobile number',
+      final ValidationFailure v when v.field == 'phone' => s.authPhoneInvalid,
       final AuthFailure a when a.code == 'auth.rate_limited' =>
         a.retryAfter == null
-            ? 'Too many attempts. Try again shortly.'
-            : 'Too many attempts. Try again in '
-                  '${a.retryAfter!.inSeconds}s.',
-      final DcwFailure f when f.code.startsWith('network') =>
-        'No connection. Check your network and try again.',
+            ? s.authPhoneRateLimited
+            : s.authPhoneRateLimitedIn(a.retryAfter!.inSeconds),
+      final DcwFailure f when f.code.startsWith('network') => s.commonOffline,
       _ => _localError,
     };
 
@@ -74,19 +73,19 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                     children: [
                       const SizedBox(height: DcwSpacing.huge),
                       Text(
-                        'Sign in to work',
+                        s.authPhoneTitle,
                         style: context.text.headingLarge,
                       ),
                       const SizedBox(height: DcwSpacing.sm),
                       Text(
-                        'Use the number your area manager registered for you.',
+                        s.authPhoneSubtitle,
                         style: context.text.bodyMedium.copyWith(
                           color: colors.textSecondary,
                         ),
                       ),
                       const SizedBox(height: DcwSpacing.xxxl),
                       DcwTextField(
-                        label: 'Mobile number',
+                        label: s.authPhoneLabel,
                         controller: _controller,
                         hint: '98765 43210',
                         keyboardType: TextInputType.phone,
@@ -112,7 +111,7 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                 ),
               ),
               DcwButton(
-                label: 'Send code',
+                label: s.authPhoneSend,
                 onPressed: _submit,
                 size: DcwButtonSize.lg,
                 isFullWidth: true,
@@ -120,7 +119,7 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
               ),
               const SizedBox(height: DcwSpacing.lg),
               Text(
-                'By continuing you agree to the Washer Partner Terms.',
+                s.authPhoneTerms,
                 style: context.text.labelSmall.copyWith(
                   color: colors.textSecondary,
                 ),

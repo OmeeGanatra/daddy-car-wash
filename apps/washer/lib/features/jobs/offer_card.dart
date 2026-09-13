@@ -1,7 +1,7 @@
-import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:washer/src/l10n/app_strings.dart';
 
 /// A live offer, with the time left to answer it.
 ///
@@ -28,9 +28,9 @@ class OfferCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final colors = context.colors;
     final job = offer.job;
-    final start = Ist.toIst(job.scheduledStart);
 
     return Container(
       padding: const EdgeInsets.all(DcwSpacing.lg),
@@ -50,7 +50,7 @@ class OfferCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'New job',
+                      s.offerNew,
                       style: context.text.labelSmall.copyWith(
                         color: colors.brand,
                       ),
@@ -78,12 +78,14 @@ class OfferCard extends StatelessWidget {
           ),
           _Row(
             icon: Icons.schedule_rounded,
-            label: '${_timeLabel(start)} · ${job.durationMinutes} min',
+            label:
+                '${context.timeOf(job.scheduledStart)} · '
+                '${job.durationMinutes} min',
           ),
           if (job.cashToCollect.value > 0)
             _Row(
               icon: Icons.payments_outlined,
-              label: 'Collect ${DcwMoney.format(job.cashToCollect)} in cash',
+              label: s.offerCollectCash(DcwMoney.format(job.cashToCollect)),
               emphasis: true,
             ),
           const SizedBox(height: DcwSpacing.lg),
@@ -91,7 +93,7 @@ class OfferCard extends StatelessWidget {
             children: [
               Expanded(
                 child: DcwButton(
-                  label: 'Decline',
+                  label: s.offerDecline,
                   onPressed: isBusy ? null : onDecline,
                   variant: DcwButtonVariant.ghost,
                 ),
@@ -100,7 +102,7 @@ class OfferCard extends StatelessWidget {
               Expanded(
                 flex: 2,
                 child: DcwButton(
-                  label: 'Accept',
+                  label: s.offerAccept,
                   onPressed: isBusy ? null : onAccept,
                   isLoading: isBusy,
                 ),
@@ -110,12 +112,6 @@ class OfferCard extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  String _timeLabel(DateTime ist) {
-    final hour12 = ist.hour % 12 == 0 ? 12 : ist.hour % 12;
-    return '$hour12:${ist.minute.toString().padLeft(2, '0')} '
-        '${ist.hour < 12 ? 'AM' : 'PM'}';
   }
 }
 

@@ -1,5 +1,5 @@
 import 'dart:async';
-
+import 'dart:ui';
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:flutter/material.dart';
@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:washer/app.dart';
 import 'package:washer/features/outbox/device_outbox_store.dart';
 import 'package:washer/features/outbox/outbox_controller.dart';
+import 'package:washer/features/settings/locale_controller.dart';
 
 /// Starts the washer app for a given [flavor].
 Future<void> bootstrap(DcwFlavor flavor) async {
@@ -70,6 +71,14 @@ Future<void> _run(DcwFlavor flavor) async {
         // one. Both apps ship the same package; a token under the wrong
         // name sends a customer their washer's notifications.
         PushRegistrar.appNameProvider.overrideWithValue('washer'),
+        // The language this device is pushed in follows the language it is
+        // read in. Re-registered on every token, so changing it in the app
+        // changes the next notification.
+        PushRegistrar.localeProvider.overrideWith(
+          (ref) =>
+              ref.watch(localeProvider)?.languageCode ??
+              PlatformDispatcher.instance.locale.languageCode,
+        ),
         outboxStoreProvider.overrideWith((ref) async => outboxStore),
       ],
       child: const WasherApp(),

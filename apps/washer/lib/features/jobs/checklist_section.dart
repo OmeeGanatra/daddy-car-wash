@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:washer/features/jobs/job_controller.dart';
 import 'package:washer/features/outbox/pending_work.dart';
+import 'package:washer/src/l10n/app_strings.dart';
 
 /// What this job requires, as the customer was promised it.
 ///
@@ -19,6 +20,7 @@ class ChecklistSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppStrings.of(context);
     final items = ref.watch(jobChecklistProvider(bookingId));
     final colors = context.colors;
 
@@ -42,10 +44,10 @@ class ChecklistSection extends ConsumerWidget {
       children: [
         Row(
           children: [
-            Text('Checklist', style: context.text.headingSmall),
+            Text(s.checklistTitle, style: context.text.headingSmall),
             const Spacer(),
             Text(
-              '$done of ${list.length}',
+              s.checklistProgress(done, list.length),
               style: context.text.bodySmall.copyWith(
                 color: colors.textSecondary,
               ),
@@ -72,7 +74,7 @@ class ChecklistSection extends ConsumerWidget {
             subtitle: item.isMandatory
                 ? null
                 : Text(
-                    'Optional',
+                    s.checklistOptional,
                     style: context.text.labelSmall.copyWith(
                       color: colors.textSecondary,
                     ),

@@ -816,3 +816,41 @@ screenshot — and the washer's job view has no phone column for the same reason
 only between arrival and completion: before that the washer has nothing to say, and afterwards it is
 contact with a stranger the customer never agreed to. An unconfigured provider returns 503 and the
 app says so, because a spinner that never resolves is worse than a plain no.
+
+### D101 — Each app carries its own catalogue; the design system carries a third — 2026-09-13
+**Decision.** `apps/customer`, `apps/washer` and `packages/dcw_ui` each have `app_en.arb` /
+`app_hi.arb` pairs.
+**Reason.** Not duplication: a customer and a washer are different audiences, and the same failure
+means different things to each. The design system needs its own because a vehicle class spelled
+inside `DcwVehicleCard` cannot be translated by the app rendering it — which is why
+`VehicleClass.label` now takes a `BuildContext`. A getter returning English would have looked
+correct at every call site.
+
+### D102 — A static const cannot know what language it is in — 2026-09-13
+**Decision.** The support categories, the tracking timeline's steps and the onboarding slides all
+became methods taking the catalogue. The onboarding page *count* stayed a constant.
+**Reason.** Anything holding a sentence has to be built per locale. Anything holding a number does
+not, and making it a method would have meant the paging logic needed a catalogue to know where the
+end is.
+
+### D103 — Times are formatted by intl, not by hand — 2026-09-13
+**Decision.** `context.timeOf()` in `dcw_ui` wraps `DateFormat.jm` with the reader's locale and IST.
+**Reason.** Five screens hand-rolled `'$hour12:$minute ${hour < 12 ? 'AM' : 'PM'}'`. That is correct
+in English and wrong everywhere else — Hindi writes पूर्वाह्न and अपराह्न, and the order of the
+parts is not guaranteed either. intl already knows this per locale.
+
+### D104 — Push language is a property of the device, not the account — 2026-09-13
+**Decision.** `device_tokens.locale`, re-sent on every registration.
+**Reason.** A household where one phone is Hindi and another English should get each in its own
+language, and a washer handed a company phone should not have somebody else's choice follow them
+onto it. Because it is re-sent on every token, changing the language in the app changes the language
+of the next notification with nothing else happening.
+
+### D105 — Both languages must use identical placeholders, and a test asserts it — 2026-09-13
+**Decision.** A pgTAP test compares the `{{variable}}` sets of `title_en || body_en` against
+`title_hi || body_hi` across every template.
+**Reason.** The sender substitutes before it knows which language it is sending. The first draft of
+the Hindi copy invented its own variables in ten templates — `{{address_label}}` where the English
+said `{{distance}}` — which would have shipped Hindi notifications with blanks where the amount
+should be. The first version of the test checked only the title and passed while eight bodies were
+still wrong; it now checks both.

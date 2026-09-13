@@ -3,6 +3,7 @@ import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:washer/src/l10n/app_strings.dart';
 
 /// Step three: the name, for someone who has authenticated but not registered.
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -27,9 +28,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   Future<void> _save() async {
+    final s = AppStrings.of(context);
     final name = Validators.fullName(_nameController.text);
     if (name.isErr) {
-      setState(() => _nameError = 'Please enter your name');
+      setState(() => _nameError = s.profileNameRequired);
       return;
     }
 
@@ -38,7 +40,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       // Tapping Continue must never appear to do nothing. If the session has
       // gone, say so rather than leaving the user pressing a dead button.
       setState(
-        () => _generalError = 'Your session expired. Please sign in again.',
+        () => _generalError = s.profileSessionExpired,
       );
       return;
     }
@@ -69,14 +71,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       (_) => ref.invalidate(myProfileProvider),
       (failure) => setState(
         () => _generalError = failure.code.startsWith('network')
-            ? 'No connection. Check your network and try again.'
-            : 'Could not save your details. Please try again.',
+            ? s.commonOffline
+            : s.profileSaveFailed,
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final colors = context.colors;
     // Watched, not merely read in _save: a cold read of a StreamProvider
     // returns loading, and the screen would then treat a live session as
@@ -96,31 +99,31 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const SizedBox(height: DcwSpacing.huge),
-                      Text('Your details', style: context.text.headingLarge),
+                      Text(s.profileTitle, style: context.text.headingLarge),
                       const SizedBox(height: DcwSpacing.sm),
                       Text(
-                        'Customers see your name when you are assigned a job.',
+                        s.profileSubtitle,
                         style: context.text.bodyMedium.copyWith(
                           color: colors.textSecondary,
                         ),
                       ),
                       const SizedBox(height: DcwSpacing.xxxl),
                       DcwTextField(
-                        label: 'Your name',
+                        label: s.profileNameLabel,
                         controller: _nameController,
-                        hint: 'Asha Menon',
+                        hint: s.profileNameHint,
                         autofocus: true,
                         textInputAction: TextInputAction.next,
                         errorText: _nameError,
                         autofillHints: const [AutofillHints.name],
                       ),
                       DcwTextField(
-                        label: 'Email (optional)',
+                        label: s.profileEmailLabel,
                         controller: _emailController,
                         hint: 'asha@example.com',
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.done,
-                        helperText: 'For invoices and receipts.',
+                        helperText: s.profileEmailHelper,
                         autofillHints: const [AutofillHints.email],
                         onSubmitted: (_) => _save(),
                       ),
@@ -138,7 +141,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ),
               ),
               DcwButton(
-                label: 'Continue',
+                label: s.commonContinue,
                 onPressed: _save,
                 size: DcwButtonSize.lg,
                 isFullWidth: true,

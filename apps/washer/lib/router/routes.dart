@@ -14,6 +14,7 @@ abstract final class Routes {
   static const job = '/job';
 
   static const earnings = '/earnings';
+  static const language = '/settings/language';
 
   static const Set<String> publicRoutes = {phone, otp};
 }

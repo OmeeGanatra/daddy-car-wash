@@ -3,7 +3,9 @@ import 'package:dcw_ui/dcw_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:washer/features/settings/locale_controller.dart';
 import 'package:washer/router/app_router.dart';
+import 'package:washer/src/l10n/app_strings.dart';
 
 /// Root of the washer app.
 class WasherApp extends ConsumerWidget {
@@ -13,6 +15,7 @@ class WasherApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final config = ref.watch(configProvider);
     final router = ref.watch(routerProvider);
+    final locale = ref.watch(localeProvider);
 
     // Held here rather than in a screen: a tapped notification can arrive
     // while any screen is on top, including none at all during a cold start,
@@ -31,7 +34,10 @@ class WasherApp extends ConsumerWidget {
       darkTheme: DcwTheme.dark(),
       routerConfig: router,
       debugShowCheckedModeBanner: false,
+      locale: locale,
       localizationsDelegates: const [
+        AppStrings.delegate,
+        DcwStrings.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,

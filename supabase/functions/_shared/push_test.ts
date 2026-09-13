@@ -3,6 +3,7 @@ import {
   androidPriority,
   apnsInterruption,
   buildMessage,
+  copyFor,
   isDeadToken,
   render,
   renderLink,
@@ -110,4 +111,51 @@ Deno.test("only unregistered tokens are treated as dead", () => {
   assertEquals(isDeadToken(503), false);
   assertEquals(isDeadToken(500, "INTERNAL"), false);
   assertEquals(isDeadToken(429, "QUOTA_EXCEEDED"), false);
+});
+
+Deno.test("a Hindi device gets the Hindi copy", () => {
+  const bilingual: Template = {
+    ...template,
+    title_hi: "{{washer_name}} रास्ते में हैं",
+    body_hi: "लगभग {{eta_minutes}} मिनट दूर।",
+  };
+  const message = buildMessage("tok", bilingual, notification, "hi") as {
+    notification: { title: string; body: string };
+  };
+  assertEquals(message.notification.title, "Ravi रास्ते में हैं");
+  assertEquals(message.notification.body, "लगभग 12 मिनट दूर।");
+});
+
+Deno.test("an English device gets English from the same template", () => {
+  const bilingual: Template = {
+    ...template,
+    title_hi: "{{washer_name}} रास्ते में हैं",
+    body_hi: "लगभग {{eta_minutes}} मिनट दूर।",
+  };
+  const message = buildMessage("tok", bilingual, notification, "en") as {
+    notification: { title: string };
+  };
+  assertEquals(message.notification.title, "Ravi is on the way");
+});
+
+Deno.test("a template with no Hindi falls back rather than going silent", () => {
+  // A missing translation should degrade to a message the reader can probably
+  // follow, not to silence about their booking.
+  const message = buildMessage("tok", template, notification, "hi") as {
+    notification: { title: string };
+  };
+  assertEquals(message.notification.title, "Ravi is on the way");
+});
+
+Deno.test("placeholders are identical in both languages", () => {
+  // The sender substitutes before it knows which language it is sending, so a
+  // variable renamed in one would render as an empty gap in the other.
+  const hindi = copyFor(
+    { ...template, title_hi: "{{washer_name}} रास्ते में हैं", body_hi: "{{eta_minutes}} मिनट" },
+    "hi",
+  );
+  const names = (text: string) =>
+    [...text.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort();
+  assertEquals(names(hindi.title), names(template.title_en));
+  assertEquals(names(hindi.body), names(template.body_en));
 });

@@ -23,4 +23,5 @@ export 'src/tokens/dcw_labels.dart';
 export 'src/tokens/dcw_money.dart';
 export 'src/tokens/dcw_motion.dart';
 export 'src/tokens/dcw_spacing.dart';
+export 'src/tokens/dcw_time.dart';
 export 'src/tokens/dcw_typography.dart';

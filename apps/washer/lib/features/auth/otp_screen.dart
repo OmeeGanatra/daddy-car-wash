@@ -4,6 +4,7 @@ import 'package:dcw_ui/dcw_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:washer/src/l10n/app_strings.dart';
 
 /// Step two: the code.
 class OtpScreen extends ConsumerStatefulWidget {
@@ -38,22 +39,20 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final colors = context.colors;
     final state = ref.watch(authControllerProvider);
     final controller = ref.read(authControllerProvider.notifier);
 
     final errorText = switch (state.failure) {
       final AuthFailure a when a.code == 'auth.otp_invalid' =>
-        'That code is not right. '
-            '${controller.remainingAttempts} attempts left.',
-      final AuthFailure a when a.code == 'auth.otp_expired' =>
-        'That code has expired. Request a new one.',
+        s.authOtpWrongWithAttempts(controller.remainingAttempts),
+      final AuthFailure a when a.code == 'auth.otp_expired' => s.authOtpExpired,
       final AuthFailure a when a.code == 'auth.rate_limited' =>
         a.retryAfter == null
-            ? 'Please wait before requesting another code.'
-            : 'Another code in ${a.retryAfter!.inSeconds}s.',
-      final DcwFailure f when f.code.startsWith('network') =>
-        'No connection. Check your network.',
+            ? s.authOtpWait
+            : s.authOtpAnotherIn(a.retryAfter!.inSeconds),
+      final DcwFailure f when f.code.startsWith('network') => s.authOtpOffline,
       _ => null,
     };
 
@@ -72,7 +71,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Enter the code', style: context.text.headingLarge),
+              Text(s.authOtpTitle, style: context.text.headingLarge),
               const SizedBox(height: DcwSpacing.sm),
               Text(
                 'Sent to ${state.phone ?? 'your number'}.',
@@ -93,7 +92,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
               const SizedBox(height: DcwSpacing.lg),
               Align(
                 child: DcwButton(
-                  label: 'Resend code',
+                  label: s.authOtpResend,
                   onPressed: state.isBusy ? null : _resend,
                   variant: DcwButtonVariant.ghost,
                   size: DcwButtonSize.sm,

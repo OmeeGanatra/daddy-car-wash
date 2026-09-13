@@ -10,6 +10,7 @@ import 'package:washer/features/jobs/job_controller.dart';
 import 'package:washer/features/jobs/location_broadcaster.dart';
 import 'package:washer/features/jobs/photo_section.dart';
 import 'package:washer/features/outbox/pending_work.dart';
+import 'package:washer/src/l10n/app_strings.dart';
 
 /// One job, from setting out to handing the keys back.
 ///
@@ -24,6 +25,7 @@ class JobScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppStrings.of(context);
     final job = ref.watch(washerJobProvider(bookingId));
     final controller = ref.watch(jobControllerProvider);
 
@@ -32,7 +34,11 @@ class JobScreen extends ConsumerWidget {
       if (failure != null && failure != previous?.failure) {
         ScaffoldMessenger.of(context)
           ..clearSnackBars()
-          ..showSnackBar(SnackBar(content: Text(_errorText(failure))));
+          ..showSnackBar(
+            SnackBar(
+              content: Text(_errorText(AppStrings.of(context), failure)),
+            ),
+          );
       }
     });
 
@@ -52,8 +58,8 @@ class JobScreen extends ConsumerWidget {
           child: DcwShimmer(height: 200),
         ),
         error: (context) => DcwErrorState(
-          title: 'Could not load this job',
-          message: 'Check your connection and try again.',
+          title: s.jobLoadFailed,
+          message: s.commonTryAgain,
           onRetry: () => ref.invalidate(washerJobProvider(bookingId)),
         ),
         empty: (context) => const SizedBox.shrink(),
@@ -65,17 +71,13 @@ class JobScreen extends ConsumerWidget {
     );
   }
 
-  String _errorText(DcwFailure failure) => switch (failure) {
-    final ValidationFailure v when v.field == 'code' =>
-      'That code is not right. Ask the customer to read it again.',
-    final NotFoundFailure _ => 'This job is no longer yours.',
-    final DcwFailure f when f.code == 'unexpected' =>
-      'Could not place the call. Try again, or message support.',
-    final ConflictFailure _ =>
-      'This job has moved on. Pull down to see where it stands.',
-    final DcwFailure f when f.code.startsWith('network') =>
-      'No connection. Your last action did not go through.',
-    _ => 'Something went wrong.',
+  String _errorText(AppStrings s, DcwFailure failure) => switch (failure) {
+    final ValidationFailure v when v.field == 'code' => s.jobWrongCode,
+    final NotFoundFailure _ => s.jobNotYours,
+    final DcwFailure f when f.code == 'unexpected' => s.jobCallFailed,
+    final ConflictFailure _ => s.jobMovedOn,
+    final DcwFailure f when f.code.startsWith('network') => s.jobOfflineAction,
+    _ => s.jobGenericError,
   };
 }
 
@@ -87,6 +89,7 @@ class _JobBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppStrings.of(context);
     final colors = context.colors;
 
     return ListView(
@@ -120,7 +123,7 @@ class _JobBody extends ConsumerWidget {
             if (!job.hasFullAddress) ...[
               const SizedBox(height: DcwSpacing.xs),
               Text(
-                'The full address appears when you set out.',
+                s.jobAddressLater,
                 style: context.text.bodySmall.copyWith(
                   color: colors.textSecondary,
                 ),
@@ -144,7 +147,7 @@ class _JobBody extends ConsumerWidget {
               // No number shown, because the app never receives one. The
               // platform rings both of you.
               DcwButton(
-                label: 'Call the customer',
+                label: s.jobCallCustomer,
                 icon: Icons.phone_outlined,
                 variant: DcwButtonVariant.secondary,
                 isFullWidth: true,
@@ -176,8 +179,9 @@ class _JobBody extends ConsumerWidget {
                     const SizedBox(width: DcwSpacing.sm),
                     Expanded(
                       child: Text(
-                        'Collect ${DcwMoney.format(job.cashToCollect)} '
-                        'in cash before you leave',
+                        s.jobCollectCashBefore(
+                          DcwMoney.format(job.cashToCollect),
+                        ),
                         style: context.text.bodyMedium.copyWith(
                           color: colors.warning,
                         ),
@@ -218,12 +222,13 @@ class _Action extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppStrings.of(context);
     final controller = ref.read(jobControllerProvider.notifier);
 
     switch (job.step) {
       case JobStep.travel:
         return DcwButton(
-          label: 'I am on my way',
+          label: s.jobDepart,
           icon: Icons.navigation_rounded,
           isFullWidth: true,
           isLoading: isSubmitting,
@@ -234,7 +239,7 @@ class _Action extends ConsumerWidget {
 
       case JobStep.arrive:
         return DcwButton(
-          label: 'I have arrived',
+          label: s.jobArrive,
           icon: Icons.place_rounded,
           isFullWidth: true,
           isLoading: isSubmitting,
@@ -245,9 +250,9 @@ class _Action extends ConsumerWidget {
 
       case JobStep.start:
         return _CodeAction(
-          title: 'Ask for the start code',
-          hint: 'The customer has a 6-digit code in their app.',
-          label: 'Start the wash',
+          title: s.jobAskStartCode,
+          hint: s.jobAskStartCodeHint,
+          label: s.jobStart,
           job: job,
           onSubmit: (code) => controller.start(job.bookingId, code),
           isSubmitting: isSubmitting,
@@ -255,9 +260,9 @@ class _Action extends ConsumerWidget {
 
       case JobStep.work:
         return _CodeAction(
-          title: 'Ask for the completion code',
-          hint: 'Show the customer the car, then ask for their code.',
-          label: 'Finish the job',
+          title: s.jobAskEndCode,
+          hint: s.jobAskEndCodeHint,
+          label: s.jobFinish,
           job: job,
           onSubmit: (code) => controller.complete(job.bookingId, code),
           isSubmitting: isSubmitting,
@@ -269,7 +274,7 @@ class _Action extends ConsumerWidget {
           children: [
             Icon(Icons.check_circle_rounded, color: context.colors.success),
             const SizedBox(width: DcwSpacing.sm),
-            Text('Job complete', style: context.text.bodyLarge),
+            Text(s.jobComplete, style: context.text.bodyLarge),
           ],
         );
     }
@@ -492,6 +497,7 @@ class _SharingBanner extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppStrings.of(context);
     final broadcast = ref.watch(locationBroadcastProvider(bookingId)).value;
     final colors = context.colors;
 
@@ -518,10 +524,7 @@ class _SharingBanner extends ConsumerWidget {
             const SizedBox(width: DcwSpacing.sm),
             Expanded(
               child: Text(
-                denied
-                    ? 'The customer cannot see you. Turn on location for this '
-                          'app so they know you are coming.'
-                    : 'The customer can see you on the way.',
+                denied ? s.jobSharingOff : s.jobSharingOn,
                 style: context.text.bodySmall.copyWith(
                   color: denied ? colors.warning : colors.textSecondary,
                 ),

@@ -1,6 +1,7 @@
 import 'dart:async';
-
+import 'dart:ui';
 import 'package:customer/app.dart';
+import 'package:customer/features/settings/locale_controller.dart';
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:flutter/material.dart';
@@ -69,6 +70,14 @@ Future<void> _run(DcwFlavor flavor) async {
         // one. Both apps ship the same package; a token under the wrong
         // name sends a customer their washer's notifications.
         PushRegistrar.appNameProvider.overrideWithValue('customer'),
+        // The language this device is pushed in follows the language it is
+        // read in. Re-registered on every token, so changing it in the app
+        // changes the next notification.
+        PushRegistrar.localeProvider.overrideWith(
+          (ref) =>
+              ref.watch(localeProvider)?.languageCode ??
+              PlatformDispatcher.instance.locale.languageCode,
+        ),
       ],
       child: const CustomerApp(),
     ),

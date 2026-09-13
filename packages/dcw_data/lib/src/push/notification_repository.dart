@@ -13,6 +13,7 @@ class SupabaseNotificationRepository implements NotificationRepository {
     required String token,
     required String platform,
     required String app,
+    required String locale,
   }) => guard(() async {
     await _client.rpc<void>(
       'register_device_token',
@@ -20,6 +21,7 @@ class SupabaseNotificationRepository implements NotificationRepository {
         'p_token': token,
         'p_platform': platform,
         'p_app': app,
+        'p_locale': locale,
       },
     );
   });
@@ -50,6 +52,10 @@ class SupabaseNotificationRepository implements NotificationRepository {
 /// Records calls instead of making them.
 class FakeNotificationRepository implements NotificationRepository {
   final List<String> registeredTokens = [];
+
+  /// The language each registration carried, so a test can assert the push
+  /// would arrive in the language the app is showing.
+  final List<String> registeredLocales = [];
   final List<String> opened = [];
   bool? marketingEnabled;
 
@@ -66,10 +72,12 @@ class FakeNotificationRepository implements NotificationRepository {
     required String token,
     required String platform,
     required String app,
+    required String locale,
   }) async {
     final failure = _take();
     if (failure != null) return Result.err(failure);
     registeredTokens.add(token);
+    registeredLocales.add(locale);
     return const Result.ok(null);
   }
 

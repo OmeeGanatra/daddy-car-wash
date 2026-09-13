@@ -4,6 +4,7 @@ import 'package:dcw_ui/dcw_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:washer/features/outbox/outbox_controller.dart';
+import 'package:washer/src/l10n/app_strings.dart';
 
 /// Says plainly when work has not reached the server.
 ///
@@ -16,6 +17,7 @@ class OutboxBanner extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppStrings.of(context);
     final summary = ref.watch(outboxProvider);
     if (summary.isClear) return const SizedBox.shrink();
 
@@ -41,11 +43,11 @@ class OutboxBanner extends ConsumerWidget {
             const SizedBox(width: DcwSpacing.sm),
             Expanded(
               child: Text(
+                // The catalogue handles singular and plural, including the
+                // fact that Hindi does not pluralise the way English does.
                 isDead
-                    ? '${summary.dead} ${_things(summary.dead)} could not be '
-                          'uploaded. Tell your supervisor.'
-                    : '${summary.pending} ${_things(summary.pending)} waiting '
-                          'to upload. They will send when you have signal.',
+                    ? s.outboxDead(summary.dead)
+                    : s.outboxWaiting(summary.pending),
                 style: context.text.bodySmall.copyWith(
                   color: isDead ? colors.danger : colors.warning,
                 ),
@@ -55,13 +57,11 @@ class OutboxBanner extends ConsumerWidget {
               TextButton(
                 onPressed: () =>
                     unawaited(ref.read(outboxProvider.notifier).flush()),
-                child: const Text('Retry'),
+                child: Text(s.outboxRetry),
               ),
           ],
         ),
       ),
     );
   }
-
-  String _things(int count) => count == 1 ? 'change' : 'changes';
 }

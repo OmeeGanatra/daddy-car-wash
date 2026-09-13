@@ -4,6 +4,7 @@ import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:washer/src/l10n/app_strings.dart';
 
 /// Asks for notification permission, with the reason attached.
 ///
@@ -16,6 +17,7 @@ class NotificationPrompt extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppStrings.of(context);
     final registration = ref.watch(pushRegistrarProvider);
     final colors = context.colors;
 
@@ -33,18 +35,17 @@ class NotificationPrompt extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Do not miss a job', style: context.text.headingSmall),
+            Text(s.notifyPromptTitle, style: context.text.headingSmall),
             const SizedBox(height: DcwSpacing.xs),
             Text(
-              'Offers last 45 seconds. Without notifications you will only see '
-              'them if the app is already open.',
+              s.notifyPromptBody,
               style: context.text.bodySmall.copyWith(
                 color: colors.textSecondary,
               ),
             ),
             const SizedBox(height: DcwSpacing.md),
             DcwButton(
-              label: 'Turn on notifications',
+              label: s.notifyPromptAction,
               icon: Icons.notifications_active_outlined,
               isFullWidth: true,
               onPressed: () => unawaited(

@@ -82,14 +82,19 @@ Deno.serve(async (req) => {
 
   const { data: tokenRows } = await supabase
     .from("device_tokens")
-    .select("user_id, token")
+    .select("user_id, token, locale")
     .eq("is_valid", true)
     .in("user_id", [...new Set(queued.map((n) => n.user_id as string))]);
 
-  const tokensByUser = new Map<string, string[]>();
+  // Each device carries its own language, so one person's Hindi phone and
+  // English tablet both get something they can read.
+  const tokensByUser = new Map<string, { token: string; locale: string }[]>();
   for (const row of tokenRows ?? []) {
     const list = tokensByUser.get(row.user_id as string) ?? [];
-    list.push(row.token as string);
+    list.push({
+      token: row.token as string,
+      locale: (row.locale as string) ?? "en",
+    });
     tokensByUser.set(row.user_id as string, list);
   }
 
@@ -141,7 +146,7 @@ Deno.serve(async (req) => {
     let anyDelivered = false;
     let lastError: string | null = null;
 
-    for (const token of tokens) {
+    for (const device of tokens) {
       const response = await fetch(
         `https://fcm.googleapis.com/v1/projects/${projectId}/messages:send`,
         {
@@ -151,7 +156,12 @@ Deno.serve(async (req) => {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            message: buildMessage(token, template, notification),
+            message: buildMessage(
+              device.token,
+              template,
+              notification,
+              device.locale,
+            ),
           }),
         },
       );
@@ -164,7 +174,7 @@ Deno.serve(async (req) => {
       const body = await response.json().catch(() => ({}));
       const code = body?.error?.details?.[0]?.errorCode ?? body?.error?.status;
       lastError = `${response.status} ${code ?? "unknown"}`;
-      if (isDeadToken(response.status, code)) deadTokens.push(token);
+      if (isDeadToken(response.status, code)) deadTokens.push(device.token);
       log("warn", "push_failed", {
         notification_id: notification.id,
         status: response.status,

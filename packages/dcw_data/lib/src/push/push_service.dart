@@ -121,6 +121,7 @@ abstract interface class NotificationRepository {
     required String token,
     required String platform,
     required String app,
+    required String locale,
   });
 
   /// Records that the user opened one, so open rates are measured rather than

@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:washer/features/jobs/camera_source.dart';
 import 'package:washer/features/jobs/job_controller.dart';
 import 'package:washer/features/outbox/pending_work.dart';
+import 'package:washer/src/l10n/app_strings.dart';
 
 /// The four photographs required at one end of the job.
 ///
@@ -33,6 +34,7 @@ class PhotoSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppStrings.of(context);
     final photos = ref.watch(jobPhotosProvider(bookingId));
     final colors = context.colors;
     final uploaded = {
@@ -50,12 +52,12 @@ class PhotoSection extends ConsumerWidget {
         Row(
           children: [
             Text(
-              phase == PhotoPhase.before ? 'Before photos' : 'After photos',
+              phase == PhotoPhase.before ? s.photosBefore : s.photosAfter,
               style: context.text.headingSmall,
             ),
             const Spacer(),
             Text(
-              '${taken.length} of ${_angles.length}',
+              s.photosProgress(taken.length, _angles.length),
               style: context.text.bodySmall.copyWith(
                 color: colors.textSecondary,
               ),
