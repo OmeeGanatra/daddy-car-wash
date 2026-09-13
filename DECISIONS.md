@@ -768,3 +768,28 @@ snapshotted on the booking.
 still live: ops raising a zone's surge would otherwise let anyone already holding a booking there
 move within it at the old price. When surge becomes time-varying, the same comparison closes the
 original hole without changing.
+
+### D095 — A ticket and its first message are one transaction — 2026-09-13
+**Decision.** `open_ticket` inserts both, or neither.
+**Reason.** A ticket row with no message in it is something nobody can answer and nobody can
+close — it sits in the queue looking like work. Two round trips from a client is exactly how one
+gets created.
+
+### D096 — A customer replying reopens a resolved ticket — 2026-09-13
+**Decision.** `reply_to_ticket` sets the status back to `open` and clears `resolved_at`.
+**Reason.** Leaving it resolved because somebody clicked resolve first is how a complaint gets
+lost. The `resolved_at` clearing was found by the table's own check constraint, which is what that
+constraint is for — a reopened ticket that still carried a resolution date would have counted as
+resolved in every report.
+
+### D097 — A ticket about a live job is urgent without anyone triaging it — 2026-09-13
+**Decision.** `open_ticket` sets `urgent` when the booking is `washer_en_route`, `washer_arrived`
+or `in_progress`.
+**Reason.** Somebody is standing next to a car, waiting. Triage by hand loses the hour that
+matters, and it is the one case where the right priority is derivable rather than a judgement.
+
+### D098 — Closing a ticket is separate from resolving it, and confirmed — 2026-09-13
+**Decision.** The console offers both, and closing asks first.
+**Reason.** A closed ticket cannot be replied to, so the customer's only way back is to open a new
+one and explain themselves again. That is occasionally right and never something to do by
+misclicking.

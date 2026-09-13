@@ -16,6 +16,7 @@ abstract final class Routes {
   static const addresses = '/addresses';
   static const addAddress = '/addresses/add';
   static const notificationSettings = '/settings/notifications';
+  static const support = '/help';
 
   /// Routes reachable without being signed in.
   static const Set<String> publicRoutes = {onboarding, phone, otp};

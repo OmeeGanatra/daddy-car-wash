@@ -99,6 +99,14 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: DcwSpacing.xxxl),
                 DcwButton(
+                  label: 'Help',
+                  onPressed: () => context.push(Routes.support),
+                  variant: DcwButtonVariant.ghost,
+                  icon: Icons.support_agent_rounded,
+                  isFullWidth: true,
+                ),
+                const SizedBox(height: DcwSpacing.sm),
+                DcwButton(
                   label: 'Notifications',
                   onPressed: () => context.push(Routes.notificationSettings),
                   variant: DcwButtonVariant.ghost,

@@ -119,7 +119,11 @@ export default async function SupportPage({
           <tbody>
             {tickets.map((ticket) => (
               <tr key={ticket.id}>
-                <Td>{ticket.subject}</Td>
+                <Td>
+                  <RowLink href={`/support/${ticket.id}`}>
+                    {ticket.subject}
+                  </RowLink>
+                </Td>
                 <Td>
                   <Status value={ticket.priority} />
                 </Td>

@@ -878,4 +878,575 @@ as DateTime?,
 
 }
 
+
+/// @nodoc
+mixin _$SupportTicket {
+
+ String get id; String get subject; String get status; String get priority; String get category; DateTime get createdAt; DateTime get updatedAt; String? get bookingId; String? get bookingCode; List<TicketMessage> get messages;
+/// Create a copy of SupportTicket
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SupportTicketCopyWith<SupportTicket> get copyWith => _$SupportTicketCopyWithImpl<SupportTicket>(this as SupportTicket, _$identity);
+
+  /// Serializes this SupportTicket to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SupportTicket&&(identical(other.id, id) || other.id == id)&&(identical(other.subject, subject) || other.subject == subject)&&(identical(other.status, status) || other.status == status)&&(identical(other.priority, priority) || other.priority == priority)&&(identical(other.category, category) || other.category == category)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.bookingId, bookingId) || other.bookingId == bookingId)&&(identical(other.bookingCode, bookingCode) || other.bookingCode == bookingCode)&&const DeepCollectionEquality().equals(other.messages, messages));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,id,subject,status,priority,category,createdAt,updatedAt,bookingId,bookingCode,const DeepCollectionEquality().hash(messages));
+
+@override
+String toString() {
+  return 'SupportTicket(id: $id, subject: $subject, status: $status, priority: $priority, category: $category, createdAt: $createdAt, updatedAt: $updatedAt, bookingId: $bookingId, bookingCode: $bookingCode, messages: $messages)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SupportTicketCopyWith<$Res>  {
+  factory $SupportTicketCopyWith(SupportTicket value, $Res Function(SupportTicket) _then) = _$SupportTicketCopyWithImpl;
+@useResult
+$Res call({
+ String id, String subject, String status, String priority, String category, DateTime createdAt, DateTime updatedAt, String? bookingId, String? bookingCode, List<TicketMessage> messages
+});
+
+
+
+
+}
+/// @nodoc
+class _$SupportTicketCopyWithImpl<$Res>
+    implements $SupportTicketCopyWith<$Res> {
+  _$SupportTicketCopyWithImpl(this._self, this._then);
+
+  final SupportTicket _self;
+  final $Res Function(SupportTicket) _then;
+
+/// Create a copy of SupportTicket
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? subject = null,Object? status = null,Object? priority = null,Object? category = null,Object? createdAt = null,Object? updatedAt = null,Object? bookingId = freezed,Object? bookingCode = freezed,Object? messages = null,}) {
+  return _then(_self.copyWith(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,subject: null == subject ? _self.subject : subject // ignore: cast_nullable_to_non_nullable
+as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as String,priority: null == priority ? _self.priority : priority // ignore: cast_nullable_to_non_nullable
+as String,category: null == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
+as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime,bookingId: freezed == bookingId ? _self.bookingId : bookingId // ignore: cast_nullable_to_non_nullable
+as String?,bookingCode: freezed == bookingCode ? _self.bookingCode : bookingCode // ignore: cast_nullable_to_non_nullable
+as String?,messages: null == messages ? _self.messages : messages // ignore: cast_nullable_to_non_nullable
+as List<TicketMessage>,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [SupportTicket].
+extension SupportTicketPatterns on SupportTicket {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SupportTicket value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _SupportTicket() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SupportTicket value)  $default,){
+final _that = this;
+switch (_that) {
+case _SupportTicket():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SupportTicket value)?  $default,){
+final _that = this;
+switch (_that) {
+case _SupportTicket() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String subject,  String status,  String priority,  String category,  DateTime createdAt,  DateTime updatedAt,  String? bookingId,  String? bookingCode,  List<TicketMessage> messages)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _SupportTicket() when $default != null:
+return $default(_that.id,_that.subject,_that.status,_that.priority,_that.category,_that.createdAt,_that.updatedAt,_that.bookingId,_that.bookingCode,_that.messages);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String subject,  String status,  String priority,  String category,  DateTime createdAt,  DateTime updatedAt,  String? bookingId,  String? bookingCode,  List<TicketMessage> messages)  $default,) {final _that = this;
+switch (_that) {
+case _SupportTicket():
+return $default(_that.id,_that.subject,_that.status,_that.priority,_that.category,_that.createdAt,_that.updatedAt,_that.bookingId,_that.bookingCode,_that.messages);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String subject,  String status,  String priority,  String category,  DateTime createdAt,  DateTime updatedAt,  String? bookingId,  String? bookingCode,  List<TicketMessage> messages)?  $default,) {final _that = this;
+switch (_that) {
+case _SupportTicket() when $default != null:
+return $default(_that.id,_that.subject,_that.status,_that.priority,_that.category,_that.createdAt,_that.updatedAt,_that.bookingId,_that.bookingCode,_that.messages);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _SupportTicket extends SupportTicket {
+  const _SupportTicket({required this.id, required this.subject, required this.status, required this.priority, required this.category, required this.createdAt, required this.updatedAt, this.bookingId, this.bookingCode, final  List<TicketMessage> messages = const <TicketMessage>[]}): _messages = messages,super._();
+  factory _SupportTicket.fromJson(Map<String, dynamic> json) => _$SupportTicketFromJson(json);
+
+@override final  String id;
+@override final  String subject;
+@override final  String status;
+@override final  String priority;
+@override final  String category;
+@override final  DateTime createdAt;
+@override final  DateTime updatedAt;
+@override final  String? bookingId;
+@override final  String? bookingCode;
+ final  List<TicketMessage> _messages;
+@override@JsonKey() List<TicketMessage> get messages {
+  if (_messages is EqualUnmodifiableListView) return _messages;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_messages);
+}
+
+
+/// Create a copy of SupportTicket
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SupportTicketCopyWith<_SupportTicket> get copyWith => __$SupportTicketCopyWithImpl<_SupportTicket>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$SupportTicketToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SupportTicket&&(identical(other.id, id) || other.id == id)&&(identical(other.subject, subject) || other.subject == subject)&&(identical(other.status, status) || other.status == status)&&(identical(other.priority, priority) || other.priority == priority)&&(identical(other.category, category) || other.category == category)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.bookingId, bookingId) || other.bookingId == bookingId)&&(identical(other.bookingCode, bookingCode) || other.bookingCode == bookingCode)&&const DeepCollectionEquality().equals(other._messages, _messages));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,id,subject,status,priority,category,createdAt,updatedAt,bookingId,bookingCode,const DeepCollectionEquality().hash(_messages));
+
+@override
+String toString() {
+  return 'SupportTicket(id: $id, subject: $subject, status: $status, priority: $priority, category: $category, createdAt: $createdAt, updatedAt: $updatedAt, bookingId: $bookingId, bookingCode: $bookingCode, messages: $messages)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$SupportTicketCopyWith<$Res> implements $SupportTicketCopyWith<$Res> {
+  factory _$SupportTicketCopyWith(_SupportTicket value, $Res Function(_SupportTicket) _then) = __$SupportTicketCopyWithImpl;
+@override @useResult
+$Res call({
+ String id, String subject, String status, String priority, String category, DateTime createdAt, DateTime updatedAt, String? bookingId, String? bookingCode, List<TicketMessage> messages
+});
+
+
+
+
+}
+/// @nodoc
+class __$SupportTicketCopyWithImpl<$Res>
+    implements _$SupportTicketCopyWith<$Res> {
+  __$SupportTicketCopyWithImpl(this._self, this._then);
+
+  final _SupportTicket _self;
+  final $Res Function(_SupportTicket) _then;
+
+/// Create a copy of SupportTicket
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? subject = null,Object? status = null,Object? priority = null,Object? category = null,Object? createdAt = null,Object? updatedAt = null,Object? bookingId = freezed,Object? bookingCode = freezed,Object? messages = null,}) {
+  return _then(_SupportTicket(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,subject: null == subject ? _self.subject : subject // ignore: cast_nullable_to_non_nullable
+as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as String,priority: null == priority ? _self.priority : priority // ignore: cast_nullable_to_non_nullable
+as String,category: null == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
+as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime,bookingId: freezed == bookingId ? _self.bookingId : bookingId // ignore: cast_nullable_to_non_nullable
+as String?,bookingCode: freezed == bookingCode ? _self.bookingCode : bookingCode // ignore: cast_nullable_to_non_nullable
+as String?,messages: null == messages ? _self._messages : messages // ignore: cast_nullable_to_non_nullable
+as List<TicketMessage>,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$TicketMessage {
+
+ String get id; String get senderId; String get body; DateTime get createdAt; String? get senderName;
+/// Create a copy of TicketMessage
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$TicketMessageCopyWith<TicketMessage> get copyWith => _$TicketMessageCopyWithImpl<TicketMessage>(this as TicketMessage, _$identity);
+
+  /// Serializes this TicketMessage to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TicketMessage&&(identical(other.id, id) || other.id == id)&&(identical(other.senderId, senderId) || other.senderId == senderId)&&(identical(other.body, body) || other.body == body)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.senderName, senderName) || other.senderName == senderName));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,id,senderId,body,createdAt,senderName);
+
+@override
+String toString() {
+  return 'TicketMessage(id: $id, senderId: $senderId, body: $body, createdAt: $createdAt, senderName: $senderName)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $TicketMessageCopyWith<$Res>  {
+  factory $TicketMessageCopyWith(TicketMessage value, $Res Function(TicketMessage) _then) = _$TicketMessageCopyWithImpl;
+@useResult
+$Res call({
+ String id, String senderId, String body, DateTime createdAt, String? senderName
+});
+
+
+
+
+}
+/// @nodoc
+class _$TicketMessageCopyWithImpl<$Res>
+    implements $TicketMessageCopyWith<$Res> {
+  _$TicketMessageCopyWithImpl(this._self, this._then);
+
+  final TicketMessage _self;
+  final $Res Function(TicketMessage) _then;
+
+/// Create a copy of TicketMessage
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? senderId = null,Object? body = null,Object? createdAt = null,Object? senderName = freezed,}) {
+  return _then(_self.copyWith(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,senderId: null == senderId ? _self.senderId : senderId // ignore: cast_nullable_to_non_nullable
+as String,body: null == body ? _self.body : body // ignore: cast_nullable_to_non_nullable
+as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime,senderName: freezed == senderName ? _self.senderName : senderName // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [TicketMessage].
+extension TicketMessagePatterns on TicketMessage {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _TicketMessage value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _TicketMessage() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _TicketMessage value)  $default,){
+final _that = this;
+switch (_that) {
+case _TicketMessage():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _TicketMessage value)?  $default,){
+final _that = this;
+switch (_that) {
+case _TicketMessage() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String senderId,  String body,  DateTime createdAt,  String? senderName)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _TicketMessage() when $default != null:
+return $default(_that.id,_that.senderId,_that.body,_that.createdAt,_that.senderName);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String senderId,  String body,  DateTime createdAt,  String? senderName)  $default,) {final _that = this;
+switch (_that) {
+case _TicketMessage():
+return $default(_that.id,_that.senderId,_that.body,_that.createdAt,_that.senderName);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String senderId,  String body,  DateTime createdAt,  String? senderName)?  $default,) {final _that = this;
+switch (_that) {
+case _TicketMessage() when $default != null:
+return $default(_that.id,_that.senderId,_that.body,_that.createdAt,_that.senderName);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _TicketMessage implements TicketMessage {
+  const _TicketMessage({required this.id, required this.senderId, required this.body, required this.createdAt, this.senderName});
+  factory _TicketMessage.fromJson(Map<String, dynamic> json) => _$TicketMessageFromJson(json);
+
+@override final  String id;
+@override final  String senderId;
+@override final  String body;
+@override final  DateTime createdAt;
+@override final  String? senderName;
+
+/// Create a copy of TicketMessage
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$TicketMessageCopyWith<_TicketMessage> get copyWith => __$TicketMessageCopyWithImpl<_TicketMessage>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$TicketMessageToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TicketMessage&&(identical(other.id, id) || other.id == id)&&(identical(other.senderId, senderId) || other.senderId == senderId)&&(identical(other.body, body) || other.body == body)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.senderName, senderName) || other.senderName == senderName));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,id,senderId,body,createdAt,senderName);
+
+@override
+String toString() {
+  return 'TicketMessage(id: $id, senderId: $senderId, body: $body, createdAt: $createdAt, senderName: $senderName)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$TicketMessageCopyWith<$Res> implements $TicketMessageCopyWith<$Res> {
+  factory _$TicketMessageCopyWith(_TicketMessage value, $Res Function(_TicketMessage) _then) = __$TicketMessageCopyWithImpl;
+@override @useResult
+$Res call({
+ String id, String senderId, String body, DateTime createdAt, String? senderName
+});
+
+
+
+
+}
+/// @nodoc
+class __$TicketMessageCopyWithImpl<$Res>
+    implements _$TicketMessageCopyWith<$Res> {
+  __$TicketMessageCopyWithImpl(this._self, this._then);
+
+  final _TicketMessage _self;
+  final $Res Function(_TicketMessage) _then;
+
+/// Create a copy of TicketMessage
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? senderId = null,Object? body = null,Object? createdAt = null,Object? senderName = freezed,}) {
+  return _then(_TicketMessage(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,senderId: null == senderId ? _self.senderId : senderId // ignore: cast_nullable_to_non_nullable
+as String,body: null == body ? _self.body : body // ignore: cast_nullable_to_non_nullable
+as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime,senderName: freezed == senderName ? _self.senderName : senderName // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
 // dart format on

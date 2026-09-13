@@ -98,3 +98,25 @@ export async function setConfig(
   }
   return call("ops_set_config", { p_key: key, p_value: parsed }, "/config");
 }
+
+export async function replyToTicket(
+  ticketId: string,
+  body: string,
+): Promise<ActionResult> {
+  return call(
+    "reply_to_ticket",
+    { p_ticket_id: ticketId, p_body: body },
+    `/support/${ticketId}`,
+  );
+}
+
+export async function resolveTicket(
+  ticketId: string,
+  status: string,
+): Promise<ActionResult> {
+  return call(
+    "ops_resolve_ticket",
+    { p_ticket_id: ticketId, p_status: status },
+    `/support/${ticketId}`,
+  );
+}

@@ -29,6 +29,7 @@ export 'src/repositories/earnings_repository.dart';
 export 'src/repositories/error_mapping.dart';
 export 'src/repositories/fakes.dart';
 export 'src/repositories/profile_repository.dart';
+export 'src/repositories/support_repository.dart';
 export 'src/repositories/vehicle_repository.dart';
 export 'src/repositories/washer_job_repository.dart';
 export 'src/repositories/washer_repository.dart';

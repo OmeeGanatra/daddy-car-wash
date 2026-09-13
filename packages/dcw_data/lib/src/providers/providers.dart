@@ -15,6 +15,7 @@ import 'package:dcw_data/src/repositories/address_repository.dart';
 import 'package:dcw_data/src/repositories/booking_repository.dart';
 import 'package:dcw_data/src/repositories/earnings_repository.dart';
 import 'package:dcw_data/src/repositories/profile_repository.dart';
+import 'package:dcw_data/src/repositories/support_repository.dart';
 import 'package:dcw_data/src/repositories/vehicle_repository.dart';
 import 'package:dcw_data/src/repositories/washer_job_repository.dart';
 import 'package:dcw_data/src/repositories/washer_repository.dart';
@@ -232,6 +233,23 @@ final NotifierProvider<PushRegistrar, PushRegistrationState>
 pushRegistrarProvider = NotifierProvider<PushRegistrar, PushRegistrationState>(
   PushRegistrar.new,
 );
+
+// ---------------------------------------------------------------------------
+// Support
+// ---------------------------------------------------------------------------
+
+final Provider<SupportRepository> supportRepositoryProvider =
+    Provider<SupportRepository>(
+      (ref) => SupabaseSupportRepository(ref.watch(supabaseClientProvider)),
+    );
+
+/// This user's support conversations.
+final FutureProvider<List<SupportTicket>> myTicketsProvider =
+    FutureProvider<List<SupportTicket>>((ref) async {
+      ref.watch(authStateProvider);
+      final result = await ref.watch(supportRepositoryProvider).myTickets();
+      return result.fold((tickets) => tickets, (failure) => throw failure);
+    });
 
 // ---------------------------------------------------------------------------
 // Earnings

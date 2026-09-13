@@ -108,3 +108,53 @@ Map<String, dynamic> _$PayoutToJson(_Payout instance) => <String, dynamic>{
   'failure_reason': ?instance.failureReason,
   'processed_at': ?instance.processedAt?.toIso8601String(),
 };
+
+_SupportTicket _$SupportTicketFromJson(Map<String, dynamic> json) =>
+    _SupportTicket(
+      id: json['id'] as String,
+      subject: json['subject'] as String,
+      status: json['status'] as String,
+      priority: json['priority'] as String,
+      category: json['category'] as String,
+      createdAt: DateTime.parse(json['created_at'] as String),
+      updatedAt: DateTime.parse(json['updated_at'] as String),
+      bookingId: json['booking_id'] as String?,
+      bookingCode: json['booking_code'] as String?,
+      messages:
+          (json['messages'] as List<dynamic>?)
+              ?.map((e) => TicketMessage.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const <TicketMessage>[],
+    );
+
+Map<String, dynamic> _$SupportTicketToJson(_SupportTicket instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'subject': instance.subject,
+      'status': instance.status,
+      'priority': instance.priority,
+      'category': instance.category,
+      'created_at': instance.createdAt.toIso8601String(),
+      'updated_at': instance.updatedAt.toIso8601String(),
+      'booking_id': ?instance.bookingId,
+      'booking_code': ?instance.bookingCode,
+      'messages': instance.messages,
+    };
+
+_TicketMessage _$TicketMessageFromJson(Map<String, dynamic> json) =>
+    _TicketMessage(
+      id: json['id'] as String,
+      senderId: json['sender_id'] as String,
+      body: json['body'] as String,
+      createdAt: DateTime.parse(json['created_at'] as String),
+      senderName: json['sender_name'] as String?,
+    );
+
+Map<String, dynamic> _$TicketMessageToJson(_TicketMessage instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'sender_id': instance.senderId,
+      'body': instance.body,
+      'created_at': instance.createdAt.toIso8601String(),
+      'sender_name': ?instance.senderName,
+    };

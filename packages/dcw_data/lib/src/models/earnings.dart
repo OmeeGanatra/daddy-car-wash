@@ -116,3 +116,51 @@ abstract class Payout with _$Payout {
     _ => status,
   };
 }
+
+/// A support conversation.
+@freezed
+abstract class SupportTicket with _$SupportTicket {
+  const factory SupportTicket({
+    required String id,
+    required String subject,
+    required String status,
+    required String priority,
+    required String category,
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    String? bookingId,
+    String? bookingCode,
+    @Default(<TicketMessage>[]) List<TicketMessage> messages,
+  }) = _SupportTicket;
+
+  const SupportTicket._();
+
+  factory SupportTicket.fromJson(Map<String, dynamic> json) =>
+      _$SupportTicketFromJson(json);
+
+  bool get isOpen => status == 'open' || status == 'pending';
+  bool get isClosed => status == 'closed';
+
+  String get statusLabel => switch (status) {
+    'open' => 'Open',
+    'pending' => 'We have replied',
+    'resolved' => 'Resolved',
+    'closed' => 'Closed',
+    _ => status,
+  };
+}
+
+/// One message in a ticket.
+@freezed
+abstract class TicketMessage with _$TicketMessage {
+  const factory TicketMessage({
+    required String id,
+    required String senderId,
+    required String body,
+    required DateTime createdAt,
+    String? senderName,
+  }) = _TicketMessage;
+
+  factory TicketMessage.fromJson(Map<String, dynamic> json) =>
+      _$TicketMessageFromJson(json);
+}
