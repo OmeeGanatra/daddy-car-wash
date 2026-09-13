@@ -9,6 +9,7 @@ export 'src/booking/booking_status.dart';
 export 'src/booking/cancellation_policy.dart';
 export 'src/config/flavor.dart';
 export 'src/enums/domain_enums.dart';
+export 'src/money/basis_points.dart';
 export 'src/money/paise.dart';
 export 'src/result/failure.dart';
 export 'src/result/result.dart';

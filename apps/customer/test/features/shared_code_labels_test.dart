@@ -148,7 +148,7 @@ void main() {
 
     test('the GST line carries one percent sign', () {
       forEachLanguage((tag, s) {
-        final line = s.gstAt(quote.gstRatePercent);
+        final line = s.gstAt(BasisPoints.asPercent(quote.gstRateBps));
         expect(line, contains('18'), reason: tag);
         expect('%'.allMatches(line), hasLength(1), reason: tag);
       });
@@ -156,7 +156,9 @@ void main() {
 
     test('the surge caption carries one multiplier sign', () {
       forEachLanguage((tag, s) {
-        final caption = s.surgeAtPeak(quote.surgeMultiplier);
+        final caption = s.surgeAtPeak(
+          BasisPoints.asMultiplier(quote.surgeMultiplierBps),
+        );
         expect(caption, contains('1.5'), reason: tag);
         expect('x'.allMatches(caption), hasLength(1), reason: tag);
       });
@@ -164,15 +166,21 @@ void main() {
 
     test('reads as a customer expects in English', () {
       final s = catalogues['en']!;
-      expect(s.gstAt(quote.gstRatePercent), 'GST @18%');
-      expect(s.surgeAtPeak(quote.surgeMultiplier), '1.5x peak');
+      expect(s.gstAt(BasisPoints.asPercent(quote.gstRateBps)), 'GST @18%');
+      expect(
+        s.surgeAtPeak(BasisPoints.asMultiplier(quote.surgeMultiplierBps)),
+        '1.5x peak',
+      );
     });
 
     test('the word beside the multiplier is translated', () {
-      // "peak" was hardcoded English inside the screen until this test's
-      // catalogue key existed.
+      // "peak" was hardcoded English inside the review step, and the booking
+      // detail screen left it off entirely, so the same charge read two ways.
       final hi = catalogues['hi']!;
-      expect(hi.surgeAtPeak(quote.surgeMultiplier), isNot(contains('peak')));
+      expect(
+        hi.surgeAtPeak(BasisPoints.asMultiplier(quote.surgeMultiplierBps)),
+        isNot(contains('peak')),
+      );
     });
   });
 

@@ -235,23 +235,6 @@ void main() {
       ).copyWith(totalPaise: const Paise(999999));
       expect(quote.reconciles, isFalse);
     });
-
-    test('surge and GST rates carry no punctuation of their own', () {
-      final quote = quoteWith(
-        base: 59900,
-        addons: 0,
-        travel: 9900,
-        surge: 34900,
-        discount: 0,
-        gst: 18846,
-        roundOff: 54,
-      );
-      // Bare numbers. The "x" and the "%" belong to the catalogue, which is
-      // the only place a translator can move them.
-      expect(quote.surgeMultiplier, '1.5');
-      expect(quote.gstRatePercent, '18');
-      expect(quote.isSurging, isTrue);
-    });
   });
 
   group('BookingSlot', () {

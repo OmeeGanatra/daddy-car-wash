@@ -1160,9 +1160,10 @@ unexercised. Bikes stay out of the seed deliberately: only two seeded washers ha
 fleet of unassignable bike bookings would read as a dispatch bug.
 
 ### D134 — The catalogue owns the symbol, not just the sentence — 2026-09-14
-**Decision.** `Quote.gstLabel`/`surgeLabel` returned `"18%"` and `"1.5x"`; they now return `"18"` and
-`"1.5"`, and the ARB entries `gstAt` and the new `surgeAtPeak` carry the `%`, the `x` and the word
-`peak`. The tests assert the finished string rather than the two halves.
+**Decision.** `BasisPoints.asPercent`/`asMultiplier` in `dcw_core` render a rate as `"18"` and a
+multiplier as `"1.5"`, and the ARB entries `gstAt` and the new `surgeAtPeak` carry the `%`, the `x`
+and the word `peak`. `Quote.gstLabel`/`surgeLabel`, which returned `"18%"` and `"1.5x"`, are gone.
+The tests assert the finished string rather than the two halves.
 **Reason.** D116 and D117 moved sentences out of shared models and stopped there, so a symbol looked
 like formatting rather than copy and stayed. The result was on the last screen before payment: the
 template says `GST @{rate}%` and the model handed it `18%`, so the customer read **GST @18%%**. The
@@ -1170,5 +1171,11 @@ booking detail screen passed a bare rate and rendered correctly, which is the te
 key rendering two ways means the key does not own its own punctuation. `dcw_no_copy_in_shared_code`
 does not catch this and should not be stretched to: `'$x%'` is indistinguishable from legitimate
 interpolation at the AST level. The guard is the test asserting the composed output, because each
-half was individually defensible. Moving the surge multiplier the same way gave `peak` somewhere to
-live; it had been an English word compiled into the screen, unreachable from the Hindi catalogue.
+half was individually defensible.
+
+The formatting sits in `dcw_core` beside `scaleBps` and `surgeUplift` rather than on the models
+because `Quote` and `Booking` hold the same two `_bps` fields and render the same two lines, and
+putting a getter on each would have duplicated the arithmetic and the mistake. Confirming a booking
+on device is what showed why: the review step said `1.5x peak` and the detail screen for the very
+same booking said `1.5x`, because each had built its own caption. The surge caption is also where
+`peak` had been an English word compiled into a screen, unreachable from the Hindi catalogue.

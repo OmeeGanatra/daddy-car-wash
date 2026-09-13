@@ -64,15 +64,6 @@ abstract class Quote with _$Quote {
   bool get hasTravelFee => travelFeePaise.isPositive;
   bool get hasRoundOff => roundOffPaise.isPositive;
 
-  /// The GST rate as a bare number, "18".
-  ///
-  /// The catalogue supplies the "%". A symbol carried in a model is a symbol
-  /// the translation cannot move and the next caller duplicates.
-  String get gstRatePercent => (gstRateBps / 100).toStringAsFixed(0);
-
-  /// The surge multiplier as a bare number, "1.5". See [gstRatePercent].
-  String get surgeMultiplier => (surgeMultiplierBps / 10000).toStringAsFixed(1);
-
   /// Recomputes the total from the parts, for the assertion that the rendered
   /// breakdown adds up to the figure the customer is asked to pay.
   bool get reconciles {

@@ -70,8 +70,9 @@ class BookingDetailScreen extends ConsumerWidget {
                 DcwPriceRow(
                   label: s.commonSurge,
                   amount: b.surgeUpliftPaise,
-                  caption:
-                      '${(b.surgeMultiplierBps / 10000).toStringAsFixed(1)}x',
+                  caption: s.surgeAtPeak(
+                    BasisPoints.asMultiplier(b.surgeMultiplierBps),
+                  ),
                   style: DcwPriceRowStyle.subtle,
                 ),
               if (b.discountPaise.isPositive)
@@ -87,7 +88,7 @@ class BookingDetailScreen extends ConsumerWidget {
                 style: DcwPriceRowStyle.subtle,
               ),
               DcwPriceRow(
-                label: s.gstAt((b.gstRateBps / 100).toStringAsFixed(0)),
+                label: s.gstAt(BasisPoints.asPercent(b.gstRateBps)),
                 amount: b.gstPaise,
                 style: DcwPriceRowStyle.subtle,
                 showExactPaise: true,
