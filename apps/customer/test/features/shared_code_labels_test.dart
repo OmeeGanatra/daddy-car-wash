@@ -1,3 +1,5 @@
+import 'package:customer/features/booking/booking_controller.dart';
+import 'package:customer/features/booking/booking_step_title.dart';
 import 'package:customer/features/booking/service_duration.dart';
 import 'package:customer/features/bookings/booking_status_label.dart';
 import 'package:customer/features/bookings/cancel_reason_label.dart';
@@ -117,6 +119,33 @@ void main() {
       // Support statuses are added server-side. A raw word a customer can
       // quote to us beats a label that hides which one it was.
       expect(ticketStatusLabel(catalogues['en']!, 'escalated'), 'escalated');
+    });
+  });
+
+  group('booking step titles', () {
+    test('every step asks its question, in both languages', () {
+      forEachLanguage((tag, s) {
+        final asked = BookingStep.values.map((v) => bookingStepTitle(s, v));
+        expect(
+          asked.toSet(),
+          hasLength(BookingStep.values.length),
+          reason: tag,
+        );
+        expect(asked.every((t) => t.isNotEmpty), isTrue, reason: tag);
+      });
+    });
+
+    test('the two languages actually differ', () {
+      // All five translations were sitting in app_hi.arb while the funnel
+      // returned English literals, so every header in a Hindi booking was in
+      // English. Only comparing the two catalogues says so. See D135.
+      for (final step in BookingStep.values) {
+        expect(
+          bookingStepTitle(catalogues['hi']!, step),
+          isNot(bookingStepTitle(catalogues['en']!, step)),
+          reason: step.name,
+        );
+      }
     });
   });
 

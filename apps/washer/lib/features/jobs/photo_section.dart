@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
@@ -7,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:washer/features/jobs/camera_source.dart';
 import 'package:washer/features/jobs/job_controller.dart';
+import 'package:washer/features/jobs/photo_angle_label.dart';
 import 'package:washer/features/outbox/pending_work.dart';
 import 'package:washer/src/l10n/app_strings.dart';
 
@@ -119,25 +119,11 @@ class _AngleTile extends StatelessWidget {
   final bool isWaiting;
   final VoidCallback onTap;
 
-  /// Which side of the car this is, in the washer's language.
-  ///
-  /// Takes the catalogue rather than being a getter: `angleFront` and its five
-  /// siblings were already translated in `app_hi.arb`, and this switch
-  /// returned English past all of them. See DECISIONS.md D135.
-  String _label(AppStrings s) => switch (angle) {
-    PhotoAngle.front => s.angleFront,
-    PhotoAngle.rear => s.angleRear,
-    PhotoAngle.left => s.angleLeft,
-    PhotoAngle.right => s.angleRight,
-    PhotoAngle.interior => s.angleInterior,
-    PhotoAngle.other => s.angleOther,
-  };
-
   @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
     final colors = context.colors;
-    final angleLabel = _label(s);
+    final angleLabel = photoAngleLabel(s, angle);
 
     return Semantics(
       button: true,
