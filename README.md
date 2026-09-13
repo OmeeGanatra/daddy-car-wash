@@ -105,17 +105,36 @@ Note the `API URL` and `PUBLISHABLE_KEY` it prints — the apps need them.
 
 ### 5. Run an app
 
+Put the four keys in a `.env.local` at the repository root — it is gitignored, and the runner reads
+it so the defines do not have to be retyped:
+
 ```bash
-cd apps/customer && flutter run --flavor dev -t lib/main_dev.dart --dart-define=DCW_SUPABASE_URL=http://127.0.0.1:54321 --dart-define=DCW_SUPABASE_PUBLISHABLE_KEY=<publishable key> --dart-define=DCW_FIREBASE_PROJECT_ID=daddy-car-wash-dev --dart-define=DCW_MAPBOX_PUBLIC_TOKEN=<pk token>
+cat > .env.local <<'KEYS'
+DCW_SUPABASE_URL=http://127.0.0.1:54321
+DCW_SUPABASE_PUBLISHABLE_KEY=<publishable key from supabase status>
+DCW_FIREBASE_PROJECT_ID=daddy-car-wash-dev
+DCW_MAPBOX_PUBLIC_TOKEN=<pk token>
+KEYS
 ```
 
-Swap `customer` for `washer`, and `dev` for `staging` or `prod`, to run the other combinations.
+```bash
+./tools/run-app.sh customer
+```
 
-On **iOS**, drop `--flavor dev`: the entry point selects the environment there. iOS schemes are
-deferred until TestFlight distribution — see D034, which also states the consequence.
+Swap `customer` for `washer`. Anything after the app name is passed through to `flutter run`, so
+`./tools/run-app.sh customer -d <device>` picks a device.
 
-If the placeholder reports **"Build is not configured"**, a `--dart-define` is missing; it names
-which one.
+The runner deliberately omits `--flavor`: `main_dev.dart` selects the environment itself, and on
+iOS there is no matching Xcode scheme, so passing it fails with an error that names schemes rather
+than the flag — see D034. To run staging or prod, use the matching entry point:
+
+```bash
+cd apps/customer && flutter run -t lib/main_staging.dart --dart-define=...
+```
+
+If the app shows **"Build is not configured"**, a define is missing and the screen names which one.
+A missing `DCW_MAPBOX_PUBLIC_TOKEN` is not one of them: tracking simply renders without a map
+(D106).
 
 ### 6. Run the ops console
 
