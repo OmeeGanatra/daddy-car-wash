@@ -68,8 +68,6 @@ abstract class LedgerEntry with _$LedgerEntry {
 
   factory LedgerEntry.fromJson(Map<String, dynamic> json) =>
       _$LedgerEntryFromJson(json);
-
-  bool get isCredit => direction == 'credit';
 }
 
 /// A payment made to a washer's bank.
@@ -91,7 +89,6 @@ abstract class Payout with _$Payout {
 
   factory Payout.fromJson(Map<String, dynamic> json) => _$PayoutFromJson(json);
 
-  bool get hasLanded => status == 'processed';
   bool get hasFailed => status == 'failed';
 }
 

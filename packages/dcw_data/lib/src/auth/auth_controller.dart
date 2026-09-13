@@ -28,8 +28,6 @@ class AuthFlowState {
   /// the user is told when rather than merely refused.
   final Duration? resendAvailableIn;
 
-  bool get hasChallenge => challenge != null;
-
   AuthFlowState copyWith({
     String? phone,
     OtpChallenge? challenge,

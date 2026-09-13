@@ -273,6 +273,13 @@ class FakeBookingRepository implements BookingRepository {
   /// Bookings created through this fake.
   final List<CreatedBooking> created = [];
 
+  /// How many times a single booking has been fetched.
+  ///
+  /// The only way to observe an invalidation from outside: a provider that has
+  /// been invalidated looks exactly like one that has not until something
+  /// re-reads it.
+  int reads = 0;
+
   DcwFailure? _take() {
     if (persistentFailure != null) return persistentFailure;
     final failure = nextFailure;
@@ -325,6 +332,7 @@ class FakeBookingRepository implements BookingRepository {
 
   @override
   Future<Result<Booking>> byId(String id) async {
+    reads += 1;
     final failure = _take();
     if (failure != null) return Result.err(failure);
     final match = _bookings.where((b) => b.id == id);

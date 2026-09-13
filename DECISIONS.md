@@ -1050,3 +1050,14 @@ because `authenticated` holds UPDATE on both tables and would otherwise go strai
 allows terminal bookings: removal is soft, the row survives, and a customer who has moved should not
 have to keep last year's flat on their list forever. Not a swipe-to-delete — a swipe that deletes is
 a swipe somebody makes by accident while scrolling.
+
+### D125 — A notification that arrives in the foreground re-reads its booking — 2026-09-13
+**Decision.** `PushRegistrar` subscribes to `onMessage` and invalidates the booking-keyed providers
+for whatever `booking_id` the message carries. A message without one is ignored.
+**Reason.** `onMessage` was on the interface, implemented by the fake, and subscribed by nothing —
+only `onMessageOpened` was wired, which handles a *tapped* notification. iOS does not display a
+notification that arrives while the app is in front of the user at all, so a customer watching their
+own booking saw nothing happen when their washer set out. The tracking screen has its own live feed
+and does not need this; the lists and the detail screens have none, and this is the only thing that
+moves them. Ignoring a message with no booking id matters: a marketing push must not set every list
+in the app re-fetching.

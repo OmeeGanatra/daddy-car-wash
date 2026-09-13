@@ -30,8 +30,6 @@ enum DcwFlavor {
     );
   }
 
-  bool get isProd => this == DcwFlavor.prod;
-
   /// Non-production builds carry a visible banner, because the single most
   /// expensive support ticket is one raised against the wrong environment.
   bool get showsEnvironmentBanner => this != DcwFlavor.prod;

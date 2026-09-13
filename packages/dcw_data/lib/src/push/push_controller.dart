@@ -15,6 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 class PushRegistrar extends Notifier<PushRegistrationState> {
   StreamSubscription<String>? _tokenSub;
   StreamSubscription<PushMessage>? _openedSub;
+  StreamSubscription<PushMessage>? _messageSub;
 
   /// Which app this is, as the server records it.
   ///
@@ -39,6 +40,7 @@ class PushRegistrar extends Notifier<PushRegistrationState> {
     ref.onDispose(() {
       unawaited(_tokenSub?.cancel());
       unawaited(_openedSub?.cancel());
+      unawaited(_messageSub?.cancel());
     });
 
     // Watched, not read: signing out has to tear this down, and signing in as
@@ -70,6 +72,29 @@ class PushRegistrar extends Notifier<PushRegistrationState> {
       }
       state = state.copyWith(pendingLink: message.deepLink);
     });
+
+    _messageSub ??= push.onMessage().listen(_refresh);
+  }
+
+  /// Re-reads whatever a foreground notification was about.
+  ///
+  /// iOS does not display a notification that arrives while the app is in
+  /// front of the user, so without this a customer watching their own booking
+  /// sees nothing happen when their washer sets out. Both apps get the same
+  /// treatment: the families below are keyed by booking id, and invalidating
+  /// one nothing is watching costs nothing.
+  ///
+  /// The tracking screen has its own live feed and does not need this. The
+  /// lists and the detail screens have no feed at all, and this is the only
+  /// thing that moves them.
+  void _refresh(PushMessage message) {
+    final bookingId = message.bookingId;
+    if (bookingId == null) return;
+    ref
+      ..invalidate(bookingByIdProvider(bookingId))
+      ..invalidate(myBookingsProvider)
+      ..invalidate(washerJobProvider(bookingId))
+      ..invalidate(myJobsProvider);
   }
 
   /// Asks for permission, and registers if it is given.

@@ -49,8 +49,6 @@ abstract class Booking with _$Booking {
   factory Booking.fromJson(Map<String, dynamic> json) =>
       _$BookingFromJson(json);
 
-  bool get isUpcoming =>
-      !status.isTerminal && status != BookingStatus.completed;
   bool get needsPayment => status == BookingStatus.pendingPayment;
   bool get holdsWasher => status.holdsWasher;
 }
