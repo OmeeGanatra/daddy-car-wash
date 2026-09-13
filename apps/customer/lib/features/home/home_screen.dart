@@ -99,6 +99,14 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: DcwSpacing.xxxl),
                 DcwButton(
+                  label: 'Notifications',
+                  onPressed: () => context.push(Routes.notificationSettings),
+                  variant: DcwButtonVariant.ghost,
+                  icon: Icons.notifications_none_rounded,
+                  isFullWidth: true,
+                ),
+                const SizedBox(height: DcwSpacing.sm),
+                DcwButton(
                   label: 'Your bookings',
                   onPressed: () => context.push(Routes.bookings),
                   variant: DcwButtonVariant.secondary,

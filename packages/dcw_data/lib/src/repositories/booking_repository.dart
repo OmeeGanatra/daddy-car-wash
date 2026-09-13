@@ -48,6 +48,15 @@ abstract interface class BookingRepository {
   /// Cancels, returning what was actually refunded.
   Future<Result<CancellationQuote>> cancel(String bookingId, {String? reason});
 
+  /// Moves a booking to a different slot.
+  ///
+  /// Keeps the code, the price snapshot and the coupon — which is why this is
+  /// not cancel-and-rebook.
+  Future<Result<void>> reschedule(String bookingId, String slotId);
+
+  /// Rates a finished wash. Once.
+  Future<Result<void>> rate(String bookingId, int stars, {String? comment});
+
   /// Creates the booking. Returns its id, code and the snapshot that was
   /// stored, which the caller can compare against what it displayed.
   Future<Result<CreatedBooking>> create({
@@ -267,6 +276,31 @@ class SupabaseBookingRepository implements BookingRepository {
     );
     return Quote.fromJson(json);
   });
+
+  @override
+  Future<Result<void>> reschedule(String bookingId, String slotId) =>
+      guard(() async {
+        await _client.rpc<void>(
+          'reschedule_booking',
+          params: {
+            'p_booking_id': bookingId,
+            'p_slot_id': slotId,
+          },
+        );
+      });
+
+  @override
+  Future<Result<void>> rate(String bookingId, int stars, {String? comment}) =>
+      guard(() async {
+        await _client.rpc<void>(
+          'rate_booking',
+          params: {
+            'p_booking_id': bookingId,
+            'p_rating': stars,
+            'p_comment': comment,
+          },
+        );
+      });
 
   @override
   Future<Result<CreatedBooking>> create({

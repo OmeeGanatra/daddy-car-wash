@@ -274,6 +274,12 @@ class FakeBookingRepository implements BookingRepository {
     return failure;
   }
 
+  Future<void> _settleBooking() async {
+    if (responseDelay > Duration.zero) {
+      await Future<void>.delayed(responseDelay);
+    }
+  }
+
   @override
   Future<Result<List<ServiceOffering>>> servicesFor(VehicleClass c) async {
     final failure = _take();
@@ -355,6 +361,55 @@ class FakeBookingRepository implements BookingRepository {
     return failure != null
         ? Result.err(failure)
         : Result.ok(cancellationResult);
+  }
+
+  /// Reschedules requested through this fake, as (bookingId, slotId).
+  final List<(String, String)> rescheduled = [];
+
+  /// Ratings left, as (bookingId, stars, comment).
+  final List<(String, int, String?)> ratings = [];
+
+  @override
+  Future<Result<void>> reschedule(String bookingId, String slotId) async {
+    await _settleBooking();
+    final failure = _take();
+    if (failure != null) return Result.err(failure);
+    rescheduled.add((bookingId, slotId));
+    final index = _bookings.indexWhere((b) => b.id == bookingId);
+    if (index >= 0) {
+      final slot = _slots.where((s) => s.id == slotId).firstOrNull;
+      if (slot != null) {
+        // The instant the slot represents, not the naive time — the same
+        // reconstruction the funnel does.
+        final start = Ist.instantOf(slot.startsAtIst);
+        _bookings[index] = _bookings[index].copyWith(
+          scheduledStart: start,
+          scheduledEnd: start.add(const Duration(hours: 1)),
+          status: BookingStatus.confirmed,
+        );
+      }
+    }
+    return const Result.ok(null);
+  }
+
+  @override
+  Future<Result<void>> rate(
+    String bookingId,
+    int stars, {
+    String? comment,
+  }) async {
+    await _settleBooking();
+    final failure = _take();
+    if (failure != null) return Result.err(failure);
+    // Refused a second time, exactly as the server does — a test that could
+    // rate twice here would pass against a fake and fail against Postgres.
+    if (ratings.any((r) => r.$1 == bookingId)) {
+      return const Result.err(ConflictFailure.illegalTransition());
+    }
+    ratings.add((bookingId, stars, comment));
+    final index = _bookings.indexWhere((b) => b.id == bookingId);
+    if (index >= 0) _bookings[index] = _bookings[index].copyWith(rating: stars);
+    return const Result.ok(null);
   }
 
   @override

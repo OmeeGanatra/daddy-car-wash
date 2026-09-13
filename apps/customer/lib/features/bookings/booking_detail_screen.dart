@@ -1,4 +1,5 @@
 import 'package:customer/features/bookings/cancel_sheet.dart';
+import 'package:customer/features/bookings/rate_sheet.dart';
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
@@ -105,6 +106,46 @@ class BookingDetailScreen extends ConsumerWidget {
                   onPressed: () => CancelSheet.show(context, bookingId),
                   variant: DcwButtonVariant.ghost,
                   isFullWidth: true,
+                ),
+              ],
+
+              // Offered once, and only on a finished wash the customer has not
+              // already rated. A star row on a booking that cannot be rated is
+              // a button that exists to say no.
+              if ((b.status == BookingStatus.completed ||
+                      b.status == BookingStatus.closed) &&
+                  b.rating == null) ...[
+                const SizedBox(height: DcwSpacing.xxl),
+                DcwButton(
+                  label: 'Rate this wash',
+                  icon: Icons.star_outline_rounded,
+                  onPressed: () => RateSheet.show(context, b),
+                  isFullWidth: true,
+                ),
+              ],
+
+              if (b.rating != null) ...[
+                const SizedBox(height: DcwSpacing.xxl),
+                Row(
+                  children: [
+                    for (var star = 1; star <= 5; star++)
+                      Icon(
+                        star <= b.rating!
+                            ? Icons.star_rounded
+                            : Icons.star_outline_rounded,
+                        size: 20,
+                        color: star <= b.rating!
+                            ? colors.warning
+                            : colors.textDisabled,
+                      ),
+                    const SizedBox(width: DcwSpacing.sm),
+                    Text(
+                      'You rated this wash',
+                      style: context.text.bodySmall.copyWith(
+                        color: colors.textSecondary,
+                      ),
+                    ),
+                  ],
                 ),
               ],
 
