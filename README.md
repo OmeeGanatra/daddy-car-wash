@@ -164,8 +164,12 @@ of any build whose flavour is not `dev`. Google Workspace SSO is the production 
 Format check, analysis, every Dart and Flutter test, and the design-system checks. CI runs this
 exact script, so a green local run is a green CI run.
 
-`verify.sh` also typechecks and lints the ops console when `web/ops/node_modules` exists,
-and skips it with a note when it does not.
+`verify.sh` also typechecks, lints and tests the ops console when `web/ops/node_modules` exists,
+and skips it with a note when it does not. Those tests are Vitest and run on their own with:
+
+```bash
+pnpm --dir web/ops test
+```
 
 Then the database suites, which need Supabase running:
 
