@@ -36,11 +36,9 @@ Versions below are the ones this repo is developed and verified against.
 | Xcode | 26.6 | iOS builds |
 | Android SDK | 36 | Android builds |
 
-`dart pub global activate` installs into `~/.pub-cache/bin`. If `melos` is not found, add it:
-
-```bash
-echo 'export PATH="$PATH:$HOME/.pub-cache/bin"' >> ~/.zshrc && source ~/.zshrc
-```
+There is deliberately no Melos. Its `cli_util` constraint conflicts irreconcilably with
+`custom_lint` inside a shared workspace resolution, so `tools/verify.sh` drives plain
+`dart` and `flutter` instead. See [DECISIONS.md](./DECISIONS.md) D031 and D038.
 
 ### Disk
 
@@ -125,8 +123,16 @@ which one.
 cd web/ops && cp .env.example .env.local && pnpm install && pnpm dev
 ```
 
-Fill `.env.local` from what `supabase start` printed. `SUPABASE_SERVICE_ROLE_KEY` is server-only
+Fill `.env.local` from what `supabase status` prints. `SUPABASE_SERVICE_ROLE_KEY` is server-only
 and must never gain a `NEXT_PUBLIC_` prefix.
+
+Leave `SUPABASE_JWT_SECRET` **absent**, not blank — an env var that is set and empty is an
+empty string, not undefined, and the console will sign its tokens with `""` and be refused by
+Postgres with a message that names something else entirely (D079).
+
+With `NEXT_PUBLIC_DCW_FLAVOR=dev` the sign-in page offers **Continue as local admin**, which
+mints a token for the seeded ops account against the local stack. That button is compiled out
+of any build whose flavour is not `dev`. Google Workspace SSO is the production path.
 
 ---
 
@@ -139,10 +145,13 @@ and must never gain a `NEXT_PUBLIC_` prefix.
 Format check, analysis, every Dart and Flutter test, and the design-system checks. CI runs this
 exact script, so a green local run is a green CI run.
 
+`verify.sh` also typechecks and lints the ops console when `web/ops/node_modules` exists,
+and skips it with a note when it does not.
+
 Then the database suites, which need Supabase running:
 
 ```bash
-supabase test db && ./tools/concurrency_test.sh
+supabase test db --local && ./tools/concurrency_test.sh
 ```
 
 `supabase test db` runs the pgTAP suite: RLS policies, every legal and illegal status transition,
@@ -158,18 +167,19 @@ CI runs all of it on every pull request.
 
 ```
 apps/customer      Flutter — customer app
-apps/washer        Flutter — washer app
-packages/dcw_core  models, failures, Result types, money, state machine
-packages/dcw_data  Supabase client, repositories, DTOs, drift cache + outbox
-packages/dcw_ui    design system: tokens, theme, components, widgetbook
-packages/dcw_booking  booking domain logic shared by both apps
-packages/dcw_lints    custom lint rules (e.g. no raw Color/TextStyle in app layers)
-packages/dcw_test_utils  fixtures, fakes, golden harness
-web/ops            Next.js admin console
+apps/washer        Flutter — washer app, including the offline outbox
+packages/dcw_core  money, state machine, failures, Result, IST helpers
+packages/dcw_data  Supabase client, repositories, models, fakes, push, tracking
+packages/dcw_ui    design system: tokens, theme, components
+packages/dcw_lints standalone analyzer rules (no raw Color/TextStyle in apps)
+web/ops            Next.js operations console
 supabase/          migrations, Edge Functions, pgTAP tests, seed data
-tools/             bootstrap and codegen scripts
-docs/              architecture, runbook, threat model
+tools/             verify.sh, git hooks, the concurrency test, widgetbook
 ```
+
+Domain logic shared by both apps lives in `dcw_core` and `dcw_data` rather than in a
+separate package: the split was planned and did not earn itself, and a package that exists
+to hold three files is a build step nobody benefits from.
 
 ---
 
@@ -181,4 +191,8 @@ docs/              architecture, runbook, threat model
   Postgres functions or Edge Functions.
 - **RLS on every table.** A table without a policy is a bug, and every policy has a pgTAP test.
 - **Tests ship in the same commit as the feature.**
-- Conventional commits; squash merge; `main` is protected and requires green CI.
+- Conventional commits; squash merge.
+- **`main` is not branch-protected.** GitHub refuses rulesets on a free private repository
+  (D039). The protection that exists instead is a version-controlled pre-push hook that runs
+  `tools/verify.sh` — installed by `tools/install-hooks.sh`, and the reason step 2 of setup is
+  not optional.
