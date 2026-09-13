@@ -42,7 +42,15 @@ class DesignSystemBook extends StatelessWidget {
         ),
         WidgetbookCategory(
           name: 'Input',
-          children: [_textFields(), _slotChips()],
+          children: [_textFields(), _otpFields(), _slotChips()],
+        ),
+        WidgetbookCategory(
+          name: 'Navigation',
+          children: [_navBar()],
+        ),
+        WidgetbookCategory(
+          name: 'Cards',
+          children: [_serviceCards(), _vehicleCards()],
         ),
         WidgetbookCategory(
           name: 'Money',
@@ -55,6 +63,10 @@ class DesignSystemBook extends StatelessWidget {
         WidgetbookCategory(
           name: 'Job',
           children: [_countdown()],
+        ),
+        WidgetbookCategory(
+          name: 'Chrome',
+          children: [_splash()],
         ),
       ],
     );
@@ -159,6 +171,138 @@ class DesignSystemBook extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    ],
+  );
+
+  WidgetbookComponent _otpFields() => WidgetbookComponent(
+    name: 'DcwOtpField',
+    useCases: [
+      WidgetbookUseCase(
+        name: 'Empty',
+        builder: (context) => _Stack(
+          children: [DcwOtpField(onCompleted: (_) {})],
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Wrong code',
+        builder: (context) => _Stack(
+          children: [
+            DcwOtpField(
+              onCompleted: (_) {},
+              errorText: 'That code is not right. 2 tries left.',
+            ),
+          ],
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Verifying',
+        builder: (context) => _Stack(
+          children: [DcwOtpField(onCompleted: (_) {}, enabled: false)],
+        ),
+      ),
+    ],
+  );
+
+  WidgetbookComponent _navBar() => WidgetbookComponent(
+    name: 'DcwNavBar',
+    useCases: [
+      for (var selected = 0; selected < 3; selected++)
+        WidgetbookUseCase(
+          name: ['Home', 'Bookings', 'Account'][selected],
+          builder: (context) => Align(
+            alignment: Alignment.bottomCenter,
+            child: DcwNavBar(
+              currentIndex: selected,
+              onSelect: (_) {},
+              destinations: const [
+                DcwNavDestination(
+                  label: 'Home',
+                  icon: Icons.home_outlined,
+                  selectedIcon: Icons.home_rounded,
+                ),
+                DcwNavDestination(
+                  label: 'Bookings',
+                  icon: Icons.receipt_long_outlined,
+                  selectedIcon: Icons.receipt_long_rounded,
+                  badgeCount: 2,
+                ),
+                DcwNavDestination(
+                  label: 'Account',
+                  icon: Icons.person_outline_rounded,
+                  selectedIcon: Icons.person_rounded,
+                ),
+              ],
+            ),
+          ),
+        ),
+    ],
+  );
+
+  WidgetbookComponent _serviceCards() => WidgetbookComponent(
+    name: 'DcwServiceCard',
+    useCases: [
+      WidgetbookUseCase(
+        name: 'Choosing',
+        builder: (context) => _Stack(
+          children: [
+            DcwServiceCard(
+              name: 'Express Wash',
+              price: Paise.fromRupees(499),
+              durationLabel: '45 min',
+              description: 'Exterior foam, wheels, glass.',
+              isSelected: true,
+              onTap: () {},
+            ),
+            DcwServiceCard(
+              name: 'Premium Wash',
+              price: Paise.fromRupees(899),
+              durationLabel: '1 hr 30 min',
+              description: 'Everything above, plus interior vacuum and dash.',
+              isSelected: false,
+              onTap: () {},
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
+
+  WidgetbookComponent _vehicleCards() => WidgetbookComponent(
+    name: 'DcwVehicleCard',
+    useCases: [
+      WidgetbookUseCase(
+        name: 'A garage',
+        builder: (context) => _Stack(
+          children: [
+            DcwVehicleCard(
+              title: 'Honda City (2021)',
+              registration: 'MH 03 EF 0178',
+              vehicleClass: VehicleClass.sedan,
+              subtitle: 'Silver',
+              isDefault: true,
+              onTap: () {},
+            ),
+            DcwVehicleCard(
+              title: 'Toyota Innova (2021)',
+              registration: 'MH 04 GH 0219',
+              vehicleClass: VehicleClass.suv,
+              subtitle: 'Black',
+              onTap: () {},
+              trailing: const Icon(Icons.delete_outline_rounded),
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
+
+  WidgetbookComponent _splash() => WidgetbookComponent(
+    name: 'DcwSplash',
+    useCases: [
+      WidgetbookUseCase(
+        name: 'Resolving a session',
+        builder: (context) => const DcwSplash(),
       ),
     ],
   );
