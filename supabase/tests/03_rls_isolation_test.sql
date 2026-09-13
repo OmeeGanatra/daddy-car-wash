@@ -2,7 +2,7 @@
 -- catalogue. Every policy the spec names gets a positive and a negative case.
 
 begin;
-select plan(16);
+select plan(19);
 
 -- ---- fixtures (inserted as superuser, before any role switch) -------------
 insert into profiles (id, firebase_uid, phone, full_name, role) values
@@ -195,5 +195,45 @@ select is(
 );
 
 reset role;
+-- ===========================================================================
+-- What each party may learn about the other
+-- ===========================================================================
+
+-- profiles is self-only, which is right and which means a customer joining to
+-- their washer's row gets nothing. Every screen that said "Ravi is on the way"
+-- would have said "null is on the way". booking_washer_v is the projection
+-- that fixes it, and these assert its edges.
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"fb_asha_0000000000000000","role":"authenticated"}';
+
+select ok(
+  not exists (
+    select 1 from profiles p
+     join bookings b on b.washer_id = p.id
+    where b.customer_id = app.current_user_id()
+  ),
+  'a customer cannot read their washer''s profile row directly — which is why '
+  'a plain join renders every washer''s name as null');
+
+select ok(
+  not exists (
+    select 1 from information_schema.columns
+     where table_name = 'booking_washer_v' and column_name like '%phone%'
+  ),
+  'and the view that replaces it exposes no phone number at all — not masked, '
+  'absent');
+
+select ok(
+  exists (
+    select 1 from information_schema.columns
+     where table_name = 'booking_washer_v'
+       and column_name = 'washer_first_name'
+  ),
+  'only a first name, because the surname is somebody''s and recognising a '
+  'stranger at your gate does not need it');
+
+reset role;
+
 select * from finish();
 rollback;

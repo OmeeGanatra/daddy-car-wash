@@ -793,3 +793,17 @@ matters, and it is the one case where the right priority is derivable rather tha
 **Reason.** A closed ticket cannot be replied to, so the customer's only way back is to open a new
 one and explain themselves again. That is occasionally right and never something to do by
 misclicking.
+
+### D099 — The customer's view of their washer is a projection, like the washer's of them — 2026-09-13
+**Decision.** `booking_washer_v` gives the customer their washer's first name, rating, jobs
+completed and vehicle type. Never a phone number. The booking query fills names from it rather than
+embedding `profiles`.
+**Reason.** `profiles` is self-only under RLS, which is correct — and it meant a customer embedding
+their washer's row got null back, so "Ravi is on the way" rendered as "null is on the way" and
+"Ravi will see this" on the rating sheet was a lie about nobody. **No test caught this**: the fake
+repositories return whatever they are seeded with and do not model RLS, so every widget test passed.
+It was found by querying the database as a seeded customer.
+
+A first name only, because the surname is somebody's and recognising a stranger at your gate does
+not need it. Deliberately not symmetric with `washer_job_v`, which gives the washer no customer name
+at all — only the customer has to recognise someone.

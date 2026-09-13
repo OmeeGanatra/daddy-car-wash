@@ -187,22 +187,16 @@ class SupabaseBookingRepository implements BookingRepository {
     base_price_paise, addons_price_paise, travel_fee_paise,
     surge_uplift_paise, discount_paise, subtotal_paise, gst_paise,
     round_off_paise, total_paise, surge_multiplier_bps, gst_rate_bps,
-    services(name), vehicles(make, model), addresses(label, line1, city),
-    washer:profiles!bookings_washer_id_fkey(full_name)
+    services(name), vehicles(make, model), addresses(label, line1, city)
   ''';
 
   Booking _toBooking(Map<String, dynamic> row) {
     final service = row['services'] as Map<String, dynamic>?;
     final vehicle = row['vehicles'] as Map<String, dynamic>?;
     final address = row['addresses'] as Map<String, dynamic>?;
-    // Aliased in the select because bookings joins profiles twice — once for
-    // the customer and once for the washer — and PostgREST cannot guess which
-    // relationship is meant without being told.
-    final washer = row['washer'] as Map<String, dynamic>?;
     return Booking.fromJson({
       ...row,
       'service_name': service?['name'],
-      'washer_name': washer?['full_name'],
       'vehicle_label': vehicle == null
           ? null
           : '${vehicle['make']} ${vehicle['model']}',
@@ -216,6 +210,42 @@ class SupabaseBookingRepository implements BookingRepository {
     });
   }
 
+  /// Fills in washer names from `booking_washer_v`.
+  ///
+  /// A second query rather than an embed: `profiles` is self-only under RLS,
+  /// so a customer embedding their washer's row gets null back and every
+  /// screen reads "null is on the way". The view is the only path by which a
+  /// customer learns anything about their washer, and it gives a first name
+  /// and a rating — never a phone number.
+  Future<List<Booking>> _withWasherNames(List<Booking> bookings) async {
+    final assigned = bookings
+        .where(
+          (booking) =>
+              booking.status.holdsWasher ||
+              booking.status == BookingStatus.completed ||
+              booking.status == BookingStatus.closed,
+        )
+        .map((booking) => booking.id)
+        .toList();
+    if (assigned.isEmpty) return bookings;
+
+    final rows = await _client
+        .from('booking_washer_v')
+        .select('booking_id, washer_first_name')
+        .inFilter('booking_id', assigned);
+    final names = {
+      for (final row in rows)
+        row['booking_id']! as String: row['washer_first_name'] as String?,
+    };
+
+    return [
+      for (final booking in bookings)
+        names.containsKey(booking.id)
+            ? booking.copyWith(washerName: names[booking.id])
+            : booking,
+    ];
+  }
+
   @override
   Future<Result<List<Booking>>> listMine() => guard(() async {
     final rows = await _client
@@ -223,7 +253,7 @@ class SupabaseBookingRepository implements BookingRepository {
         .select(_columns)
         .order('scheduled_start', ascending: false)
         .limit(20);
-    return rows.map(_toBooking).toList();
+    return _withWasherNames(rows.map(_toBooking).toList());
   });
 
   @override
@@ -233,7 +263,8 @@ class SupabaseBookingRepository implements BookingRepository {
         .select(_columns)
         .eq('id', id)
         .single();
-    return _toBooking(row);
+    final filled = await _withWasherNames([_toBooking(row)]);
+    return filled.single;
   });
 
   @override
