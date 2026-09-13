@@ -229,7 +229,8 @@ apps/washer        Flutter — washer app, including the offline outbox
 packages/dcw_core  money, state machine, failures, Result, IST helpers
 packages/dcw_data  Supabase client, repositories, models, fakes, push, tracking
 packages/dcw_ui    design system: tokens, theme, components
-packages/dcw_lints standalone analyzer rules (no raw Color/TextStyle in apps)
+packages/dcw_lints standalone analyzer rules: no raw Color/TextStyle, no
+                   untranslated copy in a screen or a shared package
 web/ops            Next.js operations console
 supabase/          migrations, Edge Functions, pgTAP tests, seed data
 tools/             verify.sh, git hooks, the concurrency test, widgetbook
@@ -251,11 +252,23 @@ one:
 cd apps/customer && flutter gen-l10n
 ```
 
-Notification copy lives in the database, not the bundle — `supabase/seeds/04`
-for English and `05` for Hindi — so support can fix a confusing message
-without a release. A pgTAP test asserts both languages use identical
-`{{placeholders}}`, because the sender substitutes before it knows which
-language it is sending.
+Copy that lives in the database rather than the bundle is translated the same
+way, in a file of its own matched on key: notification templates in
+`supabase/seeds/04` and `05`, the service catalogue in `01` and `06`. Support
+can fix a confusing message without a release, and a translator can work on one
+file without reading the English beside it. The `_hi` columns are nullable and
+every read falls back, so a service added before its translation shows an
+English name rather than a blank one. A pgTAP test asserts both languages use
+identical `{{placeholders}}`, because the sender substitutes before it knows
+which language it is sending — and that translating a name changes nothing
+about what is charged.
+
+Three rules keep it that way. `dcw_no_copy_in_shared_code` stops a sentence
+being written where no catalogue can reach it; `dcw_no_copy_in_screens` stops
+one being written where a catalogue *could* have been reached and was not; and
+the label tests assert the two languages actually differ, which is the only
+thing that catches a complete catalogue sitting unused beside a screenful of
+English.
 
 The ops console is English only, deliberately: an alert that does not match
 the screen it sends you to is harder to act on, not easier.
