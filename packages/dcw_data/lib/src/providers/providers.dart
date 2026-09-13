@@ -14,6 +14,7 @@ import 'package:dcw_data/src/push/push_service.dart';
 import 'package:dcw_data/src/repositories/address_repository.dart';
 import 'package:dcw_data/src/repositories/booking_repository.dart';
 import 'package:dcw_data/src/repositories/earnings_repository.dart';
+import 'package:dcw_data/src/repositories/payment_repository.dart';
 import 'package:dcw_data/src/repositories/profile_repository.dart';
 import 'package:dcw_data/src/repositories/support_repository.dart';
 import 'package:dcw_data/src/repositories/vehicle_repository.dart';
@@ -296,6 +297,15 @@ final FutureProvider<List<Payout>> myPayoutsProvider =
       final result = await ref.watch(earningsRepositoryProvider).payouts();
       return result.fold((payouts) => payouts, (failure) => throw failure);
     });
+
+// ---------------------------------------------------------------------------
+// Payments
+// ---------------------------------------------------------------------------
+
+final Provider<PaymentRepository> paymentRepositoryProvider =
+    Provider<PaymentRepository>(
+      (ref) => SupabasePaymentRepository(ref.watch(supabaseClientProvider)),
+    );
 
 // ---------------------------------------------------------------------------
 // Live tracking

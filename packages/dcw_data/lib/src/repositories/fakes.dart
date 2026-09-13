@@ -10,6 +10,7 @@ import 'package:dcw_data/src/models/vehicle.dart';
 import 'package:dcw_data/src/models/washer_job.dart';
 import 'package:dcw_data/src/repositories/address_repository.dart';
 import 'package:dcw_data/src/repositories/booking_repository.dart';
+import 'package:dcw_data/src/repositories/payment_repository.dart';
 import 'package:dcw_data/src/repositories/profile_repository.dart';
 import 'package:dcw_data/src/repositories/vehicle_repository.dart';
 import 'package:dcw_data/src/repositories/washer_job_repository.dart';
@@ -725,5 +726,54 @@ class FakeWasherJobRepository implements WasherJobRepository {
     );
     _photos.add(photo);
     return Result.ok(photo);
+  }
+}
+
+/// An in-memory payment provider.
+///
+/// Models the one thing that makes this flow awkward: confirming a payment
+/// does not necessarily confirm the booking. The webhook may not have landed
+/// yet, and a screen that assumes otherwise shows a customer a confirmed wash
+/// that the server still calls unpaid.
+class FakePaymentRepository implements PaymentRepository {
+  /// Orders handed out, newest last.
+  final List<PaymentOrder> orders = [];
+
+  /// Checkouts reported back, newest last.
+  final List<CheckoutOutcome> confirmed = [];
+
+  DcwFailure? startFailure;
+  DcwFailure? confirmFailure;
+
+  /// What the server says the booking is after confirming.
+  ///
+  /// Defaults to confirmed, which is the common case; set it to
+  /// [BookingStatus.pendingPayment] to exercise a webhook that has not
+  /// arrived.
+  BookingStatus statusAfterConfirm = BookingStatus.confirmed;
+
+  @override
+  Future<Result<PaymentOrder>> startPayment(String bookingId) async {
+    if (startFailure != null) return Result.err(startFailure!);
+    final order = PaymentOrder(
+      orderId: 'order_${orders.length + 1}',
+      amount: const Paise(123600),
+      currency: 'INR',
+      keyId: 'rzp_test_fake',
+      bookingCode: 'DCW-FAKE-0001',
+    );
+    orders.add(order);
+    return Result.ok(order);
+  }
+
+  @override
+  Future<Result<BookingStatus>> confirmPayment({
+    required String bookingId,
+    required PaymentOrder order,
+    required CheckoutOutcome outcome,
+  }) async {
+    if (confirmFailure != null) return Result.err(confirmFailure!);
+    confirmed.add(outcome);
+    return Result.ok(statusAfterConfirm);
   }
 }

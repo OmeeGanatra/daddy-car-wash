@@ -5,7 +5,7 @@
 -- the same payment.
 
 begin;
-select plan(14);
+select plan(21);
 
 insert into profiles (id, firebase_uid, phone, full_name, role) values
   ('bb000000-0000-4000-8000-000000000001'::uuid, 'fb_pay_customer_00000',
@@ -143,6 +143,84 @@ select ok(
           where booking_id = (select id from stale)),
   'a booking left in pending_payment past the window is picked up for '
   'reconciliation — a phone dying in a basement is not an edge case'
+);
+
+-- ===========================================================================
+-- Orders: the link between a Razorpay order and one customer's booking
+-- ===========================================================================
+-- The client callback rests entirely on this row. A signature attests that
+-- Razorpay produced an order/payment pair; only this says whose booking it
+-- was for.
+reset role;
+insert into payment_orders (booking_id, razorpay_order_id, amount_paise)
+values ((select id from b), 'order_pgtap_1', 123600);
+
+select ok(
+  (select relrowsecurity and relforcerowsecurity
+     from pg_class where oid = 'public.payment_orders'::regclass),
+  'payment_orders has RLS, and forces it'
+);
+
+select is_empty(
+  $$ select privilege_type from information_schema.table_privileges
+      where table_schema = 'public' and table_name = 'payment_orders'
+        and privilege_type in ('INSERT','UPDATE','DELETE')
+        and grantee in ('anon','authenticated') $$,
+  'no client role may write an order — money never moves on a policy'
+);
+
+set local role authenticated;
+set local request.jwt.claims =
+  '{"sub":"fb_pay_customer_00000","role":"authenticated"}';
+
+select is(
+  (select count(*)::int from payment_orders
+    where razorpay_order_id = 'order_pgtap_1'),
+  1, 'the booking owner can read the order, so a payment can be resumed');
+
+set local request.jwt.claims =
+  '{"sub":"fb_pay_someone_else","role":"authenticated"}';
+
+select is(
+  (select count(*)::int from payment_orders
+    where razorpay_order_id = 'order_pgtap_1'),
+  0, 'and nobody else can, so a stranger cannot claim it');
+
+reset role;
+
+-- ===========================================================================
+-- Orders that were created and never paid for
+-- ===========================================================================
+insert into payment_orders (booking_id, razorpay_order_id, amount_paise,
+                            created_at)
+values ((select id from stale), 'order_pgtap_stale', 123600,
+        now() - interval '2 hours');
+
+select ok(
+  exists(select 1 from app.abandoned_payment_orders()
+          where razorpay_order_id = 'order_pgtap_stale'),
+  'an order created and never paid is picked up for reconciliation'
+);
+
+select ok(
+  not exists(select 1 from app.abandoned_payment_orders()
+              where razorpay_order_id = 'order_pgtap_1'),
+  'but a fresh one is not — it may simply still be at the checkout'
+);
+
+-- A paid order is settled whatever the booking went on to do.
+insert into payments (
+  booking_id, provider, razorpay_order_id, razorpay_payment_id,
+  amount_paise, status, idempotency_key
+) values (
+  (select id from stale), 'razorpay', 'order_pgtap_stale', 'pay_pgtap_stale',
+  123600, 'paid', 'rzp:pay_pgtap_stale'
+);
+
+select ok(
+  not exists(select 1 from app.abandoned_payment_orders()
+              where razorpay_order_id = 'order_pgtap_stale'),
+  'once it is paid it stops being abandoned, whatever the booking says'
 );
 
 select * from finish();

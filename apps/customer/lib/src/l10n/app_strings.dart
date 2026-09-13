@@ -1921,6 +1921,60 @@ abstract class AppStrings {
   /// In en, this message translates to:
   /// **'The amounts below are what you will be refunded.'**
   String get cancelReasonUnknown;
+
+  /// No description provided for @payNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay now'**
+  String get payNow;
+
+  /// No description provided for @payAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try paying again'**
+  String get payAgain;
+
+  /// No description provided for @payUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'We cannot take this payment in the app just now. Contact support and we will sort it out.'**
+  String get payUnavailable;
+
+  /// No description provided for @payTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment received. We are confirming it — this usually takes a moment.'**
+  String get payTaken;
+
+  /// No description provided for @payCouldNotStart.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not start the payment. Try again in a moment.'**
+  String get payCouldNotStart;
+
+  /// No description provided for @errorPaymentDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'That payment did not go through. Nothing has been charged.'**
+  String get errorPaymentDeclined;
+
+  /// No description provided for @errorPaymentCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment was cancelled.'**
+  String get errorPaymentCancelled;
+
+  /// No description provided for @errorPaymentVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not verify that payment. If money has left your account, contact support and we will trace it.'**
+  String get errorPaymentVerification;
+
+  /// No description provided for @errorCodNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash is not available for this booking.'**
+  String get errorCodNotAllowed;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

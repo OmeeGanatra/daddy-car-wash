@@ -1031,4 +1031,36 @@ class AppStringsEn extends AppStrings {
   @override
   String get cancelReasonUnknown =>
       'The amounts below are what you will be refunded.';
+
+  @override
+  String get payNow => 'Pay now';
+
+  @override
+  String get payAgain => 'Try paying again';
+
+  @override
+  String get payUnavailable =>
+      'We cannot take this payment in the app just now. Contact support and we will sort it out.';
+
+  @override
+  String get payTaken =>
+      'Payment received. We are confirming it — this usually takes a moment.';
+
+  @override
+  String get payCouldNotStart =>
+      'We could not start the payment. Try again in a moment.';
+
+  @override
+  String get errorPaymentDeclined =>
+      'That payment did not go through. Nothing has been charged.';
+
+  @override
+  String get errorPaymentCancelled => 'The payment was cancelled.';
+
+  @override
+  String get errorPaymentVerification =>
+      'We could not verify that payment. If money has left your account, contact support and we will trace it.';
+
+  @override
+  String get errorCodNotAllowed => 'Cash is not available for this booking.';
 }

@@ -101,6 +101,39 @@ Deno.serve(async (req) => {
   }
 
   const order = await response.json();
+
+  // Record what we asked for, under service_role because no client role may
+  // write here. Two things need this row: the client callback, which has to
+  // prove the order it is reporting belongs to this booking before a signature
+  // means anything, and reconciliation, which otherwise cannot tell an order
+  // that was abandoned from one that was never created.
+  const admin = createClient(
+    requireEnv("SUPABASE_URL"),
+    requireEnv("SUPABASE_SERVICE_ROLE_KEY"),
+  );
+  const { error: recordError } = await admin
+    .from("payment_orders")
+    .upsert(
+      {
+        booking_id: booking.id,
+        razorpay_order_id: order.id,
+        amount_paise: booking.total_paise,
+      },
+      { onConflict: "razorpay_order_id" },
+    );
+
+  if (recordError) {
+    // The order exists at Razorpay whatever we do next, so the customer must
+    // not be sent to a checkout we cannot later confirm. The webhook would
+    // still settle it, but they would watch a spinner until it did.
+    log("error", "razorpay.order_not_recorded", {
+      bookingId,
+      orderId: order.id,
+      detail: recordError.message,
+    });
+    return fail("provider_error", "Could not start payment", 502);
+  }
+
   log("info", "razorpay.order_created", {
     bookingId,
     orderId: order.id,

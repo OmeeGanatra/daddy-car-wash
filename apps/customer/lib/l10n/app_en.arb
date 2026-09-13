@@ -501,5 +501,14 @@
   "cancelReasonEnRoute": "Your washer is already on the way, so part of the amount is retained.",
   "cancelReasonFreeWindow": "Free cancellation — you are refunded in full.",
   "cancelReasonInsideWindow": "This is inside the free cancellation window, so a portion is retained.",
-  "cancelReasonUnknown": "The amounts below are what you will be refunded."
+  "cancelReasonUnknown": "The amounts below are what you will be refunded.",
+  "payNow": "Pay now",
+  "payAgain": "Try paying again",
+  "payUnavailable": "We cannot take this payment in the app just now. Contact support and we will sort it out.",
+  "payTaken": "Payment received. We are confirming it — this usually takes a moment.",
+  "payCouldNotStart": "We could not start the payment. Try again in a moment.",
+  "errorPaymentDeclined": "That payment did not go through. Nothing has been charged.",
+  "errorPaymentCancelled": "The payment was cancelled.",
+  "errorPaymentVerification": "We could not verify that payment. If money has left your account, contact support and we will trace it.",
+  "errorCodNotAllowed": "Cash is not available for this booking."
 }

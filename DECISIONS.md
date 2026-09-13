@@ -989,3 +989,41 @@ held; no line of it is ever rendered.
 **Reason.** Nine strings, in two languages, for a getter nothing calls. The spec forbids dead code,
 and translating it would have made it look load-bearing. If the ledger is listed later, the labels
 belong in the washer's catalogue like every other status.
+
+### D120 — Orders are recorded before they are paid — 2026-09-13
+**Decision.** `payment_orders` holds every Razorpay order we create, written by the Edge Function
+under service_role and readable only by the booking's owner. `create-payment-order` fails the
+request if it cannot write the row.
+**Reason.** The link between an order and a booking lived only inside Razorpay's `notes`, which
+made the client callback impossible to build: a checkout signature attests that Razorpay produced
+an order and a payment together, and says nothing about whose booking they were for. Without a row
+of our own, "this payment is for that booking" is the client's word. It also closes a reconciliation
+gap — an order created and abandoned used to leave no trace at all, so `app.abandoned_payment_orders`
+is the sibling of the stuck-booking sweep from the other side. Failing the request when the row
+cannot be written is deliberate: the order exists at Razorpay whatever we do next, and sending a
+customer to a checkout we cannot confirm leaves them watching a spinner until the webhook lands.
+
+### D121 — The client may report a payment; the webhook still decides — 2026-09-13
+**Decision.** `confirm-payment` takes the checkout callback, proves three things, and records the
+payment through the same `app.record_payment` the webhook uses.
+**Reason.** The webhook is authoritative and slow — seconds usually, minutes sometimes — and a
+customer who has just paid should not watch a spinner for either. `record_payment` was already
+idempotent on the provider's payment id and already refused to move a booking backwards; its own
+comment anticipated "the client callback racing the webhook". So this endpoint changes nothing the
+webhook would not have changed anyway, and whichever arrives second is a no-op. What it proves,
+in order: the caller owns the booking (RLS, on their own token), the order belongs to that booking
+(`payment_orders`, also RLS), and Razorpay produced the pair (HMAC against the API key secret).
+The amount comes from the order row — a caller who could name their own would pay one rupee for a
+full detail.
+
+### D122 — A build with no checkout is a cash-only build — 2026-09-13
+**Decision.** `checkoutLauncherProvider` returns null by default. With no launcher the funnel offers
+cash only and books for cash whatever the draft says; a booking that already needs an online
+payment explains itself instead of showing a button that cannot work.
+**Reason.** Same seam as the map in D106, and the same reasoning: a missing integration should shape
+the product honestly rather than break it. The failure it prevents is specific — before this, the
+funnel offered "Pay online", created the booking in `pending_payment`, and left the customer with a
+wash booked and no way to finish paying for it. Hiding the toggle alone would not have been enough,
+because the draft defaults to online; the effective mode is computed where the booking is created.
+The concrete launcher is a single override, and is the one part of this flow that cannot be
+verified without the provider's test keys.

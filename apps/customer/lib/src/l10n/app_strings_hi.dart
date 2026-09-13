@@ -1025,4 +1025,37 @@ class AppStringsHi extends AppStrings {
 
   @override
   String get cancelReasonUnknown => 'नीचे दी गई रकम ही आपको वापस मिलेगी।';
+
+  @override
+  String get payNow => 'अभी भुगतान करें';
+
+  @override
+  String get payAgain => 'फिर से भुगतान करें';
+
+  @override
+  String get payUnavailable =>
+      'फ़िलहाल ऐप में यह भुगतान नहीं लिया जा सकता। सपोर्ट से संपर्क करें, हम हल कर देंगे।';
+
+  @override
+  String get payTaken =>
+      'भुगतान मिल गया। हम इसकी पुष्टि कर रहे हैं — इसमें आम तौर पर थोड़ा ही समय लगता है।';
+
+  @override
+  String get payCouldNotStart =>
+      'भुगतान शुरू नहीं हो सका। थोड़ी देर बाद फिर कोशिश करें।';
+
+  @override
+  String get errorPaymentDeclined =>
+      'वह भुगतान नहीं हो पाया। कोई पैसा नहीं कटा है।';
+
+  @override
+  String get errorPaymentCancelled => 'भुगतान रद्द कर दिया गया।';
+
+  @override
+  String get errorPaymentVerification =>
+      'हम उस भुगतान की पुष्टि नहीं कर सके। अगर आपके खाते से पैसा कट गया है तो सपोर्ट से संपर्क करें, हम पता लगाएँगे।';
+
+  @override
+  String get errorCodNotAllowed =>
+      'इस बुकिंग के लिए नकद भुगतान उपलब्ध नहीं है।';
 }

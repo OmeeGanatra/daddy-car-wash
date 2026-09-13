@@ -2,6 +2,7 @@ import 'package:customer/features/bookings/booking_status_label.dart';
 import 'package:customer/features/bookings/cancel_sheet.dart';
 import 'package:customer/features/bookings/rate_sheet.dart';
 import 'package:customer/features/bookings/reschedule_sheet.dart';
+import 'package:customer/features/payment/pay_section.dart';
 import 'package:customer/router/routes.dart';
 import 'package:customer/src/l10n/app_strings.dart';
 import 'package:dcw_core/dcw_core.dart';
@@ -103,6 +104,10 @@ class BookingDetailScreen extends ConsumerWidget {
                 amount: b.totalPaise,
                 style: DcwPriceRowStyle.total,
               ),
+
+              // A booking waiting on money, and the way to finish paying for
+              // it. Renders nothing for any other status.
+              PaySection(bookingId: bookingId, status: b.status),
 
               // The way in to tracking. Without it the screen is only
               // reachable from a notification, which is no use to somebody who

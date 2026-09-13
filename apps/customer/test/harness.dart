@@ -22,7 +22,8 @@ class TestDeps {
       tracking = FakeTrackingRepository(),
       push = NoopPushService(),
       notifications = FakeNotificationRepository(),
-      support = FakeSupportRepository();
+      support = FakeSupportRepository(),
+      payments = FakePaymentRepository();
 
   final FakeAuthService auth;
   final FakeProfileRepository profiles;
@@ -33,6 +34,7 @@ class TestDeps {
   final NoopPushService push;
   final FakeNotificationRepository notifications;
   final FakeSupportRepository support;
+  final FakePaymentRepository payments;
 
   /// Shared between the test body and the widget tree, so a test can drive a
   /// controller directly rather than clicking through the screen that
@@ -75,6 +77,7 @@ class TestDeps {
     pushServiceProvider.overrideWithValue(push),
     notificationRepositoryProvider.overrideWithValue(notifications),
     supportRepositoryProvider.overrideWithValue(support),
+    paymentRepositoryProvider.overrideWithValue(payments),
     PushRegistrar.appNameProvider.overrideWithValue('customer'),
   ];
 
@@ -191,6 +194,7 @@ Widget routedHarness(
   required TestDeps deps,
   Map<String, String> stubDestinations = const {},
   Locale locale = const Locale('en'),
+  List<Override> extraOverrides = const [],
 }) {
   final router = GoRouter(
     initialLocation: '/',
@@ -207,7 +211,7 @@ Widget routedHarness(
   );
 
   return UncontrolledProviderScope(
-    container: deps.container,
+    container: deps.containerWith(extraOverrides),
     child: MaterialApp.router(
       // The real delegates, so a test asserting "No bookings yet" is
       // asserting what the catalogue says rather than a literal that has

@@ -1,5 +1,6 @@
 import 'package:customer/features/booking/booking_controller.dart';
 import 'package:customer/features/booking/service_duration.dart';
+import 'package:customer/features/payment/checkout.dart';
 import 'package:customer/router/routes.dart';
 import 'package:customer/src/l10n/app_strings.dart';
 import 'package:dcw_core/dcw_core.dart';
@@ -38,7 +39,7 @@ class _ReviewStepState extends ConsumerState<ReviewStep> {
     super.dispose();
   }
 
-  Future<void> _confirm(Quote quote) async {
+  Future<void> _confirm(Quote quote, PaymentMode mode) async {
     final s = AppStrings.of(context);
     final draft = ref.read(bookingControllerProvider);
     setState(() {
@@ -54,7 +55,7 @@ class _ReviewStepState extends ConsumerState<ReviewStep> {
           addressId: draft.address!.id,
           addonIds: draft.addonIds.toList(),
           slotId: draft.slot!.id,
-          paymentMode: draft.paymentMode,
+          paymentMode: mode,
           couponCode: draft.couponCode,
           customerNotes: draft.notes,
         );
@@ -64,9 +65,15 @@ class _ReviewStepState extends ConsumerState<ReviewStep> {
 
     result.fold(
       (booking) {
-        ref.read(bookingControllerProvider.notifier).reset();
+        // The draft is cleared *after* the navigation, not before. This screen
+        // is still mounted and renders the draft with `!` on every field, so
+        // emptying it underneath throws for the frame between the two. The
+        // notifier is captured first because `ref` is only usable while this
+        // widget is; the provider itself is not autoDispose and outlives it.
+        final draft = ref.read(bookingControllerProvider.notifier);
         ref.invalidate(myBookingsProvider);
         context.go('${Routes.bookings}/${booking.bookingId}');
+        WidgetsBinding.instance.addPostFrameCallback((_) => draft.reset());
       },
       (failure) => setState(
         () => _confirmError = switch (failure) {
@@ -112,7 +119,16 @@ class _ReviewStepState extends ConsumerState<ReviewStep> {
       empty: (context) => const SizedBox.shrink(),
       loaded: (context) {
         final q = quote.value;
-        if (q == null) {
+        // What this build can actually take money with. A build with no
+        // checkout must not create a booking that needs one: it would sit in
+        // pending_payment with no way for the customer to finish it.
+        final mode = ref.watch(checkoutLauncherProvider) == null
+            ? PaymentMode.cod
+            : draft.paymentMode;
+        // The quote and the draft are checked together: everything below
+        // reads both, and the draft can empty underneath this screen when a
+        // confirmation clears it.
+        if (q == null || !draft.isComplete) {
           return DcwEmptyState(
             title: s.reviewIncompleteTitle,
             message: s.reviewIncompleteBody,
@@ -194,13 +210,15 @@ class _ReviewStepState extends ConsumerState<ReviewStep> {
                     isApplied: q.hasDiscount,
                   ),
 
-                  const SizedBox(height: DcwSpacing.xl),
-                  Text(
-                    s.reviewPayHow,
-                    style: context.text.headingSmall,
-                  ),
-                  const SizedBox(height: DcwSpacing.md),
-                  _PaymentToggle(selected: draft.paymentMode),
+                  if (ref.watch(checkoutLauncherProvider) != null) ...[
+                    const SizedBox(height: DcwSpacing.xl),
+                    Text(
+                      s.reviewPayHow,
+                      style: context.text.headingSmall,
+                    ),
+                    const SizedBox(height: DcwSpacing.md),
+                    _PaymentToggle(selected: mode),
+                  ],
 
                   const SizedBox(height: DcwSpacing.xl),
                   Text(
@@ -227,10 +245,10 @@ class _ReviewStepState extends ConsumerState<ReviewStep> {
                 child: DcwButton(
                   // The total is on the button, so nobody confirms without
                   // having seen what they are agreeing to pay.
-                  label: draft.paymentMode == PaymentMode.cod
+                  label: mode == PaymentMode.cod
                       ? s.reviewConfirmCash(DcwMoney.format(q.totalPaise))
                       : s.reviewPayNow(DcwMoney.format(q.totalPaise)),
-                  onPressed: () => _confirm(q),
+                  onPressed: () => _confirm(q, mode),
                   size: DcwButtonSize.lg,
                   isFullWidth: true,
                   isLoading: _isConfirming,

@@ -45,6 +45,15 @@ class BookingDraft {
   final PaymentMode paymentMode;
   final String? notes;
 
+  /// Whether every step has been answered.
+  ///
+  /// The review step renders the draft and used to reach through `!` on each
+  /// of these. That is fine while the funnel is being walked and wrong the
+  /// instant the draft is cleared — which happens on confirmation, under a
+  /// screen that is still mounted.
+  bool get isComplete =>
+      vehicle != null && service != null && address != null && slot != null;
+
   /// Whether a given step has everything it needs to advance.
   ///
   /// Used to enable the Continue button rather than letting someone reach a

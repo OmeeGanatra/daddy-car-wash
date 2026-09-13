@@ -24,14 +24,15 @@ dependencies:
   intl: ^0.20.2
   mapbox_maps_flutter: ^2.9.0
   meta: ^1.16.0
+  # Riverpod 3 exports Override and the family provider types from
+  # riverpod/misc.dart rather than the flutter_riverpod barrel. A runtime
+  # dependency rather than a dev one since the payment controller is a family.
+  riverpod: ^3.0.3
   shared_preferences: ^2.5.3
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  # Riverpod 3 moved Override out of the flutter_riverpod barrel; the test
-  # harness needs it to declare provider overrides.
-  riverpod: ^3.0.3
 
 flutter:
   generate: true

@@ -14,6 +14,8 @@ Future<Result<T>> guard<T>(Future<T> Function() body) async {
     return Result.ok(await body());
   } on PostgrestException catch (error) {
     return Result.err(_fromPostgrest(error));
+  } on FunctionException catch (error) {
+    return Result.err(_fromFunction(error));
   } on AuthException catch (_) {
     return const Result.err(AuthFailure.unauthenticated());
   } on SocketException catch (_) {
@@ -36,6 +38,48 @@ Future<Result<T>> guard<T>(Future<T> Function() body) async {
   catch (error, stack) {
     return Result.err(UnexpectedFailure(error, stack));
   }
+}
+
+/// Turns an Edge Function's error body into the same failures a query yields.
+///
+/// Every function answers with `{error: {code, message}}` and a status, and
+/// until now all of that arrived as UnexpectedFailure — so a booking that was
+/// already paid and a signature that did not verify were the same shrug to the
+/// customer. The code is what is switched on; the message is for logs.
+DcwFailure _fromFunction(FunctionException error) {
+  // status 0 means the request never left the phone.
+  if (error.status == 0) return const NetworkFailure.offline();
+
+  final details = error.details;
+  final body = details is Map<String, dynamic> ? details['error'] : null;
+  final code = body is Map<String, dynamic> ? body['code'] as String? : null;
+
+  switch (code) {
+    case 'unauthenticated':
+      return const AuthFailure.unauthenticated();
+    case 'not_found':
+      return const NotFoundFailure('record');
+    case 'not_payable':
+      return const ConflictFailure.illegalTransition();
+    case 'invalid_signature':
+      return const PaymentFailure.verificationFailed();
+    case 'provider_error':
+    case 'record_failed':
+      return const PaymentFailure.declined();
+    case 'invalid_request':
+      return const ValidationFailure(
+        field: 'request',
+        messageKey: 'errorUnexpected',
+      );
+  }
+
+  // Rate limiting is answered by every function the same way and carries no
+  // body worth parsing.
+  if (error.status == 429) {
+    return const AuthFailure.rateLimited(Duration(seconds: 30));
+  }
+  if (error.status >= 500) return NetworkFailure.server(error.status);
+  return UnexpectedFailure('Edge function ${error.status}: $code');
 }
 
 DcwFailure _fromPostgrest(PostgrestException error) {
