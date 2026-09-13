@@ -68,8 +68,14 @@ D041, D043, D079).
 ### 3. Edge Functions
 
 ```bash
-supabase functions deploy razorpay-webhook create-payment-order send-push place-masked-call
+supabase functions deploy razorpay-webhook create-payment-order confirm-payment \
+  send-push place-masked-call
 ```
+
+`confirm-payment` takes the checkout callback from the customer's app. It is a shortcut, not a
+source of truth — the webhook settles every booking whether or not it is ever called — so deploying
+it late degrades the app to "spinner until the webhook lands" rather than breaking payment. It
+verifies against `RAZORPAY_KEY_SECRET`, which is a *different* secret from the webhook's; see D121.
 
 Then point Razorpay's webhook at
 `https://<ref>.supabase.co/functions/v1/razorpay-webhook` and subscribe to

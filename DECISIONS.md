@@ -1027,3 +1027,14 @@ wash booked and no way to finish paying for it. Hiding the toggle alone would no
 because the draft defaults to online; the effective mode is computed where the booking is created.
 The concrete launcher is a single override, and is the one part of this flow that cannot be
 verified without the provider's test keys.
+
+### D123 — Reconciliation reads the order id from `payment_orders` — 2026-09-13
+**Decision.** `app.stale_pending_payments` prefers a `payments` row's order id and falls back to the
+most recent `payment_orders` row. `app.abandoned_payment_orders`, added one migration earlier, is
+dropped.
+**Reason.** The sweep took the order id from `payments` alone, and a booking stuck awaiting payment
+is precisely one with no payments row — so the column was null for every booking the function
+exists to find, and `enqueue_payment_reconciliation` queued a provider check with nothing to check.
+`payment_orders` (D120) has the id from the moment the checkout starts, which is exactly the window
+this covers. The separate abandoned-orders report went with it: reconciliation answers that question
+now, and an admin-only function nobody calls is dead code with a grant on it.

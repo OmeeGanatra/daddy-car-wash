@@ -5,7 +5,7 @@
 -- the same payment.
 
 begin;
-select plan(21);
+select plan(20);
 
 insert into profiles (id, firebase_uid, phone, full_name, role) values
   ('bb000000-0000-4000-8000-000000000001'::uuid, 'fb_pay_customer_00000',
@@ -189,38 +189,36 @@ select is(
 reset role;
 
 -- ===========================================================================
--- Orders that were created and never paid for
+-- Reconciliation can name the order it wants checked
 -- ===========================================================================
+-- The sweep used to read the order id from `payments`, and a booking stuck
+-- awaiting payment is precisely one with no payments row. Every booking it
+-- found carried a null order, so the queued provider check had nothing to ask
+-- about.
 insert into payment_orders (booking_id, razorpay_order_id, amount_paise,
                             created_at)
 values ((select id from stale), 'order_pgtap_stale', 123600,
         now() - interval '2 hours');
 
-select ok(
-  exists(select 1 from app.abandoned_payment_orders()
-          where razorpay_order_id = 'order_pgtap_stale'),
-  'an order created and never paid is picked up for reconciliation'
+select is(
+  (select razorpay_order_id from app.stale_pending_payments()
+    where booking_id = (select id from stale)),
+  'order_pgtap_stale',
+  'a booking with no payment yet still names the order it was sent to'
 );
 
-select ok(
-  not exists(select 1 from app.abandoned_payment_orders()
-              where razorpay_order_id = 'order_pgtap_1'),
-  'but a fresh one is not — it may simply still be at the checkout'
-);
+-- A customer who backs out and starts again gets a second order; the live one
+-- is the one worth asking about.
+insert into payment_orders (booking_id, razorpay_order_id, amount_paise,
+                            created_at)
+values ((select id from stale), 'order_pgtap_retry', 123600,
+        now() - interval '5 minutes');
 
--- A paid order is settled whatever the booking went on to do.
-insert into payments (
-  booking_id, provider, razorpay_order_id, razorpay_payment_id,
-  amount_paise, status, idempotency_key
-) values (
-  (select id from stale), 'razorpay', 'order_pgtap_stale', 'pay_pgtap_stale',
-  123600, 'paid', 'rzp:pay_pgtap_stale'
-);
-
-select ok(
-  not exists(select 1 from app.abandoned_payment_orders()
-              where razorpay_order_id = 'order_pgtap_stale'),
-  'once it is paid it stops being abandoned, whatever the booking says'
+select is(
+  (select razorpay_order_id from app.stale_pending_payments()
+    where booking_id = (select id from stale)),
+  'order_pgtap_retry',
+  'and the most recent one when there are several'
 );
 
 select * from finish();
