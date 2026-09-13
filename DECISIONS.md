@@ -897,6 +897,25 @@ cancels both from `ref.onDispose`, rather than being an `async*` function around
 or not. A test now leaves the job screen and asserts the location source has no listener; it failed
 before the rewrite.
 
+### D111 — The Mapbox token is handed to the SDK, not merely held — 2026-09-13
+**Decision.** `trackingMapBuilderProvider` calls `MapboxOptions.setAccessToken` before returning the
+builder, and a test asserts the token crosses the SDK's platform channel.
+**Reason.** The token reached `DcwConfig` and stopped there. The map surface mounted, the style
+request went out unauthenticated, Mapbox answered 401, and the customer got a black rectangle with a
+Mapbox logo on it. Nothing in the widget tree was wrong, so no widget test could have caught it. The
+SDK reads the token when it constructs a map and never again, and this provider is the only route to
+that construction, so it is the one place early enough to be correct.
+
+### D112 — The map pins are ours, not the style's sprite — 2026-09-13
+**Decision.** `MapPin` paints both markers at runtime from Material icons and brand roles, and
+passes PNG bytes to `PointAnnotationOptions.image`.
+**Reason.** The first version asked the sprite for `car-15` and `marker-15`. Those are v8-era names;
+light-v11 carries 119 icons under different ones, and its `marker` is a grey dot rather than a pin.
+An icon name a sprite has not got draws nothing and raises nothing, so the map came up correct and
+empty — the same silent-failure shape as D111, one layer up. Mapbox revises its styles on its own
+schedule; two images we paint cannot disappear underneath us, and they carry the app's own colours
+instead of Mapbox's grey.
+
 ### D113 — A design-system rule can be waived, but only with an argument — 2026-09-13
 **Decision.** `// dcw-lint-ignore: <rule> — <reason>` above the offending line waives that one rule.
 The reason is mandatory, the rule must be named, and the waiver must sit in the comment block

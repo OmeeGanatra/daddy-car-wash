@@ -928,4 +928,7 @@ class AppStringsHi extends AppStrings {
   String authOtpWrongWithAttempts(int attempts) {
     return 'यह कोड सही नहीं है। $attempts कोशिशें बाकी हैं।';
   }
+
+  @override
+  String get bookingTrack => 'अपना वॉश देखें';
 }

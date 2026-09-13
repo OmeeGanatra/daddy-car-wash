@@ -933,4 +933,7 @@ class AppStringsEn extends AppStrings {
   String authOtpWrongWithAttempts(int attempts) {
     return 'That code is not right. $attempts attempts left.';
   }
+
+  @override
+  String get bookingTrack => 'Track your wash';
 }

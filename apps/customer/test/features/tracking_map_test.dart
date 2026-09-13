@@ -1,7 +1,10 @@
 import 'package:customer/features/bookings/tracking_screen.dart';
 import 'package:customer/features/map/tracking_map.dart';
+import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../harness.dart';
@@ -29,7 +32,13 @@ class _FakeMap extends StatelessWidget {
   );
 }
 
+/// The pigeon channel the SDK's token setter goes out on.
+const _tokenChannel =
+    'dev.flutter.pigeon.mapbox_maps_flutter._MapboxOptions.setAccessToken';
+
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   late TestDeps deps;
 
   tearDown(() async {
@@ -114,5 +123,68 @@ void main() {
 
     expect(find.text('MAP'), findsOneWidget);
     expect(find.text('no destination'), findsOneWidget);
+  });
+
+  group('the access token', () {
+    /// Every token the app pushes across the SDK's channel, in order.
+    late List<String?> sent;
+
+    setUp(() {
+      sent = [];
+      // The pigeon codec only differs from the standard one for Mapbox's own
+      // types; a one-string argument list encodes identically.
+      const codec = StandardMessageCodec();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMessageHandler(_tokenChannel, (message) async {
+            final args = codec.decodeMessage(message) as List<Object?>?;
+            sent.add(args?.first as String?);
+            return codec.encodeMessage(<Object?>[null]);
+          });
+    });
+
+    tearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMessageHandler(_tokenChannel, null);
+    });
+
+    ProviderContainer containerFor(String token) {
+      final container = ProviderContainer(
+        overrides: [
+          configProvider.overrideWithValue(
+            DcwConfig(
+              flavor: DcwFlavor.dev,
+              supabaseUrl: 'http://localhost:54321',
+              supabasePublishableKey: 'test',
+              firebaseProjectId: 'test',
+              mapboxPublicToken: token,
+            ),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      return container;
+    }
+
+    test('reaches the SDK before any map is built', () async {
+      // Configured and never handed over is what shipped: the map surface
+      // mounted, the style request went out unauthenticated, and Mapbox
+      // answered 401 with a black rectangle. Nothing in the widget tree could
+      // catch that, because the widget tree was fine.
+      final container = containerFor('pk.test-token');
+
+      expect(container.read(trackingMapBuilderProvider), isNotNull);
+      await pumpEventQueue();
+
+      expect(sent, ['pk.test-token']);
+    });
+
+    test('is not pushed when the build has none', () async {
+      final container = containerFor('');
+
+      expect(container.read(trackingMapBuilderProvider), isNull);
+      await pumpEventQueue();
+
+      expect(sent, isEmpty);
+    });
   });
 }

@@ -1777,6 +1777,12 @@ abstract class AppStrings {
   /// In en, this message translates to:
   /// **'That code is not right. {attempts} attempts left.'**
   String authOtpWrongWithAttempts(int attempts);
+
+  /// No description provided for @bookingTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'Track your wash'**
+  String get bookingTrack;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

@@ -279,5 +279,6 @@
   "addVehicleSaveFailed": "यह गाड़ी सेव नहीं हो पाई। फिर कोशिश करें।",
   "onboardBody5Full": "यूपीआई, कार्ड, या काम पूरा होने पर नकद। जीएसटी बिल हर हाल में।",
   "onboardStart": "शुरू करें",
-  "authOtpWrongWithAttempts": "यह कोड सही नहीं है। {attempts} कोशिशें बाकी हैं।"
+  "authOtpWrongWithAttempts": "यह कोड सही नहीं है। {attempts} कोशिशें बाकी हैं।",
+  "bookingTrack": "अपना वॉश देखें"
 }

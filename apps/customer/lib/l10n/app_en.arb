@@ -446,5 +446,6 @@
         "type": "int"
       }
     }
-  }
+  },
+  "bookingTrack": "Track your wash"
 }

@@ -2,23 +2,46 @@ PODS:
   - app_links (7.0.0):
     - Flutter
   - Flutter (1.0.0)
+  - mapbox_maps_flutter (2.30.1):
+    - Flutter
+    - MapboxMaps (= 11.30.1)
+    - Turf (= 4.0.0)
+  - MapboxCommon (24.30.1):
+    - Turf (= 4.0.0)
+  - MapboxCoreMaps (11.30.1):
+    - MapboxCommon (= 24.30.1)
+  - MapboxMaps (11.30.1):
+    - MapboxCommon (= 24.30.1)
+    - MapboxCoreMaps (= 11.30.1)
+    - Turf (= 4.0.0)
   - shared_preferences_foundation (0.0.1):
     - Flutter
     - FlutterMacOS
+  - Turf (4.0.0)
   - url_launcher_ios (0.0.1):
     - Flutter
 
 DEPENDENCIES:
   - app_links (from `.symlinks/plugins/app_links/ios`)
   - Flutter (from `Flutter`)
+  - mapbox_maps_flutter (from `.symlinks/plugins/mapbox_maps_flutter/ios`)
   - shared_preferences_foundation (from `.symlinks/plugins/shared_preferences_foundation/darwin`)
   - url_launcher_ios (from `.symlinks/plugins/url_launcher_ios/ios`)
+
+SPEC REPOS:
+  trunk:
+    - MapboxCommon
+    - MapboxCoreMaps
+    - MapboxMaps
+    - Turf
 
 EXTERNAL SOURCES:
   app_links:
     :path: ".symlinks/plugins/app_links/ios"
   Flutter:
     :path: Flutter
+  mapbox_maps_flutter:
+    :path: ".symlinks/plugins/mapbox_maps_flutter/ios"
   shared_preferences_foundation:
     :path: ".symlinks/plugins/shared_preferences_foundation/darwin"
   url_launcher_ios:
@@ -27,9 +50,14 @@ EXTERNAL SOURCES:
 SPEC CHECKSUMS:
   app_links: a754cbec3c255bd4bbb4d236ecc06f28cd9a7ce8
   Flutter: cabc95a1d2626b1b06e7179b784ebcf0c0cde467
+  mapbox_maps_flutter: cc36fc4019bf8956dcefd4f5aa3cf453208cd330
+  MapboxCommon: f037b4d9f870b0f3a5235fdfa7102abe84bf7f1b
+  MapboxCoreMaps: cb92ad6a9f5de342e1cfbc3f0a0319b0c04ba253
+  MapboxMaps: 3f6a646d99ac1634779bdb4393740ba17d1d8dd4
   shared_preferences_foundation: 7036424c3d8ec98dfe75ff1667cb0cd531ec82bb
+  Turf: c9eb11a65d96af58cac523460fd40fec5061b081
   url_launcher_ios: 7a95fa5b60cc718a708b8f2966718e93db0cef1b
 
-PODFILE CHECKSUM: 3c63482e143d1b91d2d2560aee9fb04ecc74ac7e
+PODFILE CHECKSUM: 4f2b3ca9b46c68963f0d47c2ad277826385bb8ea
 
 COCOAPODS: 1.17.0

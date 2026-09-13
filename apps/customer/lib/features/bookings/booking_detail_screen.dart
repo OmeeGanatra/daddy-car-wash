@@ -103,9 +103,29 @@ class BookingDetailScreen extends ConsumerWidget {
                 style: DcwPriceRowStyle.total,
               ),
 
+              // The way in to tracking. Without it the screen is only
+              // reachable from a notification, which is no use to somebody who
+              // opened the app to check on a wash already under way.
+              if (const {
+                BookingStatus.assigned,
+                BookingStatus.washerEnRoute,
+                BookingStatus.washerArrived,
+                BookingStatus.inProgress,
+              }.contains(b.status)) ...[
+                const SizedBox(height: DcwSpacing.xxl),
+                DcwButton(
+                  label: s.bookingTrack,
+                  icon: Icons.navigation_rounded,
+                  onPressed: () => context.push(
+                    '${Routes.bookings}/$bookingId/track',
+                  ),
+                  isFullWidth: true,
+                ),
+              ],
+
               if (!b.status.isTerminal &&
                   b.status != BookingStatus.completed) ...[
-                const SizedBox(height: DcwSpacing.xxl),
+                const SizedBox(height: DcwSpacing.xl),
                 // Offered above cancelling, and only while it can succeed —
                 // one move, and not inside the two-hour window. Beyond either,
                 // cancellation terms are the honest answer and showing a

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:customer/features/map/map_pins.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
 import 'package:flutter/material.dart';
@@ -34,6 +35,13 @@ final Provider<TrackingMapBuilder?> trackingMapBuilderProvider =
       // tracking screen shows its distance-and-ETA layout, which answers the
       // question a customer actually has.
       if (!config.hasMaps) return null;
+      // Hand the token to the SDK before any map exists. The SDK reads it when
+      // it constructs a map and not again, and this provider is the only path
+      // to that construction, so here is the one place that is always early
+      // enough. Holding the token in DcwConfig and never passing it on is the
+      // bug this line fixes: the surface mounted, the style request went out
+      // unauthenticated, Mapbox answered 401, and the map was a black box.
+      mb.MapboxOptions.setAccessToken(config.mapboxPublicToken);
       return (context, data) => MapboxTrackingMap(data: data);
     });
 
@@ -55,6 +63,8 @@ class MapboxTrackingMap extends ConsumerStatefulWidget {
 class _MapboxTrackingMapState extends ConsumerState<MapboxTrackingMap> {
   mb.MapboxMap? _map;
   mb.PointAnnotationManager? _annotations;
+  MapPin? _washerPin;
+  MapPin? _destinationPin;
 
   @override
   void didUpdateWidget(covariant MapboxTrackingMap oldWidget) {
@@ -66,6 +76,28 @@ class _MapboxTrackingMapState extends ConsumerState<MapboxTrackingMap> {
 
   Future<void> _onCreated(mb.MapboxMap map) async {
     _map = map;
+    // Painted here rather than in build: the ratio is a MediaQuery read, and
+    // the pins only exist once there is a map to put them on.
+    final ratio = MediaQuery.devicePixelRatioOf(context);
+    final colors = context.colors;
+    // Accent on the washer, because the washer is the one thing on this screen
+    // that moves and the only reason the customer opened it. The door gets the
+    // brand colour: present, and quiet.
+    _washerPin = await MapPin.paint(
+      icon: Icons.local_car_wash_rounded,
+      fill: colors.accent,
+      glyph: colors.onAccent,
+      shadow: colors.scrim,
+      devicePixelRatio: ratio,
+    );
+    _destinationPin = await MapPin.paint(
+      icon: Icons.home_rounded,
+      fill: colors.brand,
+      glyph: colors.onBrand,
+      shadow: colors.scrim,
+      devicePixelRatio: ratio,
+    );
+    if (!mounted) return;
     // The scale bar and compass are navigation furniture. This map answers one
     // question and does not need either.
     await map.scaleBar.updateSettings(mb.ScaleBarSettings(enabled: false));
@@ -77,7 +109,8 @@ class _MapboxTrackingMapState extends ConsumerState<MapboxTrackingMap> {
   Future<void> _draw() async {
     final map = _map;
     final annotations = _annotations;
-    if (map == null || annotations == null) return;
+    final washerPin = _washerPin;
+    if (map == null || annotations == null || washerPin == null) return;
 
     await annotations.deleteAll();
     await annotations.create(
@@ -88,13 +121,14 @@ class _MapboxTrackingMapState extends ConsumerState<MapboxTrackingMap> {
             widget.data.washer.latitude,
           ),
         ),
-        iconImage: 'car-15',
-        iconSize: 2,
+        image: washerPin.bytes,
+        iconSize: washerPin.iconSize,
       ),
     );
 
     final destination = widget.data.destination;
-    if (destination != null) {
+    final destinationPin = _destinationPin;
+    if (destination != null && destinationPin != null) {
       await annotations.create(
         mb.PointAnnotationOptions(
           geometry: mb.Point(
@@ -103,8 +137,8 @@ class _MapboxTrackingMapState extends ConsumerState<MapboxTrackingMap> {
               destination.latitude,
             ),
           ),
-          iconImage: 'marker-15',
-          iconSize: 2,
+          image: destinationPin.bytes,
+          iconSize: destinationPin.iconSize,
         ),
       );
     }
