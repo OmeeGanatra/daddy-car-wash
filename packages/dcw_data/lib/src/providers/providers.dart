@@ -236,7 +236,10 @@ pushRegistrarProvider = NotifierProvider<PushRegistrar, PushRegistrationState>(
 
 /// Invoices issued for one booking.
 final FutureProviderFamily<List<Invoice>, String> bookingInvoicesProvider =
-    FutureProvider.family<List<Invoice>, String>((ref, bookingId) async {
+    FutureProvider.autoDispose.family<List<Invoice>, String>((
+      ref,
+      bookingId,
+    ) async {
       ref.watch(authStateProvider);
       final result = await ref
           .watch(bookingRepositoryProvider)
@@ -305,12 +308,13 @@ final Provider<TrackingRepository> trackingRepositoryProvider =
 
 /// The washer's position on one booking, as it arrives.
 ///
-/// autoDispose by nature of being a StreamProvider family: the Realtime
-/// channel is torn down when the last listener leaves the tracking screen,
-/// which matters because a channel left open is a socket held for a job that
-/// finished hours ago.
+/// autoDispose explicitly. Riverpod's manual family API defaults to
+/// `isAutoDispose = false`, so a provider that looks like it tears down does
+/// not: the Realtime channel stayed open for a job that had finished, and
+/// re-opening the screen served the cached first position instead of the
+/// current one. Found by watching a live fix fail to appear on a simulator.
 final StreamProviderFamily<WasherPosition, String> washerPositionProvider =
-    StreamProvider.family<WasherPosition, String>(
+    StreamProvider.autoDispose.family<WasherPosition, String>(
       (ref, bookingId) =>
           ref.watch(trackingRepositoryProvider).watch(bookingId),
     );
@@ -342,8 +346,9 @@ final myJobsProvider = FutureProvider<List<WasherJob>>((ref) async {
 });
 
 /// One job, by booking id.
-final FutureProviderFamily<WasherJob, String> washerJobProvider =
-    FutureProvider.family<WasherJob, String>((
+final FutureProviderFamily<WasherJob, String> washerJobProvider = FutureProvider
+    .autoDispose
+    .family<WasherJob, String>((
       ref,
       bookingId,
     ) async {
@@ -356,7 +361,7 @@ final FutureProviderFamily<WasherJob, String> washerJobProvider =
 
 /// A job's checklist.
 final FutureProviderFamily<List<ChecklistEntry>, String> jobChecklistProvider =
-    FutureProvider.family<List<ChecklistEntry>, String>(
+    FutureProvider.autoDispose.family<List<ChecklistEntry>, String>(
       (ref, bookingId) async {
         ref.watch(authStateProvider);
         final result = await ref
@@ -368,7 +373,7 @@ final FutureProviderFamily<List<ChecklistEntry>, String> jobChecklistProvider =
 
 /// Photographs recorded against a job.
 final FutureProviderFamily<List<JobPhoto>, String> jobPhotosProvider =
-    FutureProvider.family<List<JobPhoto>, String>((
+    FutureProvider.autoDispose.family<List<JobPhoto>, String>((
       ref,
       bookingId,
     ) async {

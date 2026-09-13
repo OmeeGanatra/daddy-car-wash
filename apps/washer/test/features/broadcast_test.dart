@@ -1,4 +1,5 @@
 import 'package:dcw_core/dcw_core.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:washer/features/jobs/job_screen.dart';
 
@@ -80,6 +81,23 @@ void main() {
 
       expect(deps.tracking.published, hasLength(1));
       expect(deps.tracking.published.single.location.longitude, 72.86);
+    });
+  });
+
+  group('letting go', () {
+    testWidgets('the GPS stops when the washer leaves the job screen', (
+      tester,
+    ) async {
+      // This is what autoDispose buys, and it is not Riverpod's default.
+      // Without it the generator outlives the screen and the phone keeps
+      // taking fixes after the washer has walked away from the job.
+      await pump(tester, status: BookingStatus.washerEnRoute);
+      expect(deps.location.isStreaming, isTrue);
+
+      await tester.pumpWidget(harness(const SizedBox.shrink(), deps: deps));
+      await tester.pumpAndSettle();
+
+      expect(deps.location.isStreaming, isFalse);
     });
   });
 

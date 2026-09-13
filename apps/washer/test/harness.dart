@@ -292,10 +292,26 @@ class FakeLocationSource implements LocationSource {
     return granted;
   }
 
+  /// Whether a subscriber is currently listening.
+  ///
+  /// The GPS stopping is not observable from watchCount — that only says it
+  /// started. This is what proves it was let go of.
+  bool get isStreaming => _listeners > 0;
+  int _listeners = 0;
+
   @override
   Stream<LocationFix> watch({int minimumDistanceMetres = 30}) {
     watchCount++;
-    return _fixes.stream;
+    return _fixes.stream
+        .transform(
+          StreamTransformer<LocationFix, LocationFix>.fromHandlers(
+            handleData: (fix, sink) => sink.add(fix),
+          ),
+        )
+        .asBroadcastStream(
+          onListen: (_) => _listeners++,
+          onCancel: (_) => _listeners--,
+        );
   }
 
   void emit(double latitude, double longitude) => _fixes.add(

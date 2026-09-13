@@ -876,3 +876,23 @@ says "last seen N min ago" instead.
 **Reason.** A dot that has not moved in five minutes reads as a washer who has stopped, which is a
 support call. The same reasoning as D-none-before-first-fix: an empty map frame looks like a broken
 app rather than like a washer who has not set out.
+
+### D109 — Riverpod's manual family API is not autoDispose by default — 2026-09-13
+**Decision.** Every family provider in `dcw_data` and the washer's location broadcaster declares
+`.autoDispose.family` explicitly.
+**Reason.** Two comments in this repository asserted these providers tore down with their last
+listener. They did not: `StreamProvider.family` sets `isAutoDispose = false`
+(`riverpod-3.4.3/lib/src/providers/stream_provider.dart:96`), the opposite of the code-generated
+API's default. The consequences were real and graded — a Realtime channel held open for a finished
+job, a re-opened tracking screen served the cached first position instead of the current one, and,
+worst, the washer's GPS kept running after they left the job screen, which contradicts the privacy
+claim in D074. Found by watching a fix that was already in the database fail to appear on a
+simulator.
+
+### D110 — The broadcaster is an explicit subscription, not an `async*` generator — 2026-09-13
+**Decision.** `locationBroadcastProvider` owns a `StreamController` and a `StreamSubscription` and
+cancels both from `ref.onDispose`, rather than being an `async*` function around `await for`.
+**Reason.** An `async*` generator can only observe cancellation at a `yield`. One suspended inside
+`await for`, waiting on the next GPS fix, never reaches a `yield` and so never stops — autoDispose
+or not. A test now leaves the job screen and asserts the location source has no listener; it failed
+before the rewrite.
