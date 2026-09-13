@@ -261,7 +261,7 @@ class FakeBookingRepository implements BookingRepository {
     refund: Paise(123600),
     fee: Paise.zero,
     walletCredit: Paise.zero,
-    reason: 'Free cancellation — you are refunded in full.',
+    reason: CancellationReason.freeWindow,
     refundBps: 10000,
   );
 

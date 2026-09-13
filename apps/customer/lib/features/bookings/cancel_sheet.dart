@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:customer/features/bookings/cancel_reason_label.dart';
 import 'package:customer/src/l10n/app_strings.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
@@ -113,7 +114,7 @@ class _CancelSheetState extends ConsumerState<CancelSheet> {
               )
             else if (_quote != null) ...[
               Text(
-                _quote!.reason,
+                cancelReasonLabel(s, _quote!.reason),
                 style: context.text.bodyMedium.copyWith(
                   color: colors.textSecondary,
                 ),

@@ -1,3 +1,4 @@
+import 'package:customer/features/bookings/booking_status_label.dart';
 import 'package:customer/features/notifications/notification_prompt.dart';
 import 'package:customer/router/routes.dart';
 import 'package:customer/src/l10n/app_strings.dart';
@@ -80,6 +81,7 @@ class _BookingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final colors = context.colors;
 
     // Colour carries the same information as the label, never instead of it —
@@ -101,7 +103,8 @@ class _BookingCard extends StatelessWidget {
     return Semantics(
       button: true,
       label:
-          '${booking.serviceName ?? 'Wash'}, ${booking.statusLabel}, '
+          '${booking.serviceName ?? s.commonWash}, '
+          '${bookingStatusLabel(s, booking.status)}, '
           '${DcwMoney.format(booking.totalPaise)}',
       excludeSemantics: true,
       child: Material(
@@ -131,7 +134,7 @@ class _BookingCard extends StatelessWidget {
                         borderRadius: DcwRadius.allPill,
                       ),
                       child: Text(
-                        booking.statusLabel,
+                        bookingStatusLabel(s, booking.status),
                         style: context.text.labelSmall.copyWith(color: accent),
                       ),
                     ),

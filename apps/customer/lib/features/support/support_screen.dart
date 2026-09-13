@@ -1,3 +1,4 @@
+import 'package:customer/features/support/ticket_status_label.dart';
 import 'package:customer/src/l10n/app_strings.dart';
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/dcw_data.dart';
@@ -140,7 +141,7 @@ class _TicketCardState extends ConsumerState<_TicketCard> {
                   borderRadius: DcwRadius.allPill,
                 ),
                 child: Text(
-                  ticket.statusLabel,
+                  ticketStatusLabel(s, ticket.status),
                   style: context.text.labelSmall.copyWith(
                     color: ticket.isOpen ? colors.brand : colors.success,
                   ),

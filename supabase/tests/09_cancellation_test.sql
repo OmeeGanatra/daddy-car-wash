@@ -4,7 +4,7 @@
 -- independently against the same figures.
 
 begin;
-select plan(18);
+select plan(23);
 
 insert into profiles (id, firebase_uid, phone, full_name, role) values
   ('ba000000-0000-4000-8000-000000000001'::uuid, 'fb_cancel_customer_000',
@@ -127,6 +127,35 @@ select ok(
   (public.quote_cancellation((select there_id from ids)) ->> 'reason')
     like '%already arrived%',
   'and the customer is told why before confirming'
+);
+
+-- The app switches on the CODE, not the sentence: Postgres has no string
+-- catalogue and everything it writes is English. These four values are the
+-- contract with CancellationReason in dcw_core, which has a Dart test
+-- asserting the same spellings from its side.
+select is(
+  public.quote_cancellation((select free_id from ids)) ->> 'reason_code',
+  'free_window', 'outside the window is coded free_window');
+
+select is(
+  public.quote_cancellation((select late_id from ids)) ->> 'reason_code',
+  'inside_window', 'inside the window is coded inside_window');
+
+select is(
+  public.quote_cancellation((select route_id from ids)) ->> 'reason_code',
+  'en_route', 'a travelling washer is coded en_route');
+
+select is(
+  public.quote_cancellation((select there_id from ids)) ->> 'reason_code',
+  'arrived', 'a washer at the door is coded arrived');
+
+-- The en-route wording used to say "half the amount", hardcoded beside a rate
+-- app_config can change. Set cancellation_refund_en_route_bps to 6000 and the
+-- sentence became a lie.
+select ok(
+  (public.quote_cancellation((select route_id from ids)) ->> 'reason')
+    not like '%half%',
+  'and no sentence states a rate that config can change'
 );
 
 -- ===========================================================================

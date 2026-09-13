@@ -167,21 +167,28 @@ void main() {
   });
 
   group('the customer is told why before confirming', () {
-    test('every outcome carries a reason', () {
-      for (final status in [
-        BookingStatus.confirmed,
-        BookingStatus.washerEnRoute,
-        BookingStatus.washerArrived,
-      ]) {
+    test('every reason the enum defines is actually reachable', () {
+      // That an outcome *has* a reason is the type's job now. What a type
+      // cannot say is that no tier has been orphaned — a code nothing returns
+      // is a sentence in two catalogues that nobody will ever read.
+      final reached = <CancellationReason>{};
+      for (final status in BookingStatus.values) {
         for (final by in CancelledBy.values) {
-          final outcome = cancel(
-            status: status,
-            now: slot.subtract(const Duration(minutes: 30)),
-            by: by,
-          );
-          expect(outcome.reason, isNotEmpty);
+          for (final gap in [
+            const Duration(hours: 3),
+            const Duration(minutes: 30),
+          ]) {
+            reached.add(
+              cancel(
+                status: status,
+                now: slot.subtract(gap),
+                by: by,
+              ).reason,
+            );
+          }
         }
       }
+      expect(reached, CancellationReason.values.toSet());
     });
 
     test('the reasons are distinct, not one generic sentence', () {
@@ -203,6 +210,78 @@ void main() {
         ).reason,
       };
       expect(reasons, hasLength(5));
+    });
+  });
+
+  group('the reason code', () {
+    test('names the tier it came from', () {
+      expect(
+        cancel(
+          status: BookingStatus.confirmed,
+          now: slot.subtract(const Duration(hours: 3)),
+        ).reason,
+        CancellationReason.freeWindow,
+      );
+      expect(
+        cancel(
+          status: BookingStatus.confirmed,
+          now: slot.subtract(const Duration(minutes: 30)),
+        ).reason,
+        CancellationReason.insideWindow,
+      );
+      expect(
+        cancel(status: BookingStatus.washerEnRoute, now: slot).reason,
+        CancellationReason.enRoute,
+      );
+      expect(
+        cancel(status: BookingStatus.washerArrived, now: slot).reason,
+        CancellationReason.arrived,
+      );
+      expect(
+        cancel(status: BookingStatus.inProgress, now: slot).reason,
+        CancellationReason.arrived,
+      );
+    });
+
+    test('an ops cancellation is its own reason, whatever the clock says', () {
+      for (final by in [CancelledBy.ops, CancelledBy.washer]) {
+        expect(
+          cancel(
+            status: BookingStatus.washerArrived,
+            now: slot,
+            by: by,
+          ).reason,
+          CancellationReason.opsCancelled,
+          reason: by.name,
+        );
+      }
+    });
+
+    test('round-trips through the wire name Postgres uses', () {
+      // quote_cancellation returns these exact strings. If one side is
+      // renamed without the other, the app falls back to a vague sentence
+      // rather than showing a wrong one — but it should never come to that.
+      for (final reason in CancellationReason.values) {
+        expect(CancellationReason.tryParse(reason.wireName), reason);
+      }
+      expect(
+        CancellationReason.values.map((r) => r.wireName).toSet(),
+        {
+          'ops_cancelled',
+          'arrived',
+          'en_route',
+          'free_window',
+          'inside_window',
+        },
+      );
+    });
+
+    test('an unknown code parses to null rather than to a wrong tier', () {
+      // A tier the server grew after this build shipped. The refund beside it
+      // is the server's own and stays right; only the wording gets vaguer.
+      expect(CancellationReason.tryParse('goodwill_2027'), isNull);
+      expect(CancellationReason.tryParse(null), isNull);
+      expect(CancellationReason.tryParse(''), isNull);
     });
   });
 }

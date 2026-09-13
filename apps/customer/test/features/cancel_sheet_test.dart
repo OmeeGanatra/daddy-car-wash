@@ -27,7 +27,7 @@ void main() {
         refund: Paise(123600),
         fee: Paise.zero,
         walletCredit: Paise.zero,
-        reason: 'Free cancellation — you are refunded in full.',
+        reason: CancellationReason.freeWindow,
         refundBps: 10000,
       );
       await open(tester);
@@ -43,9 +43,7 @@ void main() {
         refund: Paise(92700),
         fee: Paise(30900),
         walletCredit: Paise.zero,
-        reason:
-            'This is inside the free cancellation window, '
-            'so a portion is retained.',
+        reason: CancellationReason.insideWindow,
         refundBps: 7500,
       );
       await open(tester);
@@ -62,9 +60,7 @@ void main() {
         refund: Paise.zero,
         fee: Paise(123600),
         walletCredit: Paise.zero,
-        reason:
-            'Your washer has already arrived, '
-            'so this booking is not refundable.',
+        reason: CancellationReason.arrived,
         refundBps: 0,
       );
       await open(tester);
@@ -80,7 +76,7 @@ void main() {
         refund: Paise(123600),
         fee: Paise.zero,
         walletCredit: Paise(10000),
-        reason: 'We cancelled this booking.',
+        reason: CancellationReason.opsCancelled,
         refundBps: 10000,
       );
       await open(tester);

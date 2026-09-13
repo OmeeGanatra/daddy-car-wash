@@ -970,3 +970,22 @@ somebody switches the app to Hindi, by which point it is on six screens. A rule 
 finds all of it in one pass and keeps finding it. Two shapes needed catching specially: a unit set
 off from its value by a space (`'$minutes min'` — `min` is `मिनट`), and a sentence smuggled out in
 a record, which is how the cancellation copy escaped the first sweep.
+
+### D118 — The cancellation quote returns a code; the app writes the sentence — 2026-09-13
+**Decision.** `quote_cancellation` returns `reason_code` alongside its English `reason`;
+`CancellationPolicy` returns a `CancellationReason` enum whose wire names match. The customer app
+maps the code to its catalogue. `reason` stays for the refunds record and the ops console.
+**Reason.** The sentence was computed in two places — Postgres and `dcw_core` — and neither can
+reach a string catalogue, so the cancel sheet showed English whatever the app's language. An
+unknown code parses to null and gets a vaguer sentence rather than a wrong one; the refund and fee
+beside it are the server's own and stay correct either way. One wording was fixed on the way past:
+"half the amount is refunded" was hardcoded next to a rate `app_config` can change, so setting
+`cancellation_refund_en_route_bps` to 6000 made the sentence a lie. A pgTAP test now asserts no
+sentence states a rate.
+
+### D119 — `LedgerEntry.label` deleted rather than translated — 2026-09-13
+**Decision.** Removed. The earnings screen reads the ledger only to compute a balance and the cash
+held; no line of it is ever rendered.
+**Reason.** Nine strings, in two languages, for a getter nothing calls. The spec forbids dead code,
+and translating it would have made it look load-bearing. If the ledger is listed later, the labels
+belong in the washer's catalogue like every other status.

@@ -259,11 +259,14 @@ void main() {
       expect(s.startsAtIst.minute, 30);
     });
 
-    test('renders a twelve-hour label', () {
-      expect(slot('a', '08:00').label, '8:00 AM');
-      expect(slot('b', '12:00').label, '12:00 PM');
-      expect(slot('c', '15:00').label, '3:00 PM');
-      expect(slot('d', '00:00').label, '12:00 AM');
+    test('reconstructs the end of the window too', () {
+      // The screen that quotes the window used to print this one raw, so a
+      // customer read "between 10:00 AM and 14:00". How it is *written* is
+      // intl's job now, per locale; see the localisation tests.
+      final s = slot('a', '08:00');
+      expect(s.endsAtIst.hour, 11);
+      expect(s.endsAtIst.minute, 0);
+      expect(s.endsAtIst.day, s.startsAtIst.day);
     });
 
     test('reports remaining capacity and fullness', () {

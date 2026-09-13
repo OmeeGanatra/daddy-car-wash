@@ -32,10 +32,14 @@ abstract class Address with _$Address {
       _$AddressFromJson(json);
 
   /// One line, for a summary row.
-  String get singleLine => [
+  ///
+  /// [near] renders the landmark in the reader's language rather than a word
+  /// being passed in: English puts "near" before the landmark and Hindi puts
+  /// "के पास" after it, so a prefix would be wrong in one of them.
+  String singleLine(String Function(String landmark) near) => [
     line1,
     if (line2 != null && line2!.isNotEmpty) line2,
-    if (landmark != null && landmark!.isNotEmpty) 'near $landmark',
+    if (landmark != null && landmark!.isNotEmpty) near(landmark!),
     city,
     pincode,
   ].join(', ');

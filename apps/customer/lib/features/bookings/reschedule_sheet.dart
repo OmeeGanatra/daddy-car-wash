@@ -137,9 +137,11 @@ class _RescheduleSheetState extends ConsumerState<RescheduleSheet> {
                     children: [
                       for (final slot in available)
                         DcwSlotChip(
+                          // Day and time: the sheet offers several days at
+                          // once, so a bare time would not say which.
                           label:
-                              '${slot.startsAtIst.day}/'
-                              '${slot.startsAtIst.month} ${slot.label}',
+                              '${context.dayOfIstWallClock(slot.startsAtIst)} '
+                              '${context.timeOfIstWallClock(slot.startsAtIst)}',
                           isSelected: _slotId == slot.id,
                           remainingCapacity: slot.remaining,
                           unavailable: _reasonFor(slot),

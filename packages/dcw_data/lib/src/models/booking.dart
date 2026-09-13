@@ -53,23 +53,4 @@ abstract class Booking with _$Booking {
       !status.isTerminal && status != BookingStatus.completed;
   bool get needsPayment => status == BookingStatus.pendingPayment;
   bool get holdsWasher => status.holdsWasher;
-
-  /// What the customer should understand is happening, in their words.
-  String get statusLabel => switch (status) {
-    BookingStatus.draft => 'Not submitted',
-    BookingStatus.pendingPayment => 'Awaiting payment',
-    BookingStatus.confirmed => 'Confirmed',
-    BookingStatus.assigned => 'Washer assigned',
-    BookingStatus.washerEnRoute => 'On the way',
-    BookingStatus.washerArrived => 'Arrived',
-    BookingStatus.inProgress => 'Washing now',
-    BookingStatus.completed => 'Completed',
-    BookingStatus.closed => 'Completed',
-    BookingStatus.cancelledByCustomer => 'Cancelled',
-    BookingStatus.cancelledByOps => 'Cancelled by us',
-    BookingStatus.noShowCustomer => 'Missed',
-    BookingStatus.noShowWasher => 'Washer did not arrive',
-    BookingStatus.failedPayment => 'Payment failed',
-    BookingStatus.disputed => 'Under review',
-  };
 }

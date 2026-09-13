@@ -70,19 +70,6 @@ abstract class LedgerEntry with _$LedgerEntry {
       _$LedgerEntryFromJson(json);
 
   bool get isCredit => direction == 'credit';
-
-  /// What the washer should understand this line to be.
-  String get label => switch (reason) {
-    'job_earning' => 'Job',
-    'incentive' => 'Bonus',
-    'commission' => 'Commission',
-    'cash_collected' => 'Cash you collected',
-    'tcs_withheld' => 'TCS withheld',
-    'tds_withheld' => 'TDS withheld',
-    'payout' => 'Paid to your bank',
-    'penalty' => 'Penalty',
-    _ => 'Adjustment',
-  };
 }
 
 /// A payment made to a washer's bank.
@@ -106,15 +93,6 @@ abstract class Payout with _$Payout {
 
   bool get hasLanded => status == 'processed';
   bool get hasFailed => status == 'failed';
-
-  String get statusLabel => switch (status) {
-    'pending' => 'Queued',
-    'processing' => 'On its way',
-    'processed' => 'Paid',
-    'reversed' => 'Returned',
-    'failed' => 'Failed',
-    _ => status,
-  };
 }
 
 /// A support conversation.
@@ -140,14 +118,6 @@ abstract class SupportTicket with _$SupportTicket {
 
   bool get isOpen => status == 'open' || status == 'pending';
   bool get isClosed => status == 'closed';
-
-  String get statusLabel => switch (status) {
-    'open' => 'Open',
-    'pending' => 'We have replied',
-    'resolved' => 'Resolved',
-    'closed' => 'Closed',
-    _ => status,
-  };
 }
 
 /// One message in a ticket.
@@ -207,6 +177,4 @@ abstract class Invoice with _$Invoice {
 
   /// Whether this supply was taxed as inter-state.
   bool get isInterState => igstPaise.value > 0;
-
-  String get title => isCreditNote ? 'Credit note' : 'Tax invoice';
 }

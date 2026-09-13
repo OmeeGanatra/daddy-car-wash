@@ -162,13 +162,13 @@
   "slotNoneBody": "We are fully booked here for the next week.",
   "slotNoneTodayTitle": "Nothing on this day",
   "slotNoneTodayBody": "Try another date.",
-  "slotArrivalWindow": "Your washer will arrive between {from} and {to}.",
+  "slotArrivalWindow": "Your washer will arrive between {start} and {end}.",
   "@slotArrivalWindow": {
     "placeholders": {
-      "from": {
+      "start": {
         "type": "String"
       },
-      "to": {
+      "end": {
         "type": "String"
       }
     }
@@ -447,5 +447,59 @@
       }
     }
   },
-  "bookingTrack": "Track your wash"
+  "bookingTrack": "Track your wash",
+  "addressNearLandmark": "near {landmark}",
+  "@addressNearLandmark": {
+    "placeholders": {
+      "landmark": {
+        "type": "String"
+      }
+    }
+  },
+  "addressesDefaultSuffix": ", default",
+  "bookingStatusDraft": "Not submitted",
+  "bookingStatusPendingPayment": "Awaiting payment",
+  "bookingStatusConfirmed": "Confirmed",
+  "bookingStatusInProgress": "Washing now",
+  "bookingStatusCompleted": "Completed",
+  "bookingStatusCancelled": "Cancelled",
+  "bookingStatusCancelledByOps": "Cancelled by us",
+  "bookingStatusMissed": "Missed",
+  "bookingStatusWasherNoShow": "Washer did not arrive",
+  "bookingStatusPaymentFailed": "Payment failed",
+  "bookingStatusDisputed": "Under review",
+  "commonWash": "Wash",
+  "durationMinutes": "{minutes, plural, =1{1 min} other{{minutes} min}}",
+  "@durationMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHours": "{hours, plural, =1{1 hr} other{{hours} hr}}",
+  "@durationHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHoursMinutes": "{hours} hr {minutes} min",
+  "@durationHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "cancelReasonOpsCancelled": "We cancelled this booking, so you are refunded in full and credited for the inconvenience.",
+  "cancelReasonArrived": "Your washer has already arrived, so this booking is not refundable.",
+  "cancelReasonEnRoute": "Your washer is already on the way, so part of the amount is retained.",
+  "cancelReasonFreeWindow": "Free cancellation — you are refunded in full.",
+  "cancelReasonInsideWindow": "This is inside the free cancellation window, so a portion is retained.",
+  "cancelReasonUnknown": "The amounts below are what you will be refunded."
 }

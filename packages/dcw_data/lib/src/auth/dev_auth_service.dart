@@ -98,6 +98,8 @@ class LocalDevAuthService implements AuthService {
         base64Url.encode(utf8.encode(jsonEncode(part))).replaceAll('=', '');
 
     final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    // dcw-lint-ignore: dcw_no_copy_in_shared_code — JWT header values named by
+    // RFC 7515, not words anybody reads. Capitalised by the standard.
     final header = encode({'alg': 'HS256', 'typ': 'JWT'});
     final payload = encode({
       'sub': subject,

@@ -3,6 +3,7 @@ import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:washer/features/earnings/payout_status_label.dart';
 import 'package:washer/src/l10n/app_strings.dart';
 
 /// What the washer has earned, and where it is.
@@ -303,7 +304,7 @@ class _PayoutRow extends StatelessWidget {
                   style: context.text.bodyMedium,
                 ),
                 Text(
-                  payout.statusLabel,
+                  payoutStatusLabel(s, payout.status),
                   style: context.text.bodySmall.copyWith(
                     color: payout.hasFailed
                         ? colors.danger

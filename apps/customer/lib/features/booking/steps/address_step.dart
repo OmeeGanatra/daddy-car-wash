@@ -94,7 +94,7 @@ class AddressStep extends ConsumerWidget {
                             ),
                             const SizedBox(height: DcwSpacing.xxs),
                             Text(
-                              address.singleLine,
+                              address.singleLine(s.addressNearLandmark),
                               style: context.text.bodySmall.copyWith(
                                 color: colors.textSecondary,
                               ),

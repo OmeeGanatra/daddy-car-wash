@@ -1,4 +1,5 @@
 import 'package:customer/features/booking/booking_controller.dart';
+import 'package:customer/features/booking/service_duration.dart';
 import 'package:customer/src/l10n/app_strings.dart';
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/dcw_data.dart';
@@ -59,7 +60,7 @@ class ServiceStep extends ConsumerWidget {
               DcwServiceCard(
                 name: service.name,
                 price: service.basePrice,
-                durationLabel: service.durationLabel,
+                durationLabel: serviceDuration(s, service.durationMinutes),
                 description: service.description,
                 isSelected: draft.service?.id == service.id,
                 onTap: () => ref

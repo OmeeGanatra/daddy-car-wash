@@ -5,6 +5,47 @@ import 'package:meta/meta.dart';
 /// Who is cancelling. The refund differs entirely.
 enum CancelledBy { customer, ops, washer }
 
+/// Why a cancellation costs what it costs.
+///
+/// A code rather than a sentence, because this package is shared and has no
+/// string catalogue to reach: each app names these in the reader's language.
+/// The wire values match what `quote_cancellation` returns, so the server's
+/// answer and this one are the same value and can be compared directly.
+enum CancellationReason {
+  /// We cancelled, not the customer. Full refund plus goodwill.
+  opsCancelled('ops_cancelled'),
+
+  /// The washer is at the door; the cost is already incurred.
+  arrived('arrived'),
+
+  /// The washer is travelling.
+  enRoute('en_route'),
+
+  /// Far enough ahead of the slot to cost nothing.
+  freeWindow('free_window'),
+
+  /// Inside the free window but before anyone was dispatched.
+  insideWindow('inside_window');
+
+  const CancellationReason(this.wireName);
+
+  /// What the database calls it.
+  final String wireName;
+
+  /// Parses the server's code, falling back to the mildest reading.
+  ///
+  /// An unknown code means the server grew a tier this build has not heard of.
+  /// The amounts beside the sentence are the server's own and stay correct
+  /// either way, so the safe failure is a vaguer explanation, never a wrong
+  /// number.
+  static CancellationReason? tryParse(String? wire) {
+    for (final reason in values) {
+      if (reason.wireName == wire) return reason;
+    }
+    return null;
+  }
+}
+
 /// Policy inputs, all of which come from `app_config` rather than constants.
 ///
 /// The spec is explicit that these must not be hardcoded: a cancellation
@@ -56,9 +97,11 @@ class CancellationOutcome {
   /// Credited to the wallet, when we are the ones who cancelled.
   final Paise walletCredit;
 
-  /// Shown to the customer *before* they confirm. A cancellation that
-  /// surprises someone with a charge is a support ticket and a chargeback.
-  final String reason;
+  /// Why, as a code the app turns into a sentence.
+  ///
+  /// The customer is told *before* they confirm: a cancellation that surprises
+  /// someone with a charge is a support ticket and a chargeback.
+  final CancellationReason reason;
 
   final int refundBps;
 
@@ -88,9 +131,7 @@ abstract final class CancellationPolicy {
         refund: total,
         fee: Paise.zero,
         walletCredit: terms.opsGoodwillCredit,
-        reason:
-            'We cancelled this booking, so you are refunded in full '
-            'and credited for the inconvenience.',
+        reason: CancellationReason.opsCancelled,
         refundBps: 10000,
       );
     }
@@ -114,7 +155,7 @@ abstract final class CancellationPolicy {
     );
   }
 
-  static (int, String) _tierFor({
+  static (int, CancellationReason) _tierFor({
     required BookingStatus status,
     required DateTime scheduledStart,
     required DateTime now,
@@ -125,31 +166,18 @@ abstract final class CancellationPolicy {
     // the slot time says.
     if (status == BookingStatus.washerArrived ||
         status == BookingStatus.inProgress) {
-      return (
-        terms.arrivedRefundBps,
-        'Your washer has already arrived, so this booking is not refundable.',
-      );
+      return (terms.arrivedRefundBps, CancellationReason.arrived);
     }
 
     if (status == BookingStatus.washerEnRoute) {
-      return (
-        terms.enRouteRefundBps,
-        'Your washer is already on the way, so half the amount is refunded.',
-      );
+      return (terms.enRouteRefundBps, CancellationReason.enRoute);
     }
 
     final untilSlot = scheduledStart.difference(now);
     if (untilSlot >= terms.freeWindow) {
-      return (
-        10000,
-        'Free cancellation — you are refunded in full.',
-      );
+      return (10000, CancellationReason.freeWindow);
     }
 
-    return (
-      terms.insideWindowRefundBps,
-      'This is inside the free cancellation window, '
-          'so a portion is retained.',
-    );
+    return (terms.insideWindowRefundBps, CancellationReason.insideWindow);
   }
 }

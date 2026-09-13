@@ -376,8 +376,8 @@ class AppStringsHi extends AppStrings {
   String get slotNoneTodayBody => 'कोई और तारीख़ देखें।';
 
   @override
-  String slotArrivalWindow(String from, String to) {
-    return 'आपका वॉशर $from और $to के बीच पहुँचेगा।';
+  String slotArrivalWindow(String start, String end) {
+    return 'आपका वॉशर $start से $end के बीच आएगा।';
   }
 
   @override
@@ -931,4 +931,98 @@ class AppStringsHi extends AppStrings {
 
   @override
   String get bookingTrack => 'अपना वॉश देखें';
+
+  @override
+  String addressNearLandmark(String landmark) {
+    return '$landmark के पास';
+  }
+
+  @override
+  String get addressesDefaultSuffix => ', डिफ़ॉल्ट';
+
+  @override
+  String get bookingStatusDraft => 'जमा नहीं हुआ';
+
+  @override
+  String get bookingStatusPendingPayment => 'भुगतान बाकी है';
+
+  @override
+  String get bookingStatusConfirmed => 'कन्फ़र्म';
+
+  @override
+  String get bookingStatusInProgress => 'अभी धुलाई हो रही है';
+
+  @override
+  String get bookingStatusCompleted => 'पूरा हुआ';
+
+  @override
+  String get bookingStatusCancelled => 'रद्द';
+
+  @override
+  String get bookingStatusCancelledByOps => 'हमने रद्द किया';
+
+  @override
+  String get bookingStatusMissed => 'छूट गया';
+
+  @override
+  String get bookingStatusWasherNoShow => 'वॉशर नहीं आया';
+
+  @override
+  String get bookingStatusPaymentFailed => 'भुगतान नहीं हुआ';
+
+  @override
+  String get bookingStatusDisputed => 'समीक्षा चल रही है';
+
+  @override
+  String get commonWash => 'वॉश';
+
+  @override
+  String durationMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes मिनट',
+      one: '1 मिनट',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String durationHours(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours घंटे',
+      one: '1 घंटा',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, int minutes) {
+    return '$hours घंटे $minutes मिनट';
+  }
+
+  @override
+  String get cancelReasonOpsCancelled =>
+      'यह बुकिंग हमने रद्द की है, इसलिए आपको पूरा पैसा वापस मिलेगा और असुविधा के लिए क्रेडिट भी।';
+
+  @override
+  String get cancelReasonArrived =>
+      'आपका वॉशर पहुँच चुका है, इसलिए इस बुकिंग का पैसा वापस नहीं होगा।';
+
+  @override
+  String get cancelReasonEnRoute =>
+      'आपका वॉशर रास्ते में है, इसलिए कुछ रकम काट ली जाएगी।';
+
+  @override
+  String get cancelReasonFreeWindow =>
+      'रद्द करना मुफ़्त है — पूरा पैसा वापस मिलेगा।';
+
+  @override
+  String get cancelReasonInsideWindow =>
+      'यह मुफ़्त रद्दीकरण की अवधि के अंदर है, इसलिए कुछ हिस्सा काटा जाएगा।';
+
+  @override
+  String get cancelReasonUnknown => 'नीचे दी गई रकम ही आपको वापस मिलेगी।';
 }

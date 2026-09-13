@@ -110,9 +110,19 @@ void main() {
     });
 
     test('renders a single summary line', () {
+      // The word for "near" is passed in: this package is shared and has no
+      // catalogue, and Hindi puts its equivalent after the landmark rather
+      // than before it. See DECISIONS.md D116.
       expect(
-        Address.fromJson(json()).singleLine,
+        Address.fromJson(json()).singleLine((l) => 'near $l'),
         '12 Hill Road, Flat 4B, near Mehboob Studio, Mumbai, 400050',
+      );
+    });
+
+    test('the landmark is placed by the caller, not by this package', () {
+      expect(
+        Address.fromJson(json()).singleLine((l) => '$l के पास'),
+        contains('Mehboob Studio के पास'),
       );
     });
 
@@ -131,7 +141,11 @@ void main() {
         'line2': null,
         'landmark': null,
       });
-      expect(sparse.singleLine, '12 Hill Road, Mumbai, 400050');
+      // No landmark, so the caller's formatter is never asked for one.
+      expect(
+        sparse.singleLine((l) => fail('formatter called for $l')),
+        '12 Hill Road, Mumbai, 400050',
+      );
     });
   });
 

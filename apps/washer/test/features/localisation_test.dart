@@ -1,6 +1,8 @@
 import 'package:dcw_core/dcw_core.dart';
+import 'package:dcw_data/dcw_data.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:washer/features/earnings/earnings_screen.dart';
 import 'package:washer/features/jobs/jobs_screen.dart';
 import 'package:washer/features/settings/language_screen.dart';
 import 'package:washer/features/settings/locale_controller.dart';
@@ -45,6 +47,31 @@ void main() {
 
     expect(find.text('Your jobs'), findsOneWidget);
     expect(find.text('No jobs right now'), findsOneWidget);
+  });
+
+  testWidgets('a payout status reads in Hindi', (tester) async {
+    // Payout.statusLabel was English on a model shared with the customer app
+    // and the ops console. A washer asking where their money is reads this.
+    deps = TestDeps(profile: completeProfile(), washer: activeWasher());
+    deps.earnings.seedPayout(
+      Payout(
+        id: 'p1',
+        periodStart: DateTime.utc(2026, 9, 7),
+        periodEnd: DateTime.utc(2026, 9, 13),
+        amountPaise: const Paise(500000),
+        status: 'processed',
+        createdAt: DateTime.utc(2026, 9, 14),
+        utr: 'UTR123456789',
+      ),
+    );
+    await tester.pumpWidget(
+      harness(const EarningsScreen(), deps: deps, locale: const Locale('hi')),
+    );
+    await deps.signIn(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.text('भुगतान हुआ'), findsOneWidget);
+    expect(find.text('Paid'), findsNothing);
   });
 
   testWidgets('the account screen reads in Hindi', (tester) async {

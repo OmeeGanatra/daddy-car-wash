@@ -28,14 +28,6 @@ abstract class ServiceOffering with _$ServiceOffering {
 
   factory ServiceOffering.fromJson(Map<String, dynamic> json) =>
       _$ServiceOfferingFromJson(json);
-
-  /// "45 min" or "2 hr 30 min".
-  String get durationLabel {
-    if (durationMinutes < 60) return '$durationMinutes min';
-    final hours = durationMinutes ~/ 60;
-    final minutes = durationMinutes % 60;
-    return minutes == 0 ? '$hours hr' : '$hours hr $minutes min';
-  }
 }
 
 /// An optional extra.
@@ -81,8 +73,16 @@ abstract class BookingSlot with _$BookingSlot {
   /// Slot times are stored as a naive date and time meaning IST. India has no
   /// daylight saving, so this reconstruction is unambiguous — which is the
   /// only reason a naive time is safe to store at all.
-  DateTime get startsAtIst {
-    final parts = startTime.split(':');
+  DateTime get startsAtIst => _atIst(startTime);
+
+  /// The end of the arrival window, the same way.
+  ///
+  /// The screen that quotes the window used to print this one raw, so a
+  /// customer read "between 10:00 AM and 14:00".
+  DateTime get endsAtIst => _atIst(endTime);
+
+  DateTime _atIst(String time) {
+    final parts = time.split(':');
     return DateTime.utc(
       slotDate.year,
       slotDate.month,
@@ -90,15 +90,5 @@ abstract class BookingSlot with _$BookingSlot {
       int.parse(parts[0]),
       int.parse(parts.length > 1 ? parts[1] : '0'),
     );
-  }
-
-  /// "10:00 AM".
-  String get label {
-    final parts = startTime.split(':');
-    final hour24 = int.parse(parts[0]);
-    final minute = parts.length > 1 ? parts[1] : '00';
-    final period = hour24 < 12 ? 'AM' : 'PM';
-    final hour12 = hour24 % 12 == 0 ? 12 : hour24 % 12;
-    return '$hour12:$minute $period';
   }
 }

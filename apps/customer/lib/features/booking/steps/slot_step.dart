@@ -118,7 +118,9 @@ class _SlotStepState extends ConsumerState<SlotStep> {
                       children: [
                         for (final slot in forDay)
                           DcwSlotChip(
-                            label: slot.label,
+                            label: context.timeOfIstWallClock(
+                              slot.startsAtIst,
+                            ),
                             isSelected: draft.slot?.id == slot.id,
                             remainingCapacity: slot.remaining,
                             unavailable: _reasonFor(slot, leadTime),
@@ -133,8 +135,10 @@ class _SlotStepState extends ConsumerState<SlotStep> {
               Padding(
                 padding: const EdgeInsets.all(DcwSpacing.lg),
                 child: Text(
-                  'Your washer will arrive between '
-                  '${draft.slot!.label} and ${draft.slot!.endTime}.',
+                  s.slotArrivalWindow(
+                    context.timeOfIstWallClock(draft.slot!.startsAtIst),
+                    context.timeOfIstWallClock(draft.slot!.endsAtIst),
+                  ),
                   style: context.text.bodySmall.copyWith(
                     color: colors.textSecondary,
                   ),

@@ -1,3 +1,4 @@
+import 'package:customer/features/bookings/booking_status_label.dart';
 import 'package:customer/features/map/tracking_map.dart';
 import 'package:customer/src/l10n/app_strings.dart';
 import 'package:dcw_core/dcw_core.dart';
@@ -190,7 +191,7 @@ class _Headline extends StatelessWidget {
       case BookingStatus.completed || BookingStatus.closed:
         return (s.trackDoneTitle, s.trackDoneBody);
       case _:
-        return (booking.statusLabel, null);
+        return (bookingStatusLabel(s, booking.status), null);
     }
   }
 

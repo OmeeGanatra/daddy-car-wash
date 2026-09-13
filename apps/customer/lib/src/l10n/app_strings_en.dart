@@ -376,8 +376,8 @@ class AppStringsEn extends AppStrings {
   String get slotNoneTodayBody => 'Try another date.';
 
   @override
-  String slotArrivalWindow(String from, String to) {
-    return 'Your washer will arrive between $from and $to.';
+  String slotArrivalWindow(String start, String end) {
+    return 'Your washer will arrive between $start and $end.';
   }
 
   @override
@@ -936,4 +936,99 @@ class AppStringsEn extends AppStrings {
 
   @override
   String get bookingTrack => 'Track your wash';
+
+  @override
+  String addressNearLandmark(String landmark) {
+    return 'near $landmark';
+  }
+
+  @override
+  String get addressesDefaultSuffix => ', default';
+
+  @override
+  String get bookingStatusDraft => 'Not submitted';
+
+  @override
+  String get bookingStatusPendingPayment => 'Awaiting payment';
+
+  @override
+  String get bookingStatusConfirmed => 'Confirmed';
+
+  @override
+  String get bookingStatusInProgress => 'Washing now';
+
+  @override
+  String get bookingStatusCompleted => 'Completed';
+
+  @override
+  String get bookingStatusCancelled => 'Cancelled';
+
+  @override
+  String get bookingStatusCancelledByOps => 'Cancelled by us';
+
+  @override
+  String get bookingStatusMissed => 'Missed';
+
+  @override
+  String get bookingStatusWasherNoShow => 'Washer did not arrive';
+
+  @override
+  String get bookingStatusPaymentFailed => 'Payment failed';
+
+  @override
+  String get bookingStatusDisputed => 'Under review';
+
+  @override
+  String get commonWash => 'Wash';
+
+  @override
+  String durationMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes min',
+      one: '1 min',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String durationHours(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours hr',
+      one: '1 hr',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, int minutes) {
+    return '$hours hr $minutes min';
+  }
+
+  @override
+  String get cancelReasonOpsCancelled =>
+      'We cancelled this booking, so you are refunded in full and credited for the inconvenience.';
+
+  @override
+  String get cancelReasonArrived =>
+      'Your washer has already arrived, so this booking is not refundable.';
+
+  @override
+  String get cancelReasonEnRoute =>
+      'Your washer is already on the way, so part of the amount is retained.';
+
+  @override
+  String get cancelReasonFreeWindow =>
+      'Free cancellation — you are refunded in full.';
+
+  @override
+  String get cancelReasonInsideWindow =>
+      'This is inside the free cancellation window, so a portion is retained.';
+
+  @override
+  String get cancelReasonUnknown =>
+      'The amounts below are what you will be refunded.';
 }

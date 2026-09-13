@@ -85,14 +85,16 @@ class _AddressCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final colors = context.colors;
 
     return Semantics(
       button: true,
       selected: address.isDefault,
       label:
-          '${address.label ?? 'Address'}, ${address.singleLine}'
-          '${address.isDefault ? ', default' : ''}',
+          '${address.label ?? s.commonAddress}, '
+          '${address.singleLine(s.addressNearLandmark)}'
+          '${address.isDefault ? s.addressesDefaultSuffix : ''}',
       excludeSemantics: true,
       child: Material(
         color: colors.surfaceRaised,
@@ -119,12 +121,12 @@ class _AddressCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        address.label ?? 'Address',
+                        address.label ?? s.commonAddress,
                         style: context.text.headingSmall,
                       ),
                       const SizedBox(height: DcwSpacing.xxs),
                       Text(
-                        address.singleLine,
+                        address.singleLine(s.addressNearLandmark),
                         style: context.text.bodySmall.copyWith(
                           color: colors.textSecondary,
                         ),

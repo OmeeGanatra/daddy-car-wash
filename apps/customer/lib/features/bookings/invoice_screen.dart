@@ -86,7 +86,12 @@ class _InvoiceCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(invoice.title, style: context.text.headingSmall),
+                    Text(
+                      invoice.isCreditNote
+                          ? s.invoiceCreditNote
+                          : s.invoiceTaxInvoice,
+                      style: context.text.headingSmall,
+                    ),
                     const SizedBox(height: DcwSpacing.xxs),
                     // Long-pressable, because the number is what an accountant
                     // asks for and typing it by hand from a phone screen is

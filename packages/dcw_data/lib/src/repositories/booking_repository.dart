@@ -391,14 +391,23 @@ class CancellationQuote {
         refund: Paise(json['refund_paise'] as int? ?? 0),
         fee: Paise(json['fee_paise'] as int? ?? 0),
         walletCredit: Paise(json['wallet_credit_paise'] as int? ?? 0),
-        reason: json['reason'] as String? ?? '',
+        reason: CancellationReason.tryParse(json['reason_code'] as String?),
         refundBps: json['refund_bps'] as int? ?? 0,
       );
 
   final Paise refund;
   final Paise fee;
   final Paise walletCredit;
-  final String reason;
+
+  /// Why, as the server graded it.
+  ///
+  /// Null when the server sent a code this build does not know — a tier added
+  /// after it shipped. The amounts beside the sentence are the server's own and
+  /// stay right; only the explanation gets vaguer. The JSON also carries an
+  /// English `reason` sentence, which the refunds record and the ops console
+  /// use and an app must not: it cannot be translated.
+  final CancellationReason? reason;
+
   final int refundBps;
 
   bool get isFullRefund => fee.isZero;

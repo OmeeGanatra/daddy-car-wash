@@ -1,3 +1,4 @@
+import 'package:customer/features/bookings/booking_status_label.dart';
 import 'package:customer/features/bookings/cancel_sheet.dart';
 import 'package:customer/features/bookings/rate_sheet.dart';
 import 'package:customer/features/bookings/reschedule_sheet.dart';
@@ -243,6 +244,7 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final colors = context.colors;
     return Container(
       padding: const EdgeInsets.all(DcwSpacing.lg),
@@ -264,7 +266,10 @@ class _Header extends StatelessWidget {
                     : colors.warning,
               ),
               const SizedBox(width: DcwSpacing.sm),
-              Text(booking.statusLabel, style: context.text.headingSmall),
+              Text(
+                bookingStatusLabel(s, booking.status),
+                style: context.text.headingSmall,
+              ),
             ],
           ),
           const SizedBox(height: DcwSpacing.md),

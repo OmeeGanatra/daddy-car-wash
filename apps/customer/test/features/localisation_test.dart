@@ -74,6 +74,28 @@ void main() {
       expect(find.text('We come to your car'), findsNothing);
     });
 
+    testWidgets('renders a booking status, which lived on the model', (
+      tester,
+    ) async {
+      // Booking.statusLabel was a switch of English sentences on a model
+      // shared with the washer app and the ops console, where no catalogue
+      // reaches. It rendered on four screens, this one included.
+      deps = TestDeps(profile: completeProfile());
+      deps.bookings.seed(booking());
+      await tester.pumpWidget(
+        harness(
+          const BookingsScreen(),
+          deps: deps,
+          locale: const Locale('hi'),
+        ),
+      );
+      await deps.signIn(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.text('रास्ते में'), findsOneWidget);
+      expect(find.text('On the way'), findsNothing);
+    });
+
     testWidgets('renders an empty state', (tester) async {
       await pump(
         tester,

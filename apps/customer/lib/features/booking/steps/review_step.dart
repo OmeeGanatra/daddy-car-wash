@@ -1,4 +1,5 @@
 import 'package:customer/features/booking/booking_controller.dart';
+import 'package:customer/features/booking/service_duration.dart';
 import 'package:customer/router/routes.dart';
 import 'package:customer/src/l10n/app_strings.dart';
 import 'package:dcw_core/dcw_core.dart';
@@ -271,13 +272,13 @@ class _Summary extends StatelessWidget {
           _SummaryRow(
             icon: Icons.location_on_rounded,
             text: draft.address!.label ?? s.commonAddress,
-            detail: draft.address!.singleLine,
+            detail: draft.address!.singleLine(s.addressNearLandmark),
           ),
           const SizedBox(height: DcwSpacing.md),
           _SummaryRow(
             icon: Icons.schedule_rounded,
-            text: draft.slot!.label,
-            detail: '${quote.durationMinutes} minutes',
+            text: context.timeOfIstWallClock(draft.slot!.startsAtIst),
+            detail: serviceDuration(s, quote.durationMinutes),
           ),
         ],
       ),

@@ -779,8 +779,8 @@ abstract class AppStrings {
   /// No description provided for @slotArrivalWindow.
   ///
   /// In en, this message translates to:
-  /// **'Your washer will arrive between {from} and {to}.'**
-  String slotArrivalWindow(String from, String to);
+  /// **'Your washer will arrive between {start} and {end}.'**
+  String slotArrivalWindow(String start, String end);
 
   /// No description provided for @dayToday.
   ///
@@ -1783,6 +1783,144 @@ abstract class AppStrings {
   /// In en, this message translates to:
   /// **'Track your wash'**
   String get bookingTrack;
+
+  /// No description provided for @addressNearLandmark.
+  ///
+  /// In en, this message translates to:
+  /// **'near {landmark}'**
+  String addressNearLandmark(String landmark);
+
+  /// No description provided for @addressesDefaultSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **', default'**
+  String get addressesDefaultSuffix;
+
+  /// No description provided for @bookingStatusDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Not submitted'**
+  String get bookingStatusDraft;
+
+  /// No description provided for @bookingStatusPendingPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting payment'**
+  String get bookingStatusPendingPayment;
+
+  /// No description provided for @bookingStatusConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get bookingStatusConfirmed;
+
+  /// No description provided for @bookingStatusInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Washing now'**
+  String get bookingStatusInProgress;
+
+  /// No description provided for @bookingStatusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get bookingStatusCompleted;
+
+  /// No description provided for @bookingStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get bookingStatusCancelled;
+
+  /// No description provided for @bookingStatusCancelledByOps.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled by us'**
+  String get bookingStatusCancelledByOps;
+
+  /// No description provided for @bookingStatusMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get bookingStatusMissed;
+
+  /// No description provided for @bookingStatusWasherNoShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Washer did not arrive'**
+  String get bookingStatusWasherNoShow;
+
+  /// No description provided for @bookingStatusPaymentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment failed'**
+  String get bookingStatusPaymentFailed;
+
+  /// No description provided for @bookingStatusDisputed.
+  ///
+  /// In en, this message translates to:
+  /// **'Under review'**
+  String get bookingStatusDisputed;
+
+  /// No description provided for @commonWash.
+  ///
+  /// In en, this message translates to:
+  /// **'Wash'**
+  String get commonWash;
+
+  /// No description provided for @durationMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{1 min} other{{minutes} min}}'**
+  String durationMinutes(int minutes);
+
+  /// No description provided for @durationHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours, plural, =1{1 hr} other{{hours} hr}}'**
+  String durationHours(int hours);
+
+  /// No description provided for @durationHoursMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} hr {minutes} min'**
+  String durationHoursMinutes(int hours, int minutes);
+
+  /// No description provided for @cancelReasonOpsCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'We cancelled this booking, so you are refunded in full and credited for the inconvenience.'**
+  String get cancelReasonOpsCancelled;
+
+  /// No description provided for @cancelReasonArrived.
+  ///
+  /// In en, this message translates to:
+  /// **'Your washer has already arrived, so this booking is not refundable.'**
+  String get cancelReasonArrived;
+
+  /// No description provided for @cancelReasonEnRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Your washer is already on the way, so part of the amount is retained.'**
+  String get cancelReasonEnRoute;
+
+  /// No description provided for @cancelReasonFreeWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Free cancellation — you are refunded in full.'**
+  String get cancelReasonFreeWindow;
+
+  /// No description provided for @cancelReasonInsideWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'This is inside the free cancellation window, so a portion is retained.'**
+  String get cancelReasonInsideWindow;
+
+  /// No description provided for @cancelReasonUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The amounts below are what you will be refunded.'**
+  String get cancelReasonUnknown;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {
