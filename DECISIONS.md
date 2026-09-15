@@ -1321,3 +1321,29 @@ places that cannot see one another — one in the customer app, one in `dcw_data
 agree exactly: a booking where the washer's screen asks for a code the customer's screen is not
 showing is a job that stops with two people standing beside a car. Verified the test fails when
 either arm is dropped.
+
+### D140 — The washer's job list returns a point the app can read — 2026-09-15
+**Decision.** `washer_job_v.location` is `st_asgeojson(a.location::geometry)::jsonb`, like every other
+point this API returns. `03_rls_isolation_test` now asserts the column's shape as well as its
+redaction.
+**Reason.** The column was the raw `geography`, which PostgREST serialises as WKB hex —
+`0101000020E6100000DBF9…`. `LatLng.fromGeoJson` expects an object, so `WasherJob.fromJson` threw on
+every row where the address had been revealed, which is every job a washer is actually on. A
+cancelled booking has a null location and parsed fine, so the list came back holding only the jobs
+nobody could do, and the screen sat on its loading skeleton. A washer could not open a job, start
+one, or finish one. The washer app did not work.
+
+`20260912120023_geojson_views.sql` states the reason two migrations later — "PostgREST returns a
+PostGIS geography column as WKB hex, which a Flutter client would have to decode by hand" — and its
+own comment begins "unlike washer_job_v". The view was in mind at the time and did not get the
+treatment.
+
+Nothing caught it because `FakeWasherJobRepository` builds `WasherJob` objects directly: no test had
+ever fed the model a row shaped the way the server shapes one, in either app. That is the real gap,
+and it is wider than this bug — a fake that constructs domain objects can only ever test the code
+above it. The assertion added here is in pgTAP rather than Dart, because the contract that broke is
+the view's output shape and that is where it should be pinned; it fails against the old view.
+
+Found by signing into the washer app and watching a skeleton never resolve, then reading Kong's log:
+the request was returning 200 with 4791 bytes every six seconds. The data was arriving the whole
+time.

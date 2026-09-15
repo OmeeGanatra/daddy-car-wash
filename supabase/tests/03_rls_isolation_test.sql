@@ -2,7 +2,7 @@
 -- catalogue. Every policy the spec names gets a positive and a negative case.
 
 begin;
-select plan(25);
+select plan(28);
 
 -- ---- fixtures (inserted as superuser, before any role switch) -------------
 insert into profiles (id, firebase_uid, phone, full_name, role) values
@@ -179,6 +179,33 @@ set local request.jwt.claims = '{"sub":"fb_ravi_0000000000000000","role":"authen
 select is(
   (select line1 from washer_job_v), '12 Hill Road',
   'once assigned, the washer gets the full street address'
+);
+
+-- The point has to arrive as GeoJSON, not as the raw geography column.
+-- PostgREST serialises a geography as WKB hex, `LatLng.fromGeoJson` expects
+-- an object, and `WasherJob.fromJson` threw on every row where the address
+-- had been revealed — which is every job a washer is actually on. A
+-- cancelled booking has a null location and parsed fine, so the list came
+-- back holding only the jobs nobody could do and the screen sat on its
+-- loading skeleton. Nothing caught it: the fake repository builds
+-- `WasherJob` objects directly, so no test had ever fed the model a row
+-- shaped the way the server shapes one. See DECISIONS.md D140.
+select is(
+  (select jsonb_typeof(location) from washer_job_v),
+  'object',
+  'and the point as a GeoJSON object rather than WKB hex'
+);
+
+select is(
+  (select location ->> 'type' from washer_job_v),
+  'Point',
+  'which is a Point, the shape LatLng.fromGeoJson parses'
+);
+
+select is(
+  (select jsonb_array_length(location -> 'coordinates') from washer_job_v),
+  2,
+  'with two coordinates in it, longitude first'
 );
 
 -- =========================================================================
