@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { describeDispatch } from "@/lib/actions/dispatch-outcome";
 import { createSessionClient } from "@/lib/supabase/session-client";
 
 /**
@@ -16,18 +17,28 @@ import { createSessionClient } from "@/lib/supabase/session-client";
  * leaves everything else where it was.
  */
 
-export type ActionResult = { ok: true } | { ok: false; error: string };
+/**
+ * `note` is for an action that ran, was audited, and still did not do what the
+ * operator wanted — dispatch finding nobody to ask, say. Distinct from `error`
+ * because nothing went wrong, and distinct from a plain success because
+ * "Done" would be a lie.
+ */
+export type ActionResult =
+  | { ok: true; note?: string }
+  | { ok: false; error: string };
 
 async function call(
   fn: string,
   params: Record<string, unknown>,
   revalidate: string,
+  describe?: (data: unknown) => string | null,
 ): Promise<ActionResult> {
   const supabase = await createSessionClient();
-  const { error } = await supabase.rpc(fn, params);
+  const { data, error } = await supabase.rpc(fn, params);
   if (error) return { ok: false, error: error.message };
   revalidatePath(revalidate);
-  return { ok: true };
+  const note = describe?.(data);
+  return note ? { ok: true, note } : { ok: true };
 }
 
 export async function assignWasher(
@@ -56,7 +67,12 @@ export async function unassignWasher(
 export async function dispatchBooking(
   bookingId: string,
 ): Promise<ActionResult> {
-  return call("ops_dispatch_booking", { p_booking_id: bookingId }, "/dispatch");
+  return call(
+    "ops_dispatch_booking",
+    { p_booking_id: bookingId },
+    "/dispatch",
+    describeDispatch,
+  );
 }
 
 export async function setWasherStatus(

@@ -1266,3 +1266,26 @@ every day until the calendar leaves the seeded window, which is exactly how this
 found by running the suite on 15 September against a database seeded on the 12th, and the only
 partition that had ever been wrong was tomorrow's. Creating one and asserting on that is the same
 check without the dependence on what day it is.
+
+### D138 — An ops action that did nothing says so — 2026-09-15
+**Decision.** `ActionResult`'s success shape gains an optional `note`, rendered in amber instead of
+a green "Done". `ops_dispatch_booking` is the one RPC whose return carries an outcome rather than an
+echo of its input, and `describeDispatch` turns `{offer_id: null}` into a sentence.
+**Reason.** Pressing "Offer now" on the dispatch screen said **Done** whether or not anybody had been
+offered the job. `app.offer_next` returns null when the chain has nobody left to ask — audited as
+`dispatch.exhausted`, no error raised — and the console's `call()` discarded the return value and
+reported success on the strength of `error` being null. The operator clears the row off their screen
+and nobody is coming. `app.offer_next`'s own comment says exactly this: "Silently failing here would
+be worse: a customer has paid and nobody is coming." The backend had been careful; the console threw
+the care away one layer up.
+
+Three states rather than two, because neither existing one is true here: nothing went wrong, so red
+is wrong, and the operator's intent was not achieved, so green is wrong. `describeDispatch` reports
+rather than assumes when handed a shape it does not recognise — a server action's return crosses a
+serialisation boundary, and treating an unreadable answer as success is the exact failure this
+replaces.
+
+`Failure` also now falls back when handed an empty message. Found the same way: a red box appeared on
+the dashboard with no text in it, on the first request after `db reset` restarted the containers. It
+did not reproduce and the cause is unconfirmed, but an error an operator cannot read is one they
+cannot report either.

@@ -11,6 +11,10 @@ import type { ActionResult } from "@/lib/actions/ops";
  * registered clicks again. Double-assigning is not harmful — the server is
  * idempotent about it — but "did that work?" is a question an ops tool should
  * never leave unanswered.
+ *
+ * Which is also why a result carrying a `note` is shown in amber instead of
+ * "Done" in green: dispatch can run cleanly and offer the job to nobody, and
+ * an operator told "Done" moves on from a booking that still has no washer.
  */
 export function ActionButton({
   label,
@@ -51,7 +55,12 @@ export function ActionButton({
           {result.error}
         </span>
       )}
-      {result?.ok && (
+      {result?.ok && result.note && (
+        <span role="status" className="text-xs text-amber-700 dark:text-amber-400">
+          {result.note}
+        </span>
+      )}
+      {result?.ok && !result.note && (
         <span role="status" className="text-xs text-emerald-600 dark:text-emerald-400">
           Done
         </span>
@@ -115,7 +124,12 @@ export function ReasonAction({
           {result.error}
         </span>
       )}
-      {result?.ok && (
+      {result?.ok && result.note && (
+        <span role="status" className="w-full text-xs text-amber-700 dark:text-amber-400">
+          {result.note}
+        </span>
+      )}
+      {result?.ok && !result.note && (
         <span role="status" className="w-full text-xs text-emerald-600 dark:text-emerald-400">
           Done.
         </span>

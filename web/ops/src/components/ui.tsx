@@ -121,15 +121,21 @@ export function Empty({ children }: { children: React.ReactNode }) {
  *
  * Ops consoles that render an error as an empty table teach their users that
  * the business had no bookings today.
+ *
+ * An empty message gets a fallback rather than an empty line. Not every
+ * failure arrives as a PostgrestError with something to say — a dropped
+ * connection during a deploy produced a red box with no text in it, which
+ * tells an operator neither what broke nor what to put in the ticket.
  */
 export function Failure({ message }: { message: string }) {
+  const detail = message.trim() || "No detail came back with the error.";
   return (
     <div
       role="alert"
       className="rounded-lg border border-rose-300 bg-rose-50 p-4 text-sm text-rose-900 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200"
     >
       <p className="font-semibold">Could not load this.</p>
-      <p className="mt-1 font-mono text-xs">{message}</p>
+      <p className="mt-1 font-mono text-xs">{detail}</p>
     </div>
   );
 }

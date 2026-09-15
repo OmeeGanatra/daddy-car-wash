@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { Instant, Money, Status } from "./ui";
+import { Failure, Instant, Money, Status } from "./ui";
 
 /**
  * How the console writes the two things an operator reads off every screen.
@@ -16,7 +16,16 @@ function render(node: React.ReactElement): string {
 }
 
 function text(node: React.ReactElement): string {
-  return render(node).replace(/<[^>]+>/g, "");
+  // Entities decoded as well as tags stripped: React escapes the quotes in a
+  // Postgres error, and a browser shows them as quotes. A helper that claims
+  // to be what the operator reads has to do the same.
+  return render(node)
+    .replace(/<[^>]+>/g, "")
+    .replace(/&quot;/g, '"')
+    .replace(/&#x27;|&#39;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&");
 }
 
 describe("money", () => {
@@ -90,5 +99,29 @@ describe("a status", () => {
     // A value added server-side must appear, in whatever tone, rather than
     // vanishing because the console has not been redeployed.
     expect(text(<Status value="some_new_state" />)).toBe("some new state");
+  });
+});
+
+describe("a failure", () => {
+  it("repeats what went wrong, so it can go in a ticket", () => {
+    expect(text(<Failure message='relation "bookings" does not exist' />))
+      .toContain('relation "bookings" does not exist');
+  });
+
+  it("says something even when the error did not", () => {
+    // Seen once on the first request after a deploy restarted the database:
+    // a red box with no text in it, which tells an operator neither what
+    // broke nor what to report.
+    for (const empty of ["", "   "]) {
+      const written = text(<Failure message={empty} />);
+      expect(written).toContain("Could not load this.");
+      expect(written).toContain("No detail came back");
+    }
+  });
+
+  it("is announced, not just coloured", () => {
+    // Red on its own is invisible to a screen reader and to an operator who
+    // does not distinguish it.
+    expect(render(<Failure message="boom" />)).toContain('role="alert"');
   });
 });
