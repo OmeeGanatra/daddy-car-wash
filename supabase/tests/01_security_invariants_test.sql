@@ -3,7 +3,7 @@
 -- append-only table fails CI rather than reaching production.
 
 begin;
-select plan(12);
+select plan(15);
 
 -- ---------------------------------------------------------------------------
 select is_empty(
@@ -16,6 +16,32 @@ select is_empty(
              and c.relrowsecurity
         ) $$,
   'every table in public has RLS enabled'
+);
+
+-- A table created *after* this migration ran is the case the loop in
+-- 20260912120019 cannot cover: it iterated pg_tables once, and the nightly
+-- partition job has been making new ones ever since. Asserted by creating
+-- one rather than by reading today's, because today's is only ever wrong
+-- after midnight — which is how this got missed until the calendar moved.
+select lives_ok(
+  $$ select app.ensure_location_partition(current_date + 90) $$,
+  'a partition can be created for a day nothing has reached yet'
+);
+
+select is(
+  (select c.relrowsecurity from pg_class c
+    where c.relname =
+      'washer_locations_' || to_char(current_date + 90, 'YYYYMMDD')),
+  true,
+  'and it comes up with RLS enabled, not just the ones the migration saw'
+);
+
+select is(
+  (select c.relforcerowsecurity from pg_class c
+    where c.relname =
+      'washer_locations_' || to_char(current_date + 90, 'YYYYMMDD')),
+  true,
+  'and forced, so it behaves the way the table it belongs to does'
 );
 
 select is_empty(

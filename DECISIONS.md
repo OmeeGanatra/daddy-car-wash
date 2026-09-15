@@ -1246,3 +1246,23 @@ English to a Hindi phone. Each app resolves it the way `MaterialApp` resolves `s
 an explicit choice, else the phone, else English — and overrides `contentLanguageProvider` with the
 answer. Service *descriptions* are translated along with names, because a name a customer half
 recognises above a sentence they cannot read is worse than either.
+
+### D137 — A partition is a table, and gets RLS when it is created — 2026-09-15
+**Decision.** `app.ensure_location_partition` enables and forces RLS on each partition it creates,
+and a migration repairs the ones already made. `01_security_invariants_test` now creates a partition
+90 days out and asserts both flags, rather than reading today's.
+**Reason.** `20260912120019_rls_policies.sql` turns RLS on by looping over `pg_tables` — once, at
+migration time. `dcw-roll-location-partitions` then creates a new table every night at midnight IST,
+long after that loop has finished, so every partition after the bootstrap window came up with
+`relrowsecurity = false` on a table of live GPS traces.
+
+Nothing was actually readable: reaching a partition directly needs a grant the partition also never
+got, and a query through the parent is filtered by the parent's policies. So the hole was held shut
+by a second accident rather than by a decision. Grants are still deliberately not copied onto
+partitions — the parent is the interface, and direct access to a partition should stay denied.
+
+The test is the part worth keeping. Reading today's partitions passes on the day you deploy and
+every day until the calendar leaves the seeded window, which is exactly how this survived: it was
+found by running the suite on 15 September against a database seeded on the 12th, and the only
+partition that had ever been wrong was tomorrow's. Creating one and asserting on that is the same
+check without the dependence on what day it is.
