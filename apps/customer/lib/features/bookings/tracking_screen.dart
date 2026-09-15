@@ -1,4 +1,6 @@
 import 'package:customer/features/bookings/booking_status_label.dart';
+import 'package:customer/features/bookings/verification_code_card.dart';
+import 'package:customer/features/bookings/verification_code_phase.dart';
 import 'package:customer/features/map/tracking_map.dart';
 import 'package:customer/src/l10n/app_strings.dart';
 import 'package:dcw_core/dcw_core.dart';
@@ -87,6 +89,14 @@ class _Body extends StatelessWidget {
               );
             },
           ),
+
+        // Above the timeline: at these two moments it is the only thing on
+        // the screen anybody needs, and the washer is standing there waiting
+        // for it.
+        if (verificationCodePhaseFor(booking.status) case final phase?) ...[
+          VerificationCodeCard(bookingId: booking.id, phase: phase),
+          const SizedBox(height: DcwSpacing.lg),
+        ],
 
         const SizedBox(height: DcwSpacing.xs),
         _Timeline(status: booking.status),

@@ -1289,3 +1289,35 @@ replaces.
 the dashboard with no text in it, on the first request after `db reset` restarted the containers. It
 did not reproduce and the cause is unconfirmed, but an error an operator cannot read is one they
 cannot report either.
+
+### D139 — The customer can actually see their verification code — 2026-09-15
+**Decision.** `public.booking_verification_code` wraps `app.rotate_and_get_booking_code`, the
+customer app shows the code on the tracking screen at `washer_arrived` and `in_progress`, and
+`trackInProgressBody` now says to share the finish code instead of promising we will get in touch.
+**Reason.** The washer cannot start or finish a job without hearing six digits from the customer.
+`app.rotate_and_get_booking_code` had existed since 20260912120021, commented "The customer reads
+their own code", granted to `authenticated`, and covered by `14_job_flow_test` — with no caller
+outside that file. PostgREST only exposes `public` and nobody had written the wrapper, so there was
+no way to reach it from either app. Meanwhile the customer app said "Share your start code to begin"
+and the washer app said "the customer's app has a 6-digit code". Neither app had ever shown one. The
+job could not be started.
+
+Found by walking the app rather than by reading it: every test passed, both apps' copy was correct,
+and the SQL was correct. Only tapping through to a washer standing at the door made it obvious that
+the screen telling you to share a code does not contain one.
+
+Fetched only at those two statuses and held rather than refetched. Every call mints a new code and
+rewrites the hash — deliberately, so a code misheard across a driveway can be asked for again — which
+means a screen that refetched on rebuild would change the number under someone mid-sentence and
+invalidate the one the washer was just told. "Show another code" is that rotation made explicit.
+
+The digits are large, monospaced and widely spaced, and the Semantics label spells them out
+character by character: a screen reader saying "four hundred and eighty-two thousand" is not
+something anybody can repeat aloud.
+
+Which statuses show a code is now `verificationCodePhaseFor`, and `WasherJob.step`'s switch is now
+also the free function `jobStepFor`, so a test can hold the two against each other. They live in
+places that cannot see one another — one in the customer app, one in `dcw_data` — and they have to
+agree exactly: a booking where the washer's screen asks for a code the customer's screen is not
+showing is a job that stops with two people standing beside a car. Verified the test fails when
+either arm is dropped.

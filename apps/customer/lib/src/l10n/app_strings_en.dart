@@ -655,10 +655,26 @@ class AppStringsEn extends AppStrings {
   String get trackArrivedBody => 'Share your start code to begin.';
 
   @override
+  String get trackStartCodeLabel => 'Your start code';
+
+  @override
+  String get trackCompleteCodeLabel => 'Your finish code';
+
+  @override
+  String get trackCodeHint => 'Read it out to your washer.';
+
+  @override
+  String get trackCodeAnother => 'Show another code';
+
+  @override
+  String get trackCodeFailed => 'Could not fetch your code. Tap to try again.';
+
+  @override
   String get trackInProgressTitle => 'Wash in progress';
 
   @override
-  String get trackInProgressBody => 'We will let you know when it is done.';
+  String get trackInProgressBody =>
+      'Share your finish code when they are done.';
 
   @override
   String get trackAssignedTitle => 'Washer assigned';

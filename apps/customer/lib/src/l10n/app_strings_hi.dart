@@ -652,10 +652,26 @@ class AppStringsHi extends AppStrings {
   String get trackArrivedBody => 'शुरू करने के लिए अपना कोड बताएँ।';
 
   @override
+  String get trackStartCodeLabel => 'शुरू करने का कोड';
+
+  @override
+  String get trackCompleteCodeLabel => 'ख़त्म करने का कोड';
+
+  @override
+  String get trackCodeHint => 'अपने वॉशर को पढ़कर सुनाएँ।';
+
+  @override
+  String get trackCodeAnother => 'दूसरा कोड दिखाएँ';
+
+  @override
+  String get trackCodeFailed =>
+      'कोड नहीं मिल सका। दोबारा कोशिश करने के लिए टैप करें।';
+
+  @override
   String get trackInProgressTitle => 'वॉश चल रहा है';
 
   @override
-  String get trackInProgressBody => 'पूरा होते ही हम बता देंगे।';
+  String get trackInProgressBody => 'काम पूरा होने पर ख़त्म करने का कोड बताएँ।';
 
   @override
   String get trackAssignedTitle => 'वॉशर तय हो गया';

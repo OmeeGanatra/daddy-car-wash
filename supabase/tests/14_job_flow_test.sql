@@ -5,7 +5,7 @@
 -- be skipped, reordered, or satisfied with another booking's material.
 
 begin;
-select plan(26);
+select plan(30);
 
 insert into profiles (id, firebase_uid, phone, full_name, role) values
   ('e1000000-0000-4000-8000-000000000001', 'fb_job_cust_000000000', '+919876500201', 'Asha', 'customer'),
@@ -317,6 +317,43 @@ select is(
   (select count(*)::integer from booking_timeline_v
     where booking_id = (select id from j2) and completed_at is not null),
   0, 'and says nothing about a job that has not finished');
+
+-- ===========================================================================
+-- The customer's way to read their own code
+-- ===========================================================================
+--
+-- app.rotate_and_get_booking_code had been reachable only from this file:
+-- PostgREST exposes `public`, and nobody had written the wrapper. Both apps
+-- told their user about a code neither app could show. See D139.
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"fb_job_cust_000000000","role":"authenticated"}';
+
+select matches(
+  public.booking_verification_code((select id from j2), 'start'),
+  '^[0-9]{6}$',
+  'the customer can read a six-digit start code for their own booking');
+
+select isnt(
+  public.booking_verification_code((select id from j2), 'start'),
+  public.booking_verification_code((select id from j2), 'start'),
+  'and a second read mints a different one, so a misheard code is re-readable');
+
+select throws_ok(
+  $$ select public.booking_verification_code(
+       (select id from j2), 'sideways') $$,
+  'phase must be start or complete',
+  'an invented phase is refused rather than guessed at');
+
+-- The washer is the one person who must never be able to read it: the whole
+-- mechanism is that they have to ask out loud.
+set local request.jwt.claims = '{"sub":"fb_job_w1_00000000000","role":"authenticated"}';
+
+select throws_ok(
+  $$ select public.booking_verification_code((select id from j2), 'start') $$,
+  '42501',
+  null,
+  'and the washer assigned to it cannot read it for themselves');
 
 select * from finish();
 rollback;

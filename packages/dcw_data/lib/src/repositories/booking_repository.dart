@@ -62,6 +62,18 @@ abstract interface class BookingRepository {
   /// Rates a finished wash. Once.
   Future<Result<void>> rate(String bookingId, int stars, {String? comment});
 
+  /// A freshly issued verification code for the customer to read aloud.
+  ///
+  /// The plaintext is never stored — `private.booking_secrets` holds bcrypt
+  /// hashes — so the server mints a new code and rewrites the hash on every
+  /// call. That is deliberate: a code misheard over a doorstep can simply be
+  /// asked for again. It also means the answer must be held, not refetched on
+  /// every rebuild, or the number changes while somebody is reading it out.
+  Future<Result<String>> verificationCode(
+    String bookingId,
+    BookingCodePhase phase,
+  );
+
   /// Creates the booking. Returns its id, code and the snapshot that was
   /// stored, which the caller can compare against what it displayed.
   Future<Result<CreatedBooking>> create({
@@ -354,6 +366,18 @@ class SupabaseBookingRepository implements BookingRepository {
           },
         );
       });
+
+  @override
+  Future<Result<String>> verificationCode(
+    String bookingId,
+    BookingCodePhase phase,
+  ) => guard(() async {
+    final code = await _client.rpc<String>(
+      'booking_verification_code',
+      params: {'p_booking_id': bookingId, 'p_phase': phase.wireName},
+    );
+    return code;
+  });
 
   @override
   Future<Result<void>> rate(String bookingId, int stars, {String? comment}) =>

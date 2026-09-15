@@ -433,6 +433,24 @@ servicesForClassProvider =
       },
     );
 
+/// The verification code the customer reads to their washer.
+///
+/// A family rather than a call at the tap, and deliberately not autoDispose
+/// (D109): every call to the server mints a *new* code and rewrites the hash,
+/// so a screen that refetched on rebuild would change the number while
+/// somebody was reading it out. Held until something invalidates it, which is
+/// what "ask for another" does.
+final FutureProviderFamily<String, ({String bookingId, BookingCodePhase phase})>
+bookingCodeProvider =
+    FutureProvider.family<String, ({String bookingId, BookingCodePhase phase})>(
+      (ref, key) async {
+        final result = await ref
+            .watch(bookingRepositoryProvider)
+            .verificationCode(key.bookingId, key.phase);
+        return result.fold((code) => code, (failure) => throw failure);
+      },
+    );
+
 /// Add-ons offered for a service and vehicle class.
 final FutureProviderFamily<
   List<AddonOffering>,

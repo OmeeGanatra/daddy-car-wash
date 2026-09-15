@@ -5,6 +5,7 @@
 library;
 
 export 'src/auth/otp_rate_limiter.dart';
+export 'src/booking/booking_code_phase.dart';
 export 'src/booking/booking_status.dart';
 export 'src/booking/cancellation_policy.dart';
 export 'src/config/flavor.dart';

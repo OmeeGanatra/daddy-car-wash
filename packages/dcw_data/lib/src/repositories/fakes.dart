@@ -428,6 +428,25 @@ class FakeBookingRepository implements BookingRepository {
   }
 
   @override
+  Future<Result<String>> verificationCode(
+    String bookingId,
+    BookingCodePhase phase,
+  ) async {
+    await _settleBooking();
+    final failure = _take();
+    if (failure != null) return Result.err(failure);
+    // A different code each call, as the server does. A fake that returned a
+    // constant would let a screen refetch on every rebuild and still look
+    // right in a test, which is the bug the caching exists to prevent.
+    codesIssued.add((bookingId, phase));
+    final n = codesIssued.length;
+    return Result.ok((100000 + n * 7919 % 900000).toString());
+  }
+
+  /// Every code this fake has handed out, oldest first.
+  final List<(String, BookingCodePhase)> codesIssued = [];
+
+  @override
   Future<Result<void>> rate(
     String bookingId,
     int stars, {

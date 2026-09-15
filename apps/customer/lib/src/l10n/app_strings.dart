@@ -1250,6 +1250,36 @@ abstract class AppStrings {
   /// **'Share your start code to begin.'**
   String get trackArrivedBody;
 
+  /// No description provided for @trackStartCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your start code'**
+  String get trackStartCodeLabel;
+
+  /// No description provided for @trackCompleteCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your finish code'**
+  String get trackCompleteCodeLabel;
+
+  /// No description provided for @trackCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Read it out to your washer.'**
+  String get trackCodeHint;
+
+  /// No description provided for @trackCodeAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Show another code'**
+  String get trackCodeAnother;
+
+  /// No description provided for @trackCodeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not fetch your code. Tap to try again.'**
+  String get trackCodeFailed;
+
   /// No description provided for @trackInProgressTitle.
   ///
   /// In en, this message translates to:
@@ -1259,7 +1289,7 @@ abstract class AppStrings {
   /// No description provided for @trackInProgressBody.
   ///
   /// In en, this message translates to:
-  /// **'We will let you know when it is done.'**
+  /// **'Share your finish code when they are done.'**
   String get trackInProgressBody;
 
   /// No description provided for @trackAssignedTitle.

@@ -74,14 +74,22 @@ abstract class WasherJob with _$WasherJob {
       paymentMode == PaymentMode.cod ? totalPaise : Paise.zero;
 
   /// The step the washer is on, which drives the whole job screen.
-  JobStep get step => switch (status) {
-    BookingStatus.assigned => JobStep.travel,
-    BookingStatus.washerEnRoute => JobStep.arrive,
-    BookingStatus.washerArrived => JobStep.start,
-    BookingStatus.inProgress => JobStep.work,
-    _ => JobStep.done,
-  };
+  JobStep get step => jobStepFor(status);
 }
+
+/// The step a washer is on for a booking in [status].
+///
+/// A free function as well as a getter on [WasherJob] because the customer app
+/// has to agree with it: the two steps that ask for a verification code are
+/// exactly the two where the customer's tracking screen must show one. A test
+/// pins the two together, and it should not have to build a whole job to ask.
+JobStep jobStepFor(BookingStatus status) => switch (status) {
+  BookingStatus.assigned => JobStep.travel,
+  BookingStatus.washerEnRoute => JobStep.arrive,
+  BookingStatus.washerArrived => JobStep.start,
+  BookingStatus.inProgress => JobStep.work,
+  _ => JobStep.done,
+};
 
 /// Where the washer is in a job. Mirrors the server's transitions rather than
 /// tracking its own state, so a job resumed on another device picks up where
