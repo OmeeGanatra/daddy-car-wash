@@ -99,7 +99,7 @@ select is(
 insert into washer_zones (washer_id, zone_id) values
   ('f1000000-0000-4000-8000-000000000011', 'f2000000-0000-4000-8000-000000000001');
 insert into washer_availability (washer_id, day_of_week, start_time, end_time)
-select 'f1000000-0000-4000-8000-000000000011', d, '00:00', '23:59'
+select 'f1000000-0000-4000-8000-000000000011', d, '00:00', '24:00'
   from generate_series(0, 6) d;
 
 create temp table b2 as select pg_temp.mk('confirmed') as id;

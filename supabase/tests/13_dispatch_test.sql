@@ -35,9 +35,13 @@ insert into washer_zones (washer_id, zone_id) values
   ('d1000000-0000-4000-8000-000000000014', 'd2000000-0000-4000-8000-000000000002');
 
 -- Every washer works every day, all day, so the window filter is satisfied
--- and the tests below isolate the behaviour they actually name.
+-- and the tests below isolate the behaviour they actually name. All day ends
+-- at 24:00, not 23:59: bookings here start three hours from now, so a run
+-- between 19:59 and 20:00 IST made one that ended inside the day's last
+-- minute, outside a 23:59 window — and every test needing a washer failed for
+-- that one minute a day.
 insert into washer_availability (washer_id, day_of_week, start_time, end_time)
-select w.user_id, d, '00:00', '23:59'
+select w.user_id, d, '00:00', '24:00'
   from washer_profiles w, generate_series(0, 6) d;
 
 insert into addresses (id, user_id, line1, city, state, pincode, location) values
