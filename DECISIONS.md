@@ -1442,3 +1442,99 @@ storage call site move, to Firestore and Cloud Storage.
 Worth recording while it is in view: `01_security_invariants_test` describes FORCE as meaning "the
 owner is not exempt". On Supabase that has never been true — BYPASSRLS overrides FORCE, and the
 design requires the owner to be exempt. The flag is set; the property its test names does not hold.
+
+### D144 — The API is PostgREST behind a gateway that verifies Firebase sign-ins — 2026-09-25
+**Decision.** `infra/api` is what the apps call: one Cloud Run container, `dcw-api` in Mumbai,
+holding PostgREST and a small Deno gateway in front of it. The gateway verifies every Firebase ID
+token itself — signature against Google's published keys, issuer and audience against DCWash,
+expiry — and hands PostgREST a token of its own: the same claims plus `role: authenticated`, signed
+with a secret generated when the container starts and known to nothing outside it. PostgREST
+listens on loopback only. Staging and prod builds sign in with Firebase phone OTP
+(`FirebaseAuthService`); dev still signs in as a seeded profile against the local stack.
+`tools/deploy-api.sh` builds and deploys it.
+**Reason.** PostgREST cannot take a Firebase token as it comes. The token has no `role` claim,
+which PostgREST needs to choose a database role; Google rotates its signing keys, which PostgREST
+would learn about only on restart; and PostgREST never checks who issued a token — which matters
+here, because Google signs every Firebase project's tokens with the same keys, so without an
+audience and issuer check the users of any Firebase app could sign in to this one. A custom claim
+set by an Identity Platform blocking function would have fixed the first of those and none of the
+others, and moved the project onto Identity Platform's billing. This is D003's fallback — verify
+the Firebase token, mint one Postgres trusts — done per request instead of at an exchange
+endpoint, so the apps' ninety call sites and their token hook are untouched. Its 33 tests include a
+genuine token from another Firebase project, a key Google never published, `alg: none`, the HS256
+algorithm-confusion attack, an anonymous Firebase user, and a Firebase custom claim trying to make
+someone `service_role`.
+
+Two answers from the real instance close D143. Cloud SQL lets `postgres` hold BYPASSRLS, so
+production keeps exactly the security model the tests were written against; the no-FORCE fallback
+was never needed. And Cloud SQL ships pgTAP, so `DCW_DB_TARGET=cloudsql ./tools/db.sh test` runs
+the whole suite against the database production uses.
+
+The Firebase iOS API key reaches the build through `.env.staging` like every other public key the
+apps carry (D019), rather than being committed, where a secret scanner would flag it. Until APNs is
+configured — which needs the paid Apple account — Firebase proves a sign-in request comes from the
+real app with a reCAPTCHA page, which hands back through the URL scheme now in each Info.plist.
+
+### D145 — Sign-up reads the phone number from the token — 2026-09-25
+**Decision.** `public.create_my_profile(full_name, role, email)` creates the caller's profile,
+taking `firebase_uid` from the token's `sub` and `phone` from its verified `phone_number`. It
+accepts `customer` or `washer`, never `admin`, and hands back the existing profile when there
+already is one. Both apps call it instead of inserting into `profiles`.
+**Reason.** The insert both apps made was never permitted: `authenticated` holds no INSERT on
+`profiles` and no policy would admit one. Nobody saw it because every run signed in as a seeded
+profile, so a first sign-in was never exercised; the first real phone number would have been told
+"could not save" on the first screen after its OTP. Granting the insert would have been worse than
+the bug — the client would then name its own phone number and its own role, and `role` is the one
+column the schema says no client may write. A washer who signs up this way gets a profile and
+nothing else: the `washer_profiles` row that lets them work is still made by ops, which is the state
+the washer app has always described as "speak to your area manager".
+
+### D146 — service_role on Cloud SQL is what Supabase made it — 2026-09-25
+**Decision.** The bootstrap gives service_role BYPASSRLS and, through default privileges set before
+the first migration, every privilege on what the owner creates in `public`. It also sets
+Supabase's statement timeouts: 3 s for anon, 8 s for authenticated. `25_service_role_test` pins
+both the grants and the append-only revokes that land on top of them.
+**Reason.** The migrations were written on top of Supabase's defaults without ever stating them:
+20260912120020 says "RLS does not apply to service_role at all", and revokes UPDATE and DELETE on
+the append-only tables from service_role one by one, which only means something if it held them.
+The rig ran without those defaults and every test still passed, because no test acted as
+service_role; what that hid was a backend whose webhooks and push sender could read and write
+nothing. The DCWash instance had already been migrated when this was found, and default privileges
+reach only objects created after them, so its grants were brought level additively: service_role
+was granted exactly what it holds on a rig rebuilt from scratch, then every privilege of every API
+role was diffed between the two — identical, bar two schema USAGE grants the instance holds
+explicitly and the rig holds through PUBLIC. Dropping and rebuilding the schema would have been
+simpler; on a shared instance, grants that can be diffed were the change that could be checked.
+
+Found in passing: `record_payment` lives in `app`, which PostgREST does not expose, and the webhook
+and `confirm-payment` both call it with `.schema('app').rpc(...)`. Neither can ever have recorded a
+payment, on Supabase or here. It is fixed where those functions move off Supabase.
+
+### D147 — Slots open themselves, two weeks ahead — 2026-09-25
+**Decision.** `app.ensure_slots()` opens the missing one-hour windows for the next
+`slot_days_ahead` days (14) in every serviceable zone, from `slot_first_hour` to
+`slot_last_hour` (08:00–15:00 starts) at `slot_capacity` (4) each — all four in `app_config`, so
+ops can change them from the console. `dcw-ensure-slots` runs it nightly at 00:05 IST, the
+migration runs it once, and `01_catalog` runs it after creating the zones.
+**Reason.** A booking is made against a row in `slots`, and the only thing that had ever created
+one was `02_users`, the seed that also invents twenty customers. The hosted database takes the
+reference seeds and not the fake people, so it had zones, a catalogue, and nothing anyone could
+book; and since nothing made more as days passed, even a seeded database ran dry a week after it
+was seeded. The function only ever adds — an existing window, booked or resized by hand, is left
+exactly as it is — and it works in IST dates, because at 02:00 in Mumbai it is still yesterday in
+UTC.
+
+Found beside it: nothing in the product creates a `washer_profiles` row. A washer can sign up
+(D145), and `ops_set_washer_status` can change a status, but only for a row that already exists,
+and neither the console nor any function makes one. Until onboarding gets its own path, a washer
+is made able to work by hand, as the database owner.
+
+### D148 — An address or a car belongs to whoever adds it — 2026-09-25
+**Decision.** `addresses.user_id` and `vehicles.user_id` default to `app.current_user_id()`.
+**Reason.** Both apps add them with a plain insert that names no owner, the column was NOT NULL
+with no default, and so the ownership policy compared NULL to the caller and refused the row with
+a 403. Nobody had ever added a car or an address: every run signed in as a seeded customer who
+already had both, and every test inserted them as the owner with the id spelled out. It is D145's
+bug again — a path only a brand-new person takes, never exercised — and it was found the same way,
+by the first real phone number. `27_owner_defaults_test` inserts exactly the columns the
+repositories send, as the signed-in customer, which is the test that would have caught it.

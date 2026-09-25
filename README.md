@@ -119,15 +119,27 @@ one to trust before a deploy:
 ./tools/db.sh reset && ./tools/db.sh test
 ```
 
-It applies the same unedited migration files, seeds, and runs the 436 pgTAP
-tests as a non-superuser owner, so it cannot pass a test Cloud SQL would fail.
-`DCW_DB_BYPASSRLS=false ./tools/db.sh reset` rebuilds it with the owner denied
-row-level-security bypass, which is the open question about Cloud SQL in D143.
-To race the double-booking guard against it:
+It applies the same unedited migration files, seeds, and runs the pgTAP suite
+as a non-superuser owner, so it cannot pass a test Cloud SQL would fail. To race
+the double-booking guard against it:
 
 ```bash
 DB_CONTAINER=dcw_db DB_USER=dcw_owner ./tools/concurrency_test.sh
 ```
+
+The same script works on the real instance, `dcw-db` in Mumbai, through
+Google's Auth Proxy with your own gcloud login — no authorised networks, no key
+file. Cloud SQL ships pgTAP, so the whole suite runs there too:
+
+```bash
+DCW_DB_TARGET=cloudsql ./tools/db.sh migrate   # apply anything new
+DCW_DB_TARGET=cloudsql ./tools/db.sh test      # the suite, on production's database
+DCW_DB_TARGET=cloudsql ./tools/db.sh psql      # a shell, as postgres
+```
+
+`reset` refuses to run there, and `seed` applies reference data only — zones,
+catalogue, coupons and notification copy, never the fake people. The database
+password lives only in Secret Manager as `dcw-db-postgres-password`.
 
 ### 5. Run an app
 
@@ -164,18 +176,36 @@ A missing `DCW_MAPBOX_PUBLIC_TOKEN` is not one of them: tracking simply renders 
 
 ### 6. Put it on a phone
 
-**On a phone on the same Wi-Fi, in about five minutes.** No Apple Developer
-Program, no hosting. The phone talks to the Supabase running on this Mac.
+**Against the hosted API, signing in by SMS.** No Apple Developer Program
+needed, and it works wherever the phone has signal. Fill in `.env.staging` from
+`.env.staging.example`, then:
+
+```bash
+./tools/run-on-phone.sh customer --staging
+```
+
+**Against this Mac, on the same Wi-Fi.** The dev build: it signs in as a
+seeded profile and talks to the Supabase running here.
 
 ```bash
 ./tools/run-on-phone.sh customer
 ```
 
-The app is signed with the Apple Development certificate already in the
-keychain and stays installed for as long as that certificate is valid — seven
-days on a free Apple account, a year on a paid one. Rerun the script to renew
-it. The Mac has to stay on and on the same network, because the database is
-on it.
+Either way the app is signed with the Apple Development certificate already in
+the keychain and stays installed for as long as that certificate is valid —
+seven days on a free Apple account, a year on a paid one. Rerun the script to
+renew it.
+
+**Deploying the API.** The hosted builds talk to `dcw-api` on Cloud Run: PostgREST
+behind a gateway that verifies every Firebase sign-in (DECISIONS.md D144).
+
+```bash
+./tools/deploy-api.sh
+```
+
+It builds on Cloud Build, deploys a new revision and checks it answers. It is
+safe to rerun; the first run also creates the image repository and the API's own
+service account, which can reach the database and read one secret, nothing else.
 
 **On TestFlight.** Needs three things this repo cannot create for you:
 
@@ -184,13 +214,9 @@ on it.
    TestFlight is not available on a free account. Xcode issues the
    distribution certificate itself the first time it archives against a paid
    team, so there is nothing to generate by hand.
-2. **A hosted Supabase project.** A TestFlight build runs on a phone that is
-   not this Mac, so `127.0.0.1` will install, open, and do nothing.
-   `tools/testflight.sh` refuses to build rather than let that ship. Create a
-   project, then:
-   ```bash
-   supabase link --project-ref <ref> && supabase db push
-   ```
+2. **The hosted API**, deployed as above. A TestFlight build runs on a phone
+   that is not this Mac, so `127.0.0.1` will install, open, and do nothing;
+   `tools/testflight.sh` refuses to build rather than let that ship.
 3. **An App Store Connect API key**, so the upload does not stop to ask for a
    two-factor code. App Store Connect → Users and Access → Integrations →
    App Store Connect API. Download the `.p8` once into
