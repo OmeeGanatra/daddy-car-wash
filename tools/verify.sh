@@ -45,6 +45,12 @@ if command -v deno >/dev/null 2>&1; then
   step "Edge Function typecheck"
   find supabase/functions -name 'index.ts' -print0 |
     xargs -0 deno check || FAILED=1
+
+  # The API gateway decides who every request is, so it is held to more than
+  # the functions: formatted, linted, and every test run.
+  step "API gateway"
+  (cd infra/api && deno fmt --check && deno lint && deno check main.ts &&
+    deno test --allow-net=127.0.0.1 --allow-env) || FAILED=1
 else
   printf '\n\033[33mSkipping Edge Function checks: deno is not installed.\033[0m\n'
 fi

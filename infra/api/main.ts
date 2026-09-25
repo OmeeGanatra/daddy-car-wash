@@ -1,0 +1,290 @@
+/**
+ * The API the apps talk to: PostgREST, behind a gateway that checks who is
+ * calling. One container on Cloud Run. See DECISIONS.md D144.
+ *
+ *   /rest/v1/*   PostgREST, exactly where supabase_flutter looks for it, so
+ *                the ninety `.from()` and `.rpc()` call sites stay as they are
+ *   /health      200 once PostgREST can answer. Not /healthz: Cloud Run
+ *                reserves paths ending in z and answers them itself, so
+ *                /healthz never reaches the container at all.
+ *
+ * PostgREST runs as a child of this process, listening on loopback only, and
+ * trusts a signing secret generated here at startup. Nothing outside the
+ * container can reach it, and nothing outside this process ever knows the
+ * secret — there is no key to leak, rotate or store.
+ */
+
+import {
+  type AuthConfig,
+  firebaseSigningKeys,
+  identify,
+  internalToken,
+} from "./auth.ts";
+
+export interface HandlerOptions {
+  auth: AuthConfig;
+  /** Where PostgREST listens. */
+  upstream: string;
+  /** The secret PostgREST verifies our tokens with. */
+  secret: Uint8Array;
+  /** Whether PostgREST is ready, for /health. */
+  ready: () => Promise<boolean>;
+}
+
+const REST_PREFIX = "/rest/v1";
+
+// Hop-by-hop headers describe one connection, not the request, and must not be
+// forwarded. The rest are ours to set: the caller's Authorization is replaced,
+// and `apikey` is Supabase's and means nothing here.
+const DROP_REQUEST_HEADERS = [
+  "authorization",
+  "apikey",
+  "host",
+  "connection",
+  "keep-alive",
+  "te",
+  "trailer",
+  "transfer-encoding",
+  "upgrade",
+  "proxy-authorization",
+  "proxy-connection",
+  "content-length",
+  // PostgREST does not compress, and a compressed body passing through here
+  // would be decoded by fetch while still labelled compressed.
+  "accept-encoding",
+];
+const DROP_RESPONSE_HEADERS = [
+  "connection",
+  "keep-alive",
+  "transfer-encoding",
+  "upgrade",
+  "proxy-authenticate",
+  "trailer",
+  "content-length",
+];
+
+export function createHandler(options: HandlerOptions) {
+  return async (request: Request): Promise<Response> => {
+    const url = new URL(request.url);
+
+    if (url.pathname === "/health") {
+      return (await options.ready())
+        ? new Response("ok\n")
+        : new Response("starting\n", { status: 503 });
+    }
+
+    if (
+      url.pathname === REST_PREFIX || url.pathname.startsWith(`${REST_PREFIX}/`)
+    ) {
+      return rest(request, url, options);
+    }
+
+    return json(404, {
+      code: "DCW404",
+      message:
+        "Not served here. Sign-in, files and live location run on Firebase; " +
+        "see DECISIONS.md D143.",
+    });
+  };
+}
+
+async function rest(
+  request: Request,
+  url: URL,
+  options: HandlerOptions,
+): Promise<Response> {
+  const caller = await identify(
+    request.headers.get("authorization"),
+    options.auth,
+  );
+
+  if (caller.kind === "rejected") {
+    log("warn", "auth.rejected", { reason: caller.reason, path: url.pathname });
+    // Shaped like PostgREST's own answer to a bad JWT, so the apps handle it
+    // exactly as they did before this gateway existed.
+    return json(401, {
+      code: "PGRST301",
+      details: null,
+      hint: null,
+      message: caller.reason === "expired" ? "JWT expired" : "JWT invalid",
+    }, { "www-authenticate": `Bearer error="invalid_token"` });
+  }
+  if (caller.kind === "unavailable") {
+    log("error", "auth.keys_unreachable", {});
+    return json(503, {
+      code: "DCW503",
+      details: null,
+      hint: null,
+      message: "Sign-in could not be checked just now. Try again.",
+    }, { "retry-after": "5" });
+  }
+
+  const headers = new Headers(request.headers);
+  for (const name of DROP_REQUEST_HEADERS) headers.delete(name);
+  const token = internalToken(caller, options.secret);
+  if (token) headers.set("authorization", `Bearer ${await token}`);
+
+  const target = new URL(
+    url.pathname.slice(REST_PREFIX.length) || "/",
+    options.upstream,
+  );
+  target.search = url.search;
+
+  let upstream: Response;
+  try {
+    upstream = await fetch(target, {
+      method: request.method,
+      headers,
+      body: request.method === "GET" || request.method === "HEAD"
+        ? undefined
+        : request.body,
+      redirect: "manual",
+    });
+  } catch (error) {
+    log("error", "postgrest.unreachable", {
+      detail: String(error),
+      caller: caller.kind,
+    });
+    return json(502, {
+      code: "DCW502",
+      details: null,
+      hint: null,
+      message: "The database API is not answering.",
+    });
+  }
+
+  const responseHeaders = new Headers(upstream.headers);
+  for (const name of DROP_RESPONSE_HEADERS) responseHeaders.delete(name);
+  return new Response(upstream.body, {
+    status: upstream.status,
+    statusText: upstream.statusText,
+    headers: responseHeaders,
+  });
+}
+
+function json(
+  status: number,
+  body: unknown,
+  extra: Record<string, string> = {},
+): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", ...extra },
+  });
+}
+
+/** One JSON line, which Cloud Logging parses into fields. Never a token. */
+function log(
+  severity: "info" | "warn" | "error",
+  event: string,
+  fields: Record<string, unknown>,
+) {
+  console.log(
+    JSON.stringify({ severity: severity.toUpperCase(), event, ...fields }),
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Running it
+// ---------------------------------------------------------------------------
+
+function required(name: string): string {
+  const value = Deno.env.get(name);
+  if (!value) throw new Error(`${name} is not set.`);
+  return value;
+}
+
+function base64url(bytes: Uint8Array): string {
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(
+    /\//g,
+    "_",
+  )
+    .replace(/=+$/, "");
+}
+
+async function main() {
+  const port = Number(Deno.env.get("PORT") ?? "8080");
+  const binary = Deno.env.get("DCW_POSTGREST_BIN") ??
+    "/usr/local/bin/postgrest";
+
+  // PostgREST treats its jwt-secret as the UTF-8 bytes of the string it is
+  // given, so the key both sides use is the encoded text, not the raw random.
+  const secretText = base64url(crypto.getRandomValues(new Uint8Array(48)));
+  const secret = new TextEncoder().encode(secretText);
+
+  // Only what PostgREST and libpq read, and nothing else from this
+  // environment — the service key in particular has no business in the child.
+  const childEnv: Record<string, string> = {};
+  for (const [key, value] of Object.entries(Deno.env.toObject())) {
+    if (key.startsWith("PGRST_") || key.startsWith("PG")) childEnv[key] = value;
+  }
+  Object.assign(childEnv, {
+    PGRST_JWT_SECRET: secretText,
+    PGRST_SERVER_HOST: "127.0.0.1",
+    PGRST_SERVER_PORT: "3000",
+    PGRST_ADMIN_SERVER_PORT: "3001",
+  });
+
+  const child = new Deno.Command(binary, {
+    env: childEnv,
+    clearEnv: true,
+    stdout: "inherit",
+    stderr: "inherit",
+  }).spawn();
+
+  // If PostgREST dies, so does the instance, and Cloud Run replaces it. An
+  // instance that answers every request with 502 is worse than no instance.
+  child.status.then((status) => {
+    log("error", "postgrest.exited", {
+      code: status.code,
+      signal: status.signal,
+    });
+    Deno.exit(1);
+  });
+  Deno.addSignalListener("SIGTERM", () => {
+    child.kill("SIGTERM");
+    Deno.exit(0);
+  });
+
+  const ready = async () => {
+    try {
+      const response = await fetch("http://127.0.0.1:3001/ready");
+      await response.body?.cancel();
+      return response.ok;
+    } catch {
+      return false;
+    }
+  };
+
+  // Listen only once PostgREST can serve, so Cloud Run never routes a request
+  // to an instance that would fail it. A database that never comes up fails
+  // the deploy here, loudly, rather than going live broken.
+  const deadline = Date.now() + 120_000;
+  while (!(await ready())) {
+    if (Date.now() > deadline) {
+      throw new Error("PostgREST was not ready after 120s.");
+    }
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+
+  const handler = createHandler({
+    auth: {
+      projectId: required("DCW_FIREBASE_PROJECT_ID"),
+      serviceKey: Deno.env.get("DCW_SERVICE_KEY") || undefined,
+      keys: firebaseSigningKeys(),
+    },
+    upstream: "http://127.0.0.1:3000",
+    secret,
+    ready,
+  });
+
+  Deno.serve({
+    port,
+    hostname: "0.0.0.0",
+    onListen: () => log("info", "api.listening", { port }),
+  }, handler);
+}
+
+if (import.meta.main) {
+  await main();
+}
