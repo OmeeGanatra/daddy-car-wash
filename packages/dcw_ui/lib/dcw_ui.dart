@@ -5,6 +5,7 @@
 /// rules in `packages/dcw_lints`.
 library;
 
+export 'src/brand/dcw_mark.dart';
 export 'src/components/dcw_button.dart';
 export 'src/components/dcw_countdown_ring.dart';
 export 'src/components/dcw_nav_bar.dart';

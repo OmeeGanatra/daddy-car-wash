@@ -141,7 +141,51 @@ If the app shows **"Build is not configured"**, a define is missing and the scre
 A missing `DCW_MAPBOX_PUBLIC_TOKEN` is not one of them: tracking simply renders without a map
 (D106).
 
-### 6. Run the ops console
+### 6. Put it on a phone
+
+**On a phone on the same Wi-Fi, in about five minutes.** No Apple Developer
+Program, no hosting. The phone talks to the Supabase running on this Mac.
+
+```bash
+./tools/run-on-phone.sh customer
+```
+
+The app is signed with the Apple Development certificate already in the
+keychain and stays installed for as long as that certificate is valid — seven
+days on a free Apple account, a year on a paid one. Rerun the script to renew
+it. The Mac has to stay on and on the same network, because the database is
+on it.
+
+**On TestFlight.** Needs three things this repo cannot create for you:
+
+1. **A paid Apple Developer Program membership** on team `MTASJM27KG`, with an
+   app record for `com.daddycarwash.customer` and `com.daddycarwash.washer`.
+   TestFlight is not available on a free account. Xcode issues the
+   distribution certificate itself the first time it archives against a paid
+   team, so there is nothing to generate by hand.
+2. **A hosted Supabase project.** A TestFlight build runs on a phone that is
+   not this Mac, so `127.0.0.1` will install, open, and do nothing.
+   `tools/testflight.sh` refuses to build rather than let that ship. Create a
+   project, then:
+   ```bash
+   supabase link --project-ref <ref> && supabase db push
+   ```
+3. **An App Store Connect API key**, so the upload does not stop to ask for a
+   two-factor code. App Store Connect → Users and Access → Integrations →
+   App Store Connect API. Download the `.p8` once into
+   `~/.appstoreconnect/private_keys/`.
+
+Then fill in `.env.staging` from `.env.staging.example` and:
+
+```bash
+./tools/testflight.sh customer
+```
+
+It stamps the build number from the commit count, validates the archive before
+uploading, and refuses a config pointing at this machine. Apple takes 5–15
+minutes to process. See DECISIONS.md D142.
+
+### 7. Run the ops console
 
 ```bash
 cd web/ops && cp .env.example .env.local && pnpm install && pnpm dev

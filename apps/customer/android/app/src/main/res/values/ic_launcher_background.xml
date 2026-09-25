@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A colour rather than the generated background bitmap: the layer is a flat
+     fill, and a colour costs nothing and never resamples. -->
+<resources>
+    <color name="ic_launcher_background">#06121D</color>
+</resources>

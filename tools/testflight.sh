@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+# Build, sign and upload one app to TestFlight.
+#
+#   ./tools/testflight.sh customer
+#   ./tools/testflight.sh washer
+#
+# Reads .env.staging for the four dart-defines the app needs — a TestFlight
+# build runs on a phone that is not this Mac, so DCW_SUPABASE_URL has to be a
+# hosted project rather than 127.0.0.1. That file is gitignored beside
+# .env.local.
+#
+# Uploads with an App Store Connect API key (.p8) rather than an Apple ID and
+# password: a key is scoped, revocable, and does not need the interactive
+# two-factor prompt that makes an Apple ID useless in a script. Put the three
+# values in .env.staging too. See DECISIONS.md D142.
+
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+APP="${1:-}"
+if [[ "$APP" != "customer" && "$APP" != "washer" ]]; then
+  echo "usage: $0 customer|washer" >&2
+  exit 64
+fi
+
+fail() { printf '\n\033[31m%s\033[0m\n' "$1" >&2; exit 1; }
+step() { printf '\n\033[1m==> %s\033[0m\n' "$1"; }
+
+# ---- what the build needs ---------------------------------------------------
+
+[[ -f .env.staging ]] || fail "No .env.staging. See the TestFlight section of README.md."
+
+DEFINES=()
+while IFS='=' read -r key value; do
+  [[ "$key" =~ ^DCW_ ]] || continue
+  DEFINES+=("--dart-define=$key=$value")
+done < .env.staging
+
+# shellcheck disable=SC1091
+set -a; source .env.staging; set +a
+
+for required in DCW_SUPABASE_URL DCW_SUPABASE_PUBLISHABLE_KEY DCW_FIREBASE_PROJECT_ID; do
+  [[ -n "${!required:-}" ]] || fail "$required is not set in .env.staging."
+done
+
+# The one mistake that produces a build which installs, opens, and then does
+# nothing: a hosted-looking config still pointing at this machine.
+case "$DCW_SUPABASE_URL" in
+  *127.0.0.1*|*localhost*)
+    fail "DCW_SUPABASE_URL points at this Mac. A phone cannot reach it — use a hosted Supabase project."
+    ;;
+esac
+
+# ---- version ----------------------------------------------------------------
+#
+# The build number has to climb on every upload or App Store Connect rejects
+# the binary. Commit count is monotonic, needs nothing stored, and ties a
+# TestFlight build back to a commit.
+
+BUILD_NUMBER="$(git rev-list --count HEAD)"
+VERSION="$(grep '^version:' "apps/$APP/pubspec.yaml" | sed 's/version: *//; s/+.*//')"
+step "$APP $VERSION ($BUILD_NUMBER) — $(git rev-parse --short HEAD)"
+
+if [[ -n "$(git status --porcelain)" ]]; then
+  printf '\033[33mWorking tree is dirty. This build will not match any commit.\033[0m\n'
+fi
+
+# ---- build ------------------------------------------------------------------
+
+step "Building"
+(
+  cd "apps/$APP"
+  flutter build ipa \
+    -t lib/main_staging.dart \
+    --release \
+    --build-name="$VERSION" \
+    --build-number="$BUILD_NUMBER" \
+    "${DEFINES[@]}" \
+    --export-options-plist=ios/ExportOptions.plist
+)
+
+IPA="$(find "apps/$APP/build/ios/ipa" -name '*.ipa' -print -quit)"
+[[ -n "$IPA" ]] || fail "No .ipa was produced. The archive step above says why."
+
+step "Validating"
+xcrun altool --validate-app -f "$IPA" -t ios \
+  --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" \
+  || fail "Validation failed — fix it here rather than finding out after the upload."
+
+step "Uploading to App Store Connect"
+xcrun altool --upload-app -f "$IPA" -t ios \
+  --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+
+printf '\n\033[32mUploaded %s %s (%s).\033[0m\n' "$APP" "$VERSION" "$BUILD_NUMBER"
+printf 'Processing takes 5–15 minutes. It appears in TestFlight once Apple finishes.\n'

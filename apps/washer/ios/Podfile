@@ -1,7 +1,7 @@
 # 14.0 because mapbox_maps_flutter requires it. Set explicitly rather than
 # left to CocoaPods' default, which is 13.0 and produces an error that names
 # the plugin rather than the Podfile.
-platform :ios, '14.0'
+platform :ios, '15.0'
 
 # CocoaPods analytics sends network stats synchronously affecting flutter build latency.
 ENV['COCOAPODS_DISABLE_STATS'] = 'true'
@@ -41,5 +41,17 @@ end
 post_install do |installer|
   installer.pods_project.targets.each do |target|
     flutter_additional_ios_build_settings(target)
+
+    # Force every pod up to the app's floor. A pod whose podspec still says
+    # 14.0 (or 12.0) drags Pods.xcodeproj below what Xcode 26 will build for a
+    # device, and the release build fails with a target-integrity error that
+    # names the Pods project rather than the pod. Simulator debug builds never
+    # take that path, which is why it stayed hidden. See DECISIONS.md D142.
+    target.build_configurations.each do |config|
+      current = config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'].to_f
+      if current < 15.0
+        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+      end
+    end
   end
 end

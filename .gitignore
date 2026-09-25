@@ -2,6 +2,7 @@
 *.env
 .env.*
 !.env.example
+!.env.staging.example
 **/google-services.json
 **/GoogleService-Info.plist
 **/firebase_options*.dart

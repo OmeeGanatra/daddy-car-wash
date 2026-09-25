@@ -1347,3 +1347,51 @@ the view's output shape and that is where it should be pinned; it fails against 
 Found by signing into the washer app and watching a skeleton never resolve, then reading Kong's log:
 the request was returning 200 with 4791 bytes every six seconds. The data was arriving the whole
 time.
+
+### D141 — The app icon is painted from the palette, not pasted in — 2026-09-25
+**Decision.** `DcwMark` in `dcw_ui` draws the icon with `dart:ui`; `tools/generate-icons.sh` writes
+all 46 files both apps ship — iOS asset catalogue, Android legacy and adaptive layers, launch
+images, SVG — and a test that runs on every verify fails if a committed icon stops matching what the
+mark paints.
+**Reason.** Both apps were still shipping the identical stock Flutter icon, so the two would have
+been indistinguishable on a phone that has both, which is every phone in the office and every
+TestFlight build. Drawing rather than importing a bitmap means the icon cannot drift from
+`DcwPalette`: a palette change that leaves the home screen on the old brand is exactly the class of
+"designed but never wired" this repo keeps finding, and there is no way to notice it by looking at
+an app that is already installed.
+
+The mark is a droplet with one glint. One silhouette and one cut, because the size it has to survive
+is 40 logical pixels, where a third element turns to mush. No car in it: at 40px a car is a smudge,
+and the name is sitting underneath the icon anyway. The first glint was a fat crescent that read as
+a bite taken out of the droplet — a highlight has to be thin enough that the eye reads light rather
+than a hole.
+
+Customer is cyan on navy, washer is the inversion. Same mark, so they are obviously one product;
+opposite colours, so nobody taps the wrong one.
+
+The generator is a test because rasterising a path needs a Flutter engine for `dart:ui` and
+`flutter test` is the only host that supplies one without booting a device. It is gated on
+`DCW_WRITE_ICONS` so `verify.sh` does not rewrite binaries on every run; the comparison next to it
+is not gated.
+
+### D142 — A TestFlight build is staging against a hosted backend — 2026-09-25
+**Decision.** `tools/testflight.sh <app>` builds `main_staging.dart` with the defines in
+`.env.staging`, stamps the build number from `git rev-list --count HEAD`, and uploads with an App
+Store Connect API key. It refuses to run if `DCW_SUPABASE_URL` contains `localhost` or `127.0.0.1`.
+**Reason.** The failure this exists to prevent is a build that installs, opens, and does nothing: the
+dev flavour points at a Supabase on the developer's own Mac, which no phone can reach. That produces
+an app that looks broken rather than misconfigured, and the person who finds out is a tester. A
+build refused on the ground beats a TestFlight build nobody can use.
+
+Build number from commit count rather than a counter in a file: App Store Connect rejects a build
+number it has seen before, a file in the repo is a merge conflict waiting to happen, and a commit
+count ties a TestFlight build back to a commit for free.
+
+An API key rather than an Apple ID and password, because a key is scoped, revocable, and does not
+stop to ask for a two-factor code halfway through a script. `signingStyle` stays automatic so the
+App Store provisioning profile is fetched at export time — a checked-in profile expires in a year
+and is a credential; a team id is neither.
+
+The iOS deployment target moved 14.0 → 15.0 in the same change. It had to: Xcode 26 refuses to build
+for a device below 15.0, so every release build failed. Debug simulator builds never touched that
+path, which is why it had gone unnoticed.

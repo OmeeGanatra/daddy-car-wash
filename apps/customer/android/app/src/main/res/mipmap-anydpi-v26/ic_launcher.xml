@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Adaptive icon, API 26+. The launcher masks these two layers to whatever
+     shape the device maker chose and parallaxes them against each other, so
+     the droplet sits at 62% of the layer to stay inside every mask. Generated
+     by tools/generate-icons.sh; see DECISIONS.md D141. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_launcher_background"/>
+    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+    <monochrome android:drawable="@mipmap/ic_launcher_foreground"/>
+</adaptive-icon>

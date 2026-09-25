@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  How xcodebuild turns the archive into the .ipa TestFlight accepts.
+
+  signingStyle is automatic, which means Xcode asks Apple for the App Store
+  provisioning profile at export time rather than this repo carrying one. A
+  checked-in profile expires in a year and is a credential; a team id is
+  neither. See DECISIONS.md D142.
+-->
+<plist version="1.0">
+<dict>
+    <key>method</key>
+    <string>app-store-connect</string>
+    <key>teamID</key>
+    <string>MTASJM27KG</string>
+    <key>signingStyle</key>
+    <string>automatic</string>
+    <key>uploadSymbols</key>
+    <true/>
+    <!-- Bitcode has been dead since Xcode 14; saying so explicitly stops a
+         deprecation warning turning into a failed export on a new toolchain. -->
+    <key>uploadBitcode</key>
+    <false/>
+    <key>destination</key>
+    <string>export</string>
+    <key>generateAppStoreInformation</key>
+    <true/>
+</dict>
+</plist>

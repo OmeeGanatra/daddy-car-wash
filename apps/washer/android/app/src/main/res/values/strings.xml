@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The launcher label. AndroidManifest.xml has always referenced
+     @string/app_name and this file did not exist, so an Android build failed
+     to resolve it. iOS carries the same two names in Info.plist. -->
+<resources>
+    <string name="app_name">Daddy Washer</string>
+</resources>
