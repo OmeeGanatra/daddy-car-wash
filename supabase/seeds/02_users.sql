@@ -118,13 +118,6 @@ select
   case when g % 2 = 0 then time '16:00' else time '20:00' end
 from generate_series(1, 10) g, generate_series(0, 6) dow;
 
--- Slots: three zones, seven days, eight windows a day.
-insert into slots (zone_id, slot_date, start_time, end_time, capacity, booked_count)
-select
-  z.id,
-  (current_date + d)::date,
-  (time '08:00' + (h || ' hours')::interval)::time,
-  (time '09:00' + (h || ' hours')::interval)::time,
-  4,
-  0
-from zones z, generate_series(0, 6) d, generate_series(0, 7) h;
+-- Slots are not seeded here any more. 01_catalog opens them with
+-- app.ensure_slots(), the same function the nightly job uses, so a seeded
+-- database and a hosted one get their windows the same way.

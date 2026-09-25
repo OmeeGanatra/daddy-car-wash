@@ -20,7 +20,8 @@ select set_eq(
     'dcw-dispatch-pending',
     'dcw-dispatch-push',
     'dcw-backfill-earnings',
-    'dcw-prune-rate-limits'
+    'dcw-prune-rate-limits',
+    'dcw-ensure-slots'
   ],
   'every scheduled job is registered, and no others');
 

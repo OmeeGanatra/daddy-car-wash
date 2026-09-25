@@ -115,3 +115,8 @@ insert into coupons (code, type, discount_paise, discount_bps, max_discount_pais
 
 -- MONSOON25 is expired; LAUNCH200 is fully redeemed by its single-use total.
 -- Both exist so the funnel's rejection paths have real data to hit.
+
+-- Two weeks of bookable windows in every zone above, opened by the function the
+-- nightly job runs (20260912120056). Without this a fresh database has zones and
+-- a catalogue and nothing anyone can book until its first midnight.
+select app.ensure_slots();
