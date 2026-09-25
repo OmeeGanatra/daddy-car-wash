@@ -7,6 +7,9 @@
  *   /storage/v1/object/job-photos/*
  *                job photographs, into Cloud Storage once Postgres approves
  *                them — where the storage client has always uploaded
+ *   /internal/push
+ *                Cloud Scheduler's knock, once a minute: sends what Postgres
+ *                has queued for push. Refused without the scheduler's secret
  *   /health      200 once PostgREST can answer. Not /healthz: Cloud Run
  *                reserves paths ending in z and answers them itself, so
  *                /healthz never reaches the container at all.
@@ -19,10 +22,12 @@
 
 import {
   type AuthConfig,
+  constantTimeEqual,
   firebaseSigningKeys,
   identify,
   internalToken,
 } from "./auth.ts";
+import { serviceAccountToken } from "./google.ts";
 import {
   BUCKET,
   cloudStoragePhotoStore,
@@ -30,6 +35,14 @@ import {
   storageError,
   uploadPhoto,
 } from "./photos.ts";
+import {
+  drain,
+  type DrainResult,
+  type Fcm,
+  fcmV1,
+  postgrestQueue,
+  type PushQueue,
+} from "./push_sender.ts";
 
 export interface HandlerOptions {
   auth: AuthConfig;
@@ -41,6 +54,8 @@ export interface HandlerOptions {
   ready: () => Promise<boolean>;
   /** Where job photographs go. Unset, uploads answer 503. */
   photos?: PhotoStore;
+  /** The push sender. Unset, /internal/push does not exist. */
+  push?: { secret: string; queue: PushQueue; fcm: Fcm };
 }
 
 const REST_PREFIX = "/rest/v1";
@@ -77,8 +92,37 @@ const DROP_RESPONSE_HEADERS = [
 ];
 
 export function createHandler(options: HandlerOptions) {
+  // One drain at a time per instance. A slow batch overlapping the next knock
+  // would otherwise send the same notification twice.
+  let draining: Promise<DrainResult> | null = null;
+
   return async (request: Request): Promise<Response> => {
     const url = new URL(request.url);
+
+    if (
+      options.push && request.method === "POST" &&
+      url.pathname === "/internal/push"
+    ) {
+      const presented = request.headers.get("x-scheduler-secret") ?? "";
+      if (!constantTimeEqual(presented, options.push.secret)) {
+        log("warn", "push.knock_refused", {});
+        return json(401, { code: "DCW401", message: "Not the scheduler." });
+      }
+      if (draining) return json(202, { busy: true });
+      const { queue, fcm } = options.push;
+      draining = drain(queue, fcm);
+      try {
+        return json(200, await draining);
+      } catch (error) {
+        log("error", "push.drain_failed", { detail: String(error) });
+        return json(502, {
+          code: "DCW502",
+          message: "The push queue could not be drained.",
+        });
+      } finally {
+        draining = null;
+      }
+    }
 
     if (url.pathname === "/health") {
       return (await options.ready())
@@ -332,6 +376,18 @@ async function main() {
     ready,
     photos: Deno.env.get("DCW_PHOTO_BUCKET")
       ? cloudStoragePhotoStore(Deno.env.get("DCW_PHOTO_BUCKET")!)
+      : undefined,
+    push: Deno.env.get("DCW_PUSH_SECRET")
+      ? {
+        // Trimmed: a secret stored with a trailing newline would otherwise
+        // match nothing an HTTP header can carry.
+        secret: Deno.env.get("DCW_PUSH_SECRET")!.trim(),
+        queue: postgrestQueue(
+          "http://127.0.0.1:3000",
+          () => internalToken({ kind: "service" }, secret)!,
+        ),
+        fcm: fcmV1(required("DCW_FIREBASE_PROJECT_ID"), serviceAccountToken()),
+      }
       : undefined,
   });
 

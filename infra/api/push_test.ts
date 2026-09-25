@@ -1,13 +1,13 @@
-import { assertEquals } from "jsr:@std/assert@1";
+import { assertEquals } from "@std/assert";
 import {
   androidPriority,
   apnsInterruption,
   buildMessage,
   copyFor,
   isDeadToken,
+  type Notification,
   render,
   renderLink,
-  type Notification,
   type Template,
 } from "./push.ts";
 
@@ -31,8 +31,14 @@ const notification: Notification = {
 };
 
 Deno.test("variables are substituted", () => {
-  assertEquals(render(template.title_en, notification.payload), "Ravi is on the way");
-  assertEquals(render(template.body_en, notification.payload), "About 12 minutes away.");
+  assertEquals(
+    render(template.title_en, notification.payload),
+    "Ravi is on the way",
+  );
+  assertEquals(
+    render(template.body_en, notification.payload),
+    "About 12 minutes away.",
+  );
 });
 
 Deno.test("a missing variable leaves no braces and no gap", () => {
@@ -151,7 +157,11 @@ Deno.test("placeholders are identical in both languages", () => {
   // The sender substitutes before it knows which language it is sending, so a
   // variable renamed in one would render as an empty gap in the other.
   const hindi = copyFor(
-    { ...template, title_hi: "{{washer_name}} रास्ते में हैं", body_hi: "{{eta_minutes}} मिनट" },
+    {
+      ...template,
+      title_hi: "{{washer_name}} रास्ते में हैं",
+      body_hi: "{{eta_minutes}} मिनट",
+    },
     "hi",
   );
   const names = (text: string) =>

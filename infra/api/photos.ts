@@ -9,6 +9,7 @@
  * same storage.objects policy that decided on Supabase (20260912120058).
  */
 
+import { type AccessToken, serviceAccountToken } from "./google.ts";
 import { firstFilePart } from "./multipart.ts";
 
 export interface PhotoStore {
@@ -145,33 +146,11 @@ export function storageError(
 
 /**
  * Cloud Storage, as the service account Cloud Run gives this container.
- *
- * The token comes from the metadata server and is kept until a minute before
- * it lapses, so an upload costs one request to Cloud Storage, not two.
  */
-export function cloudStoragePhotoStore(bucket: string): PhotoStore {
-  let cached: { token: string; expiresAt: number } | undefined;
-
-  async function accessToken(): Promise<string> {
-    if (cached && cached.expiresAt > Date.now() + 60_000) return cached.token;
-    const response = await fetch(
-      "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token",
-      { headers: { "Metadata-Flavor": "Google" } },
-    );
-    if (!response.ok) {
-      throw new Error(`Metadata server answered ${response.status}`);
-    }
-    const body = await response.json() as {
-      access_token: string;
-      expires_in: number;
-    };
-    cached = {
-      token: body.access_token,
-      expiresAt: Date.now() + body.expires_in * 1000,
-    };
-    return cached.token;
-  }
-
+export function cloudStoragePhotoStore(
+  bucket: string,
+  accessToken: AccessToken = serviceAccountToken(),
+): PhotoStore {
   return {
     async put(name, bytes, contentType) {
       const url = new URL(

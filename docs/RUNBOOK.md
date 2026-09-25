@@ -69,8 +69,10 @@ D041, D043, D079).
 
 ```bash
 supabase functions deploy razorpay-webhook create-payment-order confirm-payment \
-  send-push place-masked-call
+  place-masked-call
 ```
+
+`send-push` is gone from this list: push is sent by the API on Cloud Run (section 5).
 
 `confirm-payment` takes the checkout callback from the customer's app. It is a shortcut, not a
 source of truth — the webhook settles every booking whether or not it is ever called — so deploying
@@ -98,14 +100,24 @@ booking ids appear in the path.
 
 ### 5. Push
 
-Set the two config values through the console's configuration screen:
+Push runs on Google now (DECISIONS.md D151). `./tools/deploy-api.sh` does the server half: it
+lets the API's service account send through FCM, gives the API the scheduler's secret, and
+creates the `dcw-push` Cloud Scheduler job that knocks on `/internal/push` once a minute. The
+`push.function_url` config key and the pg_cron knock it fed are left over from Supabase and stay
+empty; `app.dispatch_push()` does nothing while they are.
 
-- `push.function_url` → `https://<ref>.supabase.co/functions/v1/send-push`
-- `push.scheduler_secret` → the same value as `SCHEDULER_SECRET`
+What only a person can do, once per Apple team:
 
-Until `push.function_url` is non-empty, `app.dispatch_push()` does nothing at all and logs
-nothing — deliberately, so a developer running the stack does not see a cron job fail every
-minute (D067).
+1. developer.apple.com → Certificates, IDs & Profiles → **Keys** → **+** → tick **Apple Push
+   Notifications service (APNs)** → Register → **Download** the `.p8`. Apple lets you download it
+   exactly once; note its **Key ID**.
+2. Firebase console → Project settings → **Cloud Messaging** → Apple app configuration → for each
+   of Daddy Car Wash and Daddy Washer, **APNs Authentication Key → Upload**: the `.p8`, its Key
+   ID, and team ID `MTASJM27KG`. One key serves both apps and both environments.
+
+Without step 2 FCM accepts every message and Apple delivers none of them. To see a push arrive,
+book something in the customer app with the washer app installed on a signed-in phone; the
+`push.batch` lines in the API's logs say what each knock sent.
 
 ### 6. Confirm the schedule
 

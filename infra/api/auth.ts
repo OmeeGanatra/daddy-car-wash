@@ -170,7 +170,7 @@ function bearer(header: string | null): string | null {
 }
 
 /** Equal-length comparison that takes the same time wherever they differ. */
-function constantTimeEqual(a: string, b: string): boolean {
+export function constantTimeEqual(a: string, b: string): boolean {
   const left = new TextEncoder().encode(a);
   const right = new TextEncoder().encode(b);
   if (left.length !== right.length) return false;
