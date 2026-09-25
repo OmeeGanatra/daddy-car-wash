@@ -4,6 +4,9 @@
  *
  *   /rest/v1/*   PostgREST, exactly where supabase_flutter looks for it, so
  *                the ninety `.from()` and `.rpc()` call sites stay as they are
+ *   /storage/v1/object/job-photos/*
+ *                job photographs, into Cloud Storage once Postgres approves
+ *                them — where the storage client has always uploaded
  *   /health      200 once PostgREST can answer. Not /healthz: Cloud Run
  *                reserves paths ending in z and answers them itself, so
  *                /healthz never reaches the container at all.
@@ -20,6 +23,13 @@ import {
   identify,
   internalToken,
 } from "./auth.ts";
+import {
+  BUCKET,
+  cloudStoragePhotoStore,
+  type PhotoStore,
+  storageError,
+  uploadPhoto,
+} from "./photos.ts";
 
 export interface HandlerOptions {
   auth: AuthConfig;
@@ -29,9 +39,12 @@ export interface HandlerOptions {
   secret: Uint8Array;
   /** Whether PostgREST is ready, for /health. */
   ready: () => Promise<boolean>;
+  /** Where job photographs go. Unset, uploads answer 503. */
+  photos?: PhotoStore;
 }
 
 const REST_PREFIX = "/rest/v1";
+const OBJECT_PREFIX = "/storage/v1/object/";
 
 // Hop-by-hop headers describe one connection, not the request, and must not be
 // forwarded. The rest are ours to set: the caller's Authorization is replaced,
@@ -77,6 +90,10 @@ export function createHandler(options: HandlerOptions) {
       url.pathname === REST_PREFIX || url.pathname.startsWith(`${REST_PREFIX}/`)
     ) {
       return rest(request, url, options);
+    }
+
+    if (request.method === "POST" && url.pathname.startsWith(OBJECT_PREFIX)) {
+      return storage(request, url, options);
     }
 
     return json(404, {
@@ -160,6 +177,43 @@ async function rest(
     statusText: upstream.statusText,
     headers: responseHeaders,
   });
+}
+
+async function storage(
+  request: Request,
+  url: URL,
+  options: HandlerOptions,
+): Promise<Response> {
+  const [bucket, ...rest] = decodeURIComponent(
+    url.pathname.slice(OBJECT_PREFIX.length),
+  ).split("/");
+  if (bucket !== BUCKET) {
+    return storageError(404, "Bucket not found", "Bucket not found");
+  }
+
+  const caller = await identify(
+    request.headers.get("authorization"),
+    options.auth,
+  );
+  if (caller.kind === "rejected") {
+    log("warn", "auth.rejected", { reason: caller.reason, path: url.pathname });
+    return storageError(401, "Unauthorized", `JWT ${caller.reason}`);
+  }
+  if (caller.kind === "unavailable") {
+    return storageError(503, "Unavailable", "Sign-in could not be checked.");
+  }
+
+  const token = internalToken(caller, options.secret);
+  try {
+    return await uploadPhoto(request, rest.join("/"), {
+      token: token ? await token : null,
+      upstream: options.upstream,
+      store: options.photos,
+    });
+  } catch (error) {
+    log("error", "photos.upload_failed", { detail: String(error) });
+    return storageError(502, "Internal", "The photograph could not be stored.");
+  }
 }
 
 function json(
@@ -276,6 +330,9 @@ async function main() {
     upstream: "http://127.0.0.1:3000",
     secret,
     ready,
+    photos: Deno.env.get("DCW_PHOTO_BUCKET")
+      ? cloudStoragePhotoStore(Deno.env.get("DCW_PHOTO_BUCKET")!)
+      : undefined,
   });
 
   Deno.serve({

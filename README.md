@@ -205,7 +205,8 @@ behind a gateway that verifies every Firebase sign-in (DECISIONS.md D144).
 
 It builds on Cloud Build, deploys a new revision and checks it answers. It is
 safe to rerun; the first run also creates the image repository and the API's own
-service account, which can reach the database and read one secret, nothing else.
+service account, which can reach the database, read one secret, and create —
+never replace — job photographs in the Firebase Storage bucket.
 
 **On TestFlight.** Needs three things this repo cannot create for you:
 

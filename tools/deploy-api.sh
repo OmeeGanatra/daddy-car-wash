@@ -20,6 +20,8 @@ INSTANCE="$PROJECT:$REGION:dcw-db"
 SERVICE=dcw-api
 REPO=dcw
 ACCOUNT="dcw-api@$PROJECT.iam.gserviceaccount.com"
+# Firebase's default bucket, where job photographs are kept.
+PHOTO_BUCKET="$PROJECT.firebasestorage.app"
 
 # The commit, marked dirty when infra/api has anything uncommitted — new files
 # included, which `git diff` would not see — so a running revision can always
@@ -36,8 +38,8 @@ gcloud artifacts repositories describe "$REPO" --location="$REGION" >/dev/null 2
     --location="$REGION" --description="Daddy Car Wash container images"
 
 # Its own account rather than the project's default one, which can do nearly
-# anything in the project. This one can reach the database and read one
-# secret, and nothing else.
+# anything in the project. This one can reach the database, read one secret,
+# and create — not read, replace or delete — objects in the photo bucket.
 step "Service account"
 gcloud iam service-accounts describe "$ACCOUNT" >/dev/null 2>&1 ||
   gcloud iam service-accounts create dcw-api --display-name="Daddy Car Wash API"
@@ -45,7 +47,9 @@ gcloud projects add-iam-policy-binding "$PROJECT" --condition=None \
   --member="serviceAccount:$ACCOUNT" --role=roles/cloudsql.client >/dev/null
 gcloud secrets add-iam-policy-binding dcw-db-authenticator-password \
   --member="serviceAccount:$ACCOUNT" --role=roles/secretmanager.secretAccessor >/dev/null
-echo "$ACCOUNT: cloudsql.client, and read access to dcw-db-authenticator-password"
+gcloud storage buckets add-iam-policy-binding "gs://$PHOTO_BUCKET" \
+  --member="serviceAccount:$ACCOUNT" --role=roles/storage.objectCreator >/dev/null
+echo "$ACCOUNT: cloudsql.client, dcw-db-authenticator-password, create in gs://$PHOTO_BUCKET"
 
 step "Building $IMAGE"
 gcloud builds submit infra/api --tag="$IMAGE"
@@ -60,7 +64,7 @@ gcloud run deploy "$SERVICE" \
   --region="$REGION" \
   --service-account="$ACCOUNT" \
   --add-cloudsql-instances="$INSTANCE" \
-  --set-env-vars="PGRST_DB_URI=postgres://authenticator@/postgres?host=/cloudsql/$INSTANCE,DCW_FIREBASE_PROJECT_ID=$PROJECT" \
+  --set-env-vars="PGRST_DB_URI=postgres://authenticator@/postgres?host=/cloudsql/$INSTANCE,DCW_FIREBASE_PROJECT_ID=$PROJECT,DCW_PHOTO_BUCKET=$PHOTO_BUCKET" \
   --set-secrets="PGPASSWORD=dcw-db-authenticator-password:latest" \
   --allow-unauthenticated \
   --min-instances=0 --max-instances=4 \

@@ -1538,3 +1538,21 @@ already had both, and every test inserted them as the owner with the id spelled 
 bug again — a path only a brand-new person takes, never exercised — and it was found the same way,
 by the first real phone number. `27_owner_defaults_test` inserts exactly the columns the
 repositories send, as the signed-in customer, which is the test that would have caught it.
+
+### D149 — Job photographs go through the API into Cloud Storage — 2026-09-25
+**Decision.** The gateway answers `POST /storage/v1/object/job-photos/<path>`, the request the
+washer app's storage client has always made, and stores the file in the Firebase Storage bucket
+under its own service account, which may create objects there and do nothing else. Before any
+bytes move it calls `authorize_photo_upload(path)` as the washer: a SECURITY INVOKER insert into
+`storage.objects`, so 20260912120032's policy decides exactly as it did on Supabase — the
+assigned washer, into their own booking's folder, only while the job is under way. Objects are
+created with `ifGenerationMatch=0`, so evidence is never replaced.
+**Reason.** A washer cannot start a job without four "before" photographs, and those uploaded to
+Supabase Storage, which the hosted API does not serve — so on the new host no job could start.
+Serving the same request kept the app unchanged, as `/rest/v1` did for PostgREST. Uploading
+straight from the app with Firebase's SDK would have needed Storage rules that can see which
+washer is assigned to which booking, and they cannot: that answer lives in Postgres. Asking
+Postgres as the washer keeps the rule in one place, and `29_photo_upload_approval_test` exercises
+it — the first test to, since on Supabase the upload itself did. Dart's multipart request names
+its file part `""`, which Deno's form parser drops without a word, so the gateway reads the one
+file part itself.
