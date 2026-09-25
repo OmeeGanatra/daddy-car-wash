@@ -1,8 +1,11 @@
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/src/auth/auth_service.dart';
 import 'package:dcw_data/src/auth/firebase_auth_service.dart';
+import 'package:dcw_data/src/push/firebase_push_service.dart';
+import 'package:dcw_data/src/push/push_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 
 /// Each app's registration in the DCWash Firebase project.
@@ -39,12 +42,12 @@ enum DcwFirebaseApp {
 /// SDK is a dependency of this package alone, so no screen can reach past a
 /// repository to it.
 abstract final class DcwFirebase {
-  /// Initialises Firebase for [app] and returns its phone sign-in.
+  /// Initialises Firebase for [app] and returns its sign-in and push.
   ///
   /// Throws [SignInUnavailable] naming the problem when the build cannot sign
   /// in, so the app can say so on its first screen instead of failing on the
   /// first code a user asks for.
-  static Future<AuthService> authService(
+  static Future<DcwFirebaseServices> start(
     DcwConfig config,
     DcwFirebaseApp app,
   ) async {
@@ -75,8 +78,19 @@ abstract final class DcwFirebase {
     } on FirebaseException catch (error) {
       throw SignInUnavailable('Firebase would not start: ${error.message}');
     }
-    return FirebaseAuthService(FirebaseAuth.instanceFor(app: firebase));
+    return DcwFirebaseServices(
+      auth: FirebaseAuthService(FirebaseAuth.instanceFor(app: firebase)),
+      push: FirebasePushService(FirebaseMessaging.instance),
+    );
   }
+}
+
+/// What Firebase gives a build: phone sign-in and push.
+class DcwFirebaseServices {
+  const DcwFirebaseServices({required this.auth, required this.push});
+
+  final AuthService auth;
+  final PushService push;
 }
 
 /// This build cannot sign anyone in, and [message] says why.

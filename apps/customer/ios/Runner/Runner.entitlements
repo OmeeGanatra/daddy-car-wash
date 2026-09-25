@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Push, through APNs, which FCM delivers over. "development" here; an
+	     App Store or TestFlight export rewrites it to "production" itself, so
+	     this file does not change between the two. See DECISIONS.md D151. -->
+	<key>aps-environment</key>
+	<string>development</string>
+</dict>
+</plist>

@@ -52,8 +52,9 @@ Future<void> _run(DcwFlavor flavor) async {
   // checks it, and row-level security resolves who they are from its `sub`.
   // Firebase and the dev provider plug into the same callback.
   final AuthService authService;
+  final PushService? pushService;
   try {
-    authService = await _authServiceFor(config);
+    (auth: authService, push: pushService) = await _servicesFor(config);
   } on SignInUnavailable catch (error) {
     // A build that cannot sign anyone in says so, and why, on its first
     // screen, rather than on the first code somebody asks for.
@@ -82,6 +83,10 @@ Future<void> _run(DcwFlavor flavor) async {
         ),
         supabaseClientProvider.overrideWithValue(client),
         authServiceProvider.overrideWithValue(authService),
+        // Dev keeps the default, which does nothing: there is no Firebase
+        // project behind a local stack to push through.
+        if (pushService != null)
+          pushServiceProvider.overrideWithValue(pushService),
         // Which app this is, so a device token is filed against the right
         // one. Both apps ship the same package; a token under the wrong
         // name sends a customer their washer's notifications.
@@ -129,20 +134,26 @@ class _MisconfiguredApp extends StatelessWidget {
   }
 }
 
-/// Which authentication provider a build uses.
+/// Which sign-in and push a build uses.
 ///
 /// Dev signs in as a seeded profile, so the whole app is exercisable against a
 /// real local database without a phone; without a token the client is `anon`,
-/// RLS hides everything, and every screen renders its empty state. Every other
-/// build signs in with a real phone number through Firebase. See DECISIONS.md
-/// D144.
-Future<AuthService> _authServiceFor(DcwConfig config) async {
+/// RLS hides everything, and every screen renders its empty state. It has no
+/// push. Every other build signs in with a real phone number and receives push
+/// through Firebase. See DECISIONS.md D144 and D151.
+Future<({AuthService auth, PushService? push})> _servicesFor(
+  DcwConfig config,
+) async {
   if (config.flavor == DcwFlavor.dev) {
-    return LocalDevAuthService(
-      flavor: config.flavor,
-      firebaseUid: 'fb_seed_washer_0000000001',
-      phone: '+919876420001',
+    return (
+      auth: LocalDevAuthService(
+        flavor: config.flavor,
+        firebaseUid: 'fb_seed_washer_0000000001',
+        phone: '+919876420001',
+      ),
+      push: null,
     );
   }
-  return DcwFirebase.authService(config, DcwFirebaseApp.washer);
+  final firebase = await DcwFirebase.start(config, DcwFirebaseApp.washer);
+  return (auth: firebase.auth, push: firebase.push);
 }

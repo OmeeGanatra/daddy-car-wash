@@ -1571,3 +1571,27 @@ console can move a ring or a fee later. The rectangles were development fixtures
 itself unserved, and South Bombay's 1.5x surge was never a pricing decision. The city outline is
 hand-drawn — generous at the coast, careful on the land borders — and covers 596 km² against
 Greater Mumbai's roughly 603; it can be sharpened when a real boundary matters.
+
+### D151 — Push is sent by the API, knocked by Cloud Scheduler — 2026-09-26
+**Decision.** The `send-push` Edge Function is ported into the API gateway as `POST /internal/push`.
+Cloud Scheduler's `dcw-push` job calls it every minute with a secret from Secret Manager; it reads
+the queued `notifications` through PostgREST as service_role, renders each in the device's
+language, sends through FCM's v1 API, settles each row and retires dead tokens — the same rules the
+function had, and the same tests, moved with it. It authenticates to FCM with the API's own service
+account through the metadata server, so there is no Firebase key anywhere. The apps implement the
+existing `PushService` with Firebase Messaging in every build but dev, and carry the push
+entitlement and the remote-notification background mode.
+**Reason.** On Supabase, pg_cron woke the function with pg_net every minute; Cloud SQL has no pg_net
+and nothing hosts Edge Functions any more, so nothing sent anything. Cloud Scheduler is the knock
+the original design already described (D067), and the API already holds the one credential that
+matters — its service account — so putting the sender beside it adds a route rather than a
+service. One drain runs at a time per instance, so a slow batch overlapping the next knock cannot
+send a notification twice.
+
+Two things this does not fix. An offer lapses in 45 seconds and the knock comes once a minute, so a
+washer whose app is in the background can be told about an offer after it has gone — as was true
+on Supabase; the washer app polls while it is open. Sending within seconds needs something always
+listening, a minimum-instance Cloud Run service on `LISTEN`, which costs money whether or not a
+job comes in, and is a decision for when there are washers to wait on. And iPhones receive nothing
+until an APNs key is uploaded to Firebase, which only the Apple account holder can do
+(docs/RUNBOOK.md, section 5).

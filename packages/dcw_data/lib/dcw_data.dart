@@ -23,6 +23,7 @@ export 'src/models/washer_job.dart';
 export 'src/models/washer_profile.dart';
 export 'src/outbox/outbox.dart';
 export 'src/providers/providers.dart';
+export 'src/push/firebase_push_service.dart';
 export 'src/push/notification_repository.dart';
 export 'src/push/push_controller.dart';
 export 'src/push/push_service.dart';
