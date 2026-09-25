@@ -22,6 +22,21 @@
 	<string>$(FLUTTER_BUILD_NAME)</string>
 	<key>CFBundleSignature</key>
 	<string>????</string>
+	<!-- Firebase phone sign-in. Until APNs is set up it proves a request comes
+	     from this app with a short reCAPTCHA page, which returns here through
+	     this scheme: the app's Firebase id, encoded. Without it that page has
+	     nowhere to go back to and sign-in stops dead. See DECISIONS.md D144. -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>app-1-297852058971-ios-e0a02c8d1060d8c7c0ae7e</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>

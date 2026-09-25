@@ -4,9 +4,9 @@
 #   ./tools/testflight.sh customer
 #   ./tools/testflight.sh washer
 #
-# Reads .env.staging for the four dart-defines the app needs — a TestFlight
-# build runs on a phone that is not this Mac, so DCW_SUPABASE_URL has to be a
-# hosted project rather than 127.0.0.1. That file is gitignored beside
+# Reads .env.staging for the dart-defines the app needs — a TestFlight build
+# runs on a phone that is not this Mac, so DCW_SUPABASE_URL has to be the API
+# on Cloud Run rather than 127.0.0.1. That file is gitignored beside
 # .env.local.
 #
 # Uploads with an App Store Connect API key (.p8) rather than an Apple ID and
@@ -39,7 +39,7 @@ done < .env.staging
 # shellcheck disable=SC1091
 set -a; source .env.staging; set +a
 
-for required in DCW_SUPABASE_URL DCW_SUPABASE_PUBLISHABLE_KEY DCW_FIREBASE_PROJECT_ID; do
+for required in DCW_SUPABASE_URL DCW_SUPABASE_PUBLISHABLE_KEY DCW_FIREBASE_PROJECT_ID DCW_FIREBASE_IOS_API_KEY; do
   [[ -n "${!required:-}" ]] || fail "$required is not set in .env.staging."
 done
 
@@ -47,7 +47,7 @@ done
 # nothing: a hosted-looking config still pointing at this machine.
 case "$DCW_SUPABASE_URL" in
   *127.0.0.1*|*localhost*)
-    fail "DCW_SUPABASE_URL points at this Mac. A phone cannot reach it — use a hosted Supabase project."
+    fail "DCW_SUPABASE_URL points at this Mac. A phone cannot reach it — use the API on Cloud Run (tools/deploy-api.sh prints its URL)."
     ;;
 esac
 

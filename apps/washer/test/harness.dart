@@ -79,6 +79,8 @@ class TestDeps {
     // exercise, and a real map needs platform channels a widget test has not
     // got. The map's own behaviour is tested through its builder seam.
     mapboxPublicToken: '',
+    // Dev builds sign in as a seeded profile and never start Firebase.
+    firebaseIosApiKey: '',
   );
 
   List<Override> get overrides => [

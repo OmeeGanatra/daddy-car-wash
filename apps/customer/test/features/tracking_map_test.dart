@@ -157,6 +157,7 @@ void main() {
               supabasePublishableKey: 'test',
               firebaseProjectId: 'test',
               mapboxPublicToken: token,
+              firebaseIosApiKey: '',
             ),
           ),
         ],

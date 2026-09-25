@@ -48,6 +48,7 @@ class DcwConfig {
     required this.supabasePublishableKey,
     required this.firebaseProjectId,
     required this.mapboxPublicToken,
+    required this.firebaseIosApiKey,
   });
 
   /// Reads the compile-time environment.
@@ -59,12 +60,26 @@ class DcwConfig {
     ),
     firebaseProjectId: const String.fromEnvironment('DCW_FIREBASE_PROJECT_ID'),
     mapboxPublicToken: const String.fromEnvironment('DCW_MAPBOX_PUBLIC_TOKEN'),
+    firebaseIosApiKey: const String.fromEnvironment('DCW_FIREBASE_IOS_API_KEY'),
   );
 
   final DcwFlavor flavor;
   final String supabaseUrl;
   final String supabasePublishableKey;
   final String firebaseProjectId;
+
+  /// The Firebase API key the iPhone apps use, `AIza…`.
+  ///
+  /// Public in the same way as the Supabase publishable key: it names the
+  /// project rather than unlocking it, and every Firebase app carries its own.
+  /// What stands between it and the data is the API gateway, which accepts
+  /// only tokens Google signed for this project, and row-level security behind
+  /// that. Unused by dev builds, which sign in against the local stack.
+  final String firebaseIosApiKey;
+
+  /// Whether this build signs in through Firebase rather than as a seeded
+  /// local profile.
+  bool get usesFirebase => flavor != DcwFlavor.dev;
 
   /// Mapbox public access token, `pk.…`.
   ///
@@ -87,7 +102,8 @@ class DcwConfig {
   bool get isComplete =>
       supabaseUrl.isNotEmpty &&
       supabasePublishableKey.isNotEmpty &&
-      firebaseProjectId.isNotEmpty;
+      firebaseProjectId.isNotEmpty &&
+      (!usesFirebase || firebaseIosApiKey.isNotEmpty);
 
   /// Deliberately not part of [isComplete]: an app with no map token is a
   /// working app with a simpler tracking screen, not a broken one.
@@ -95,5 +111,6 @@ class DcwConfig {
     if (supabaseUrl.isEmpty) 'DCW_SUPABASE_URL',
     if (supabasePublishableKey.isEmpty) 'DCW_SUPABASE_PUBLISHABLE_KEY',
     if (firebaseProjectId.isEmpty) 'DCW_FIREBASE_PROJECT_ID',
+    if (usesFirebase && firebaseIosApiKey.isEmpty) 'DCW_FIREBASE_IOS_API_KEY',
   ];
 }

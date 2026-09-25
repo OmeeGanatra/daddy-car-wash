@@ -38,6 +38,7 @@ Future<void> _run(DcwFlavor flavor) async {
     ),
     firebaseProjectId: const String.fromEnvironment('DCW_FIREBASE_PROJECT_ID'),
     mapboxPublicToken: const String.fromEnvironment('DCW_MAPBOX_PUBLIC_TOKEN'),
+    firebaseIosApiKey: const String.fromEnvironment('DCW_FIREBASE_IOS_API_KEY'),
   );
 
   // Errors inside the framework and errors escaping our own async work reach
@@ -53,11 +54,19 @@ Future<void> _run(DcwFlavor flavor) async {
     return;
   }
 
-  // The auth service is created first because the Supabase client needs its
-  // token callback: Postgres validates the JWT and resolves RLS from its
-  // `sub`. Firebase plugs into the same callback, so none of this wiring
-  // changes when the real provider replaces the dev one.
-  final authService = _authServiceFor(config);
+  // The auth service is created first because the backend client needs its
+  // token callback: every request carries the caller's token, the API gateway
+  // checks it, and row-level security resolves who they are from its `sub`.
+  // Firebase and the dev provider plug into the same callback.
+  final AuthService authService;
+  try {
+    authService = await _authServiceFor(config);
+  } on SignInUnavailable catch (error) {
+    // A build that cannot sign anyone in says so, and why, on its first
+    // screen, rather than on the first code somebody asks for.
+    runApp(_MisconfiguredApp(config: config, problem: error.message));
+    return;
+  }
   final preferences = await _preferences();
   final client = await DcwBackend.initialize(
     config,
@@ -111,11 +120,13 @@ Future<SharedPreferences?> _preferences() async {
   }
 }
 
-/// Shown when a --dart-define is missing, naming which one.
+/// Shown when a --dart-define is missing, naming which one, or when sign-in
+/// cannot start, saying why.
 class _MisconfiguredApp extends StatelessWidget {
-  const _MisconfiguredApp({required this.config});
+  const _MisconfiguredApp({required this.config, this.problem});
 
   final DcwConfig config;
+  final String? problem;
 
   @override
   Widget build(BuildContext context) {
@@ -126,7 +137,7 @@ class _MisconfiguredApp extends StatelessWidget {
             padding: const EdgeInsets.all(32),
             child: Text(
               'Build is not configured.\n\n'
-              'Missing: ${config.missingKeys.join(', ')}\n\n'
+              '${problem ?? 'Missing: ${config.missingKeys.join(', ')}'}\n\n'
               'See the README for the full run command.',
               textAlign: TextAlign.center,
             ),
@@ -139,12 +150,12 @@ class _MisconfiguredApp extends StatelessWidget {
 
 /// Which authentication provider a build uses.
 ///
-/// Dev signs in as a seeded profile so the whole app is exercisable against a
-/// real local database; without a token the client is `anon`, RLS hides
-/// everything, and every screen renders its empty state. Staging and prod get
-/// the fake until the Firebase console is initialised (D041), and the real
-/// provider after that — a one-line change here.
-AuthService _authServiceFor(DcwConfig config) {
+/// Dev signs in as a seeded profile, so the whole app is exercisable against a
+/// real local database without a phone; without a token the client is `anon`,
+/// RLS hides everything, and every screen renders its empty state. Every other
+/// build signs in with a real phone number through Firebase. See DECISIONS.md
+/// D144.
+Future<AuthService> _authServiceFor(DcwConfig config) async {
   if (config.flavor == DcwFlavor.dev) {
     return LocalDevAuthService(
       flavor: config.flavor,
@@ -152,5 +163,5 @@ AuthService _authServiceFor(DcwConfig config) {
       phone: '+919876510001',
     );
   }
-  return FakeAuthService();
+  return DcwFirebase.authService(config, DcwFirebaseApp.customer);
 }

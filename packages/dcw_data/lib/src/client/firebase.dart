@@ -1,0 +1,93 @@
+import 'package:dcw_core/dcw_core.dart';
+import 'package:dcw_data/src/auth/auth_service.dart';
+import 'package:dcw_data/src/auth/firebase_auth_service.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
+
+/// Each app's registration in the DCWash Firebase project.
+///
+/// Identifiers, not credentials: they say which app is asking, and Firebase
+/// checks them against the bundle id the request comes from. The one value
+/// that looks like a key, the API key, arrives through the environment like
+/// every other public key the apps carry (D019), which also keeps it out of git
+/// where a secret scanner would flag it.
+enum DcwFirebaseApp {
+  customer(
+    iosAppId: '1:297852058971:ios:e0a02c8d1060d8c7c0ae7e',
+    iosBundleId: 'com.daddycarwash.customer',
+  ),
+  washer(
+    iosAppId: '1:297852058971:ios:a00791e605c612cfc0ae7e',
+    iosBundleId: 'com.daddycarwash.washer',
+  );
+
+  const DcwFirebaseApp({required this.iosAppId, required this.iosBundleId});
+
+  final String iosAppId;
+  final String iosBundleId;
+
+  /// The project both registrations belong to.
+  static const projectId = 'dcwash-4013f';
+  static const messagingSenderId = '297852058971';
+  static const storageBucket = 'dcwash-4013f.firebasestorage.app';
+}
+
+/// Brings Firebase up for one app.
+///
+/// Here rather than in the apps for the reason `DcwBackend` is: the Firebase
+/// SDK is a dependency of this package alone, so no screen can reach past a
+/// repository to it.
+abstract final class DcwFirebase {
+  /// Initialises Firebase for [app] and returns its phone sign-in.
+  ///
+  /// Throws [SignInUnavailable] naming the problem when the build cannot sign
+  /// in, so the app can say so on its first screen instead of failing on the
+  /// first code a user asks for.
+  static Future<AuthService> authService(
+    DcwConfig config,
+    DcwFirebaseApp app,
+  ) async {
+    if (config.firebaseProjectId != DcwFirebaseApp.projectId) {
+      throw SignInUnavailable(
+        'DCW_FIREBASE_PROJECT_ID is "${config.firebaseProjectId}", but the '
+        'apps are registered in ${DcwFirebaseApp.projectId}.',
+      );
+    }
+    if (defaultTargetPlatform != TargetPlatform.iOS) {
+      throw const SignInUnavailable(
+        'Only the iPhone apps are registered in Firebase so far. Add the '
+        'Android apps in the Firebase console first.',
+      );
+    }
+    final FirebaseApp firebase;
+    try {
+      firebase = await Firebase.initializeApp(
+        options: FirebaseOptions(
+          apiKey: config.firebaseIosApiKey,
+          appId: app.iosAppId,
+          messagingSenderId: DcwFirebaseApp.messagingSenderId,
+          projectId: DcwFirebaseApp.projectId,
+          storageBucket: DcwFirebaseApp.storageBucket,
+          iosBundleId: app.iosBundleId,
+        ),
+      );
+    } on FirebaseException catch (error) {
+      throw SignInUnavailable('Firebase would not start: ${error.message}');
+    }
+    return FirebaseAuthService(FirebaseAuth.instanceFor(app: firebase));
+  }
+}
+
+/// This build cannot sign anyone in, and [message] says why.
+///
+/// A configuration problem rather than a user's: the wrong project, a platform
+/// not yet registered, a key Firebase refuses. Shown on the app's first screen.
+class SignInUnavailable implements Exception {
+  const SignInUnavailable(this.message);
+
+  final String message;
+
+  @override
+  String toString() => 'SignInUnavailable: $message';
+}
