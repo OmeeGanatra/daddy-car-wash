@@ -229,6 +229,16 @@ Then fill in `.env.staging` from `.env.staging.example` and:
 ./tools/testflight.sh customer
 ```
 
+Or, without an API key, upload from Xcode under the Apple ID it is signed in
+with: `--xcode` builds the same archive and opens it in the Organizer, where
+**Distribute App → App Store Connect → Upload** finishes the job. Each app needs
+its record in App Store Connect first (My Apps → + → New App, with bundle ID
+`com.daddycarwash.customer` or `com.daddycarwash.washer`).
+
+```bash
+./tools/testflight.sh customer --xcode
+```
+
 It stamps the build number from the commit count, validates the archive before
 uploading, and refuses a config pointing at this machine. Apple takes 5–15
 minutes to process. See DECISIONS.md D142.

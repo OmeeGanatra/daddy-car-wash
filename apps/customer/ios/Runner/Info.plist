@@ -37,6 +37,19 @@
 			</array>
 		</dict>
 	</array>
+	<!-- What iOS shows when it asks. Without these it does not ask: it ends the
+	     app the moment location is requested, and App Store Connect refuses the
+	     upload. The customer app only ever asks while-in-use, but geolocator
+	     links the "always" call too, so Apple's check wants both strings. -->
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Daddy Car Wash uses your location to put the pin where your car is parked, so your washer comes to the right spot.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Daddy Car Wash only uses your location while you choose where your car is parked. It never tracks you in the background.</string>
+	<!-- HTTPS through the platform is the only encryption either app uses,
+	     which is exempt; saying so here stops every build from waiting on the
+	     export-compliance question in App Store Connect. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>

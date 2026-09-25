@@ -37,6 +37,24 @@
 			</array>
 		</dict>
 	</array>
+	<!-- What iOS shows when it asks. Without these it does not ask: it ends the
+	     app the moment the camera or location is requested, and App Store
+	     Connect refuses the upload. geolocator links the "always" call and
+	     image_picker the photo library, so Apple's check wants those strings
+	     even though this app asks for neither. -->
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>While you are on a job, Daddy Washer shares your location so the customer can see you coming, and checks that you have reached their address.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Daddy Washer uses your location only while you are on a job, to show the customer you are on the way and to confirm you have arrived.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Daddy Washer takes photos of the car before and after each wash. They are the record of the job if anything is ever disputed.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Job photos must be taken at the car with the camera, so Daddy Washer does not use your photo library.</string>
+	<!-- HTTPS through the platform is the only encryption either app uses,
+	     which is exempt; saying so here stops every build from waiting on the
+	     export-compliance question in App Store Connect. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>

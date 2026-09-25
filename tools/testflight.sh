@@ -1,8 +1,14 @@
 #!/usr/bin/env bash
 # Build, sign and upload one app to TestFlight.
 #
-#   ./tools/testflight.sh customer
-#   ./tools/testflight.sh washer
+#   ./tools/testflight.sh customer            build and upload with an API key
+#   ./tools/testflight.sh washer --xcode      build, then upload from Xcode
+#
+# --xcode stops once the archive is built and opens it in Xcode's Organizer,
+# where Distribute App uploads it under the Apple ID Xcode is signed in with.
+# No API key needed, and Xcode makes the distribution certificate itself the
+# first time. Everything that decides what the build is — the staging entry
+# point, .env.staging, the build number — is the same either way.
 #
 # Reads .env.staging for the dart-defines the app needs — a TestFlight build
 # runs on a phone that is not this Mac, so DCW_SUPABASE_URL has to be the API
@@ -18,8 +24,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 APP="${1:-}"
-if [[ "$APP" != "customer" && "$APP" != "washer" ]]; then
-  echo "usage: $0 customer|washer" >&2
+MODE="${2:-}"
+if [[ "$APP" != "customer" && "$APP" != "washer" ]] ||
+  [[ -n "$MODE" && "$MODE" != "--xcode" ]]; then
+  echo "usage: $0 customer|washer [--xcode]" >&2
   exit 64
 fi
 
@@ -68,6 +76,7 @@ fi
 # ---- build ------------------------------------------------------------------
 
 step "Building"
+BUILT=0
 (
   cd "apps/$APP"
   flutter build ipa \
@@ -77,7 +86,21 @@ step "Building"
     --build-number="$BUILD_NUMBER" \
     "${DEFINES[@]}" \
     --export-options-plist=ios/ExportOptions.plist
-)
+) || BUILT=$?
+
+ARCHIVE="apps/$APP/build/ios/archive/Runner.xcarchive"
+if [[ "$MODE" == "--xcode" ]]; then
+  # The export after the archive needs a distribution certificate, which
+  # Xcode creates during Distribute App if there is none yet. So a failed
+  # export is expected here; a missing archive is not.
+  [[ -d "$ARCHIVE" ]] || fail "No archive was produced. The build output above says why."
+  step "Opening $APP $VERSION ($BUILD_NUMBER) in Xcode's Organizer"
+  open "$ARCHIVE"
+  printf 'Distribute App → App Store Connect → Upload. It appears in TestFlight\n'
+  printf 'once Apple has processed it, usually 5–15 minutes.\n'
+  exit 0
+fi
+[[ "$BUILT" -eq 0 ]] || fail "The build failed. The output above says why."
 
 IPA="$(find "apps/$APP/build/ios/ipa" -name '*.ipa' -print -quit)"
 [[ -n "$IPA" ]] || fail "No .ipa was produced. The archive step above says why."
