@@ -10,7 +10,6 @@ set -euo pipefail
 DB_URL="${DB_URL:-postgresql://postgres:postgres@127.0.0.1:54322/postgres}"
 ATTEMPTS="${ATTEMPTS:-50}"
 WORKDIR="$(mktemp -d)"
-trap 'rm -rf "$WORKDIR"' EXIT
 
 # Prefer a host psql; fall back to the Supabase container so this runs on a
 # developer Mac without libpq installed. Each invocation is its own connection
@@ -35,6 +34,29 @@ else
 fi
 
 psql_q() { "${PSQL[@]}" -v ON_ERROR_STOP=1 -qtA "$@"; }
+
+# Everything the race creates, removed again whether it passes, fails or is
+# interrupted. It used to delete only the bookings, which left a "Race Zone"
+# over Bandra in whatever database it ran against — and from then on
+# 06_views_test found that zone instead of its own, and a point in Bandra
+# resolved to a zone nobody had drawn.
+cleanup() {
+  psql_q >/dev/null <<'SQL' || true
+begin;
+delete from bookings           where booking_code like 'DCW-RACE%';
+delete from vehicles           where id = '9f000000-0000-0000-0000-0000000000ff';
+delete from addresses          where id = '9a000000-0000-0000-0000-0000000000ff';
+delete from washer_profiles    where user_id = '9e000000-0000-0000-0000-0000000000ff';
+delete from profiles           where id in ('9c000000-0000-0000-0000-0000000000ff',
+                                            '9e000000-0000-0000-0000-0000000000ff');
+delete from services           where id = '9b100000-0000-0000-0000-0000000000ff';
+delete from service_categories where id = '9b000000-0000-0000-0000-0000000000ff';
+delete from zones              where id = '9d000000-0000-0000-0000-0000000000ff';
+commit;
+SQL
+  rm -rf "$WORKDIR"
+}
+trap cleanup EXIT
 
 echo "Seeding ${ATTEMPTS} competing bookings..."
 psql_q <<SQL
@@ -113,8 +135,6 @@ ASSIGNED=$(psql_q -c \
 echo
 echo "  claimed success : ${WINNERS}"
 echo "  actually assigned: ${ASSIGNED}"
-
-psql_q -c "delete from bookings where booking_code like 'DCW-RACE%'" >/dev/null
 
 if [[ "$WINNERS" == "1" && "$ASSIGNED" == "1" ]]; then
   echo "PASS — exactly one assignment won out of ${ATTEMPTS}."

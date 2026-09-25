@@ -48,6 +48,13 @@ end $$;
 
 grant anon, authenticated, service_role to authenticator;
 
+-- The per-request time limits Supabase sets on these roles, which the apps have
+-- always run under. PostgREST applies a role's own settings to every request it
+-- makes as that role, so a runaway query from a phone is cut off in seconds
+-- instead of holding one of the API's five connections for as long as it likes.
+alter role anon          set statement_timeout = '3s';
+alter role authenticated set statement_timeout = '8s';
+
 -- ---------------------------------------------------------------------------
 -- The owner
 -- ---------------------------------------------------------------------------
@@ -71,6 +78,37 @@ begin
     );
   end if;
 end $$;
+
+-- The owner bypasses row-level security, exactly as Supabase's `postgres`
+-- does, and the design depends on it: the SECURITY DEFINER functions run as
+-- the owner, and app.is_admin() reads `profiles`, whose own policy calls
+-- app.is_admin() — without the bypass that recurses until the stack runs
+-- out. Cloud SQL lets `postgres` grant this to itself; whether it would was
+-- the open question in D143, and the real instance answered it.
+alter role :"owner" bypassrls;
+
+-- service_role is the backend's own workers, and on Supabase it arrives with
+-- two things the migrations take for granted without ever saying so: it
+-- ignores row-level security, and every table, sequence and function created
+-- in `public` is granted to it. 20260912120020 is written on top of exactly
+-- that — "RLS does not apply to service_role at all", and the append-only
+-- tables REVOKE UPDATE and DELETE from it one by one, which only means
+-- something if it had them to begin with.
+--
+-- The rig first ran without these, and all 436 tests still passed, because
+-- no test acts as service_role. What that hid was a backend that could not
+-- record a payment or send a push. Granted by default privileges, before the
+-- first migration, so each migration's own REVOKEs land on top as they do on
+-- Supabase; anon and authenticated get nothing by default here, which is what
+-- 20260912120002 asks Supabase for.
+alter role service_role bypassrls;
+grant usage on schema public to service_role;
+alter default privileges for role :"owner" in schema public
+  grant all on tables to service_role;
+alter default privileges for role :"owner" in schema public
+  grant all on sequences to service_role;
+alter default privileges for role :"owner" in schema public
+  grant all on functions to service_role;
 
 -- ---------------------------------------------------------------------------
 -- Extensions
@@ -99,8 +137,9 @@ reset role;
 create extension if not exists postgis    with schema extensions;
 create extension if not exists pg_cron;
 
--- pgTAP only where it exists. It is how the 436 tests run locally and in CI;
--- Cloud SQL does not ship it and production never calls it.
+-- pgTAP where it exists, which includes Cloud SQL. It is how the 436 tests
+-- run, locally and against the real instance; nothing in the app calls it,
+-- and PostgREST exposes only `public`, so it is not reachable from outside.
 select exists (select 1 from pg_available_extensions where name = 'pgtap')
   as have_pgtap \gset
 \if :have_pgtap
