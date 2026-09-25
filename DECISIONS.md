@@ -1395,3 +1395,42 @@ and is a credential; a team id is neither.
 The iOS deployment target moved 14.0 → 15.0 in the same change. It had to: Xcode 26 refuses to build
 for a device below 15.0, so every release build failed. Debug simulator builds never touched that
 path, which is why it had gone unnoticed.
+
+### D143 — Postgres moves to Cloud SQL in the DCWash project; Firebase does the rest — 2026-09-25
+**Decision.** The database stays Postgres and moves from Supabase to Cloud SQL for PostgreSQL 17,
+inside the Google Cloud project behind the DCWash Firebase project. PostgREST runs on Cloud Run in
+front of it. Firebase takes login (real SMS OTP), push (already), file storage and the live washer
+location. This supersedes D002's *host*, not its reasoning — the four things D002 says Firestore
+cannot do are still why the data is in Postgres — and supersedes D003, since Postgres now sees
+Firebase tokens through PostgREST instead of through Supabase's Third-Party Auth.
+**Reason.** The owner asked for Firebase and not Supabase, and chose this over a Firestore rewrite
+when shown the cost of each: one Google account and one bill, on the ₹28,000 of Blaze trial credit
+already provisioned, while keeping 54 schema files, 100 server functions and 436 tests.
+
+`infra/` is a local backend with the production shape — plain Postgres 17 with PostGIS, pg_cron and
+pgTAP, PostgREST beside it, no Supabase — and `tools/db.sh` drives it. What it established:
+
+- **All 54 migrations and all six seeds apply unedited.** The one adaptation is a single deleted
+  line, `create extension if not exists pg_net`, because Cloud SQL does not ship pg_net. Its only
+  use is a once-a-minute knock on the push sender, which Cloud Scheduler does on Google, and the
+  function that makes it already returns early when no sender URL is configured.
+- **Everything else Supabase provided is small and now explicit** in `infra/postgres/bootstrap.sql`:
+  the anon / authenticated / service_role / authenticator roles, the `extensions` schema and its
+  place on the search path, `auth.jwt()`, and two stub `storage` tables so 20260912120032 has
+  somewhere to land. The migrations assumed nothing else — no hard-coded `postgres` role, no event
+  triggers, no reliance on Supabase's default grants.
+- **All 436 tests pass**, run as a deliberately non-superuser owner so the rig cannot pass a test
+  Cloud SQL would fail, and the 50-way double-booking race still lets exactly one through.
+
+And one thing to settle before production. The 63 SECURITY DEFINER functions only work if their owner
+bypasses row-level security: `app.is_admin()` reads `profiles`, whose own policy calls
+`app.is_admin()`, and without a bypass that recurses until the stack runs out — migration 028 is
+where it first shows. On Supabase the owner has BYPASSRLS. Google's documentation does not say
+whether Cloud SQL's `postgres` can have it. The rig proves the alternative: an owner without
+BYPASSRLS, on tables that do not FORCE row-level security, bypasses by ownership instead, and
+434 of 436 tests pass — the two that fail assert the FORCE flag itself, not any behaviour. Which
+one production uses is decided by testing BYPASSRLS on the real instance, not by guessing.
+
+Worth recording while it is in view: `01_security_invariants_test` describes FORCE as meaning "the
+owner is not exempt". On Supabase that has never been true — BYPASSRLS overrides FORCE, and the
+design requires the owner to be exempt. The flag is set; the property its test names does not hold.

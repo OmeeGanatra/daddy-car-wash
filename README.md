@@ -108,6 +108,27 @@ owns a bike, since only two seeded washers handle them.
 
 Note the `API URL` and `PUBLISHABLE_KEY` it prints — the apps need them.
 
+### 4a. The production-shaped database
+
+Production runs on Cloud SQL for PostgreSQL in the DCWash Google Cloud project,
+not on Supabase (DECISIONS.md D143). `infra/` is a local copy of that shape —
+plain Postgres 17 with PostGIS and pg_cron, PostgREST beside it — and it is the
+one to trust before a deploy:
+
+```bash
+./tools/db.sh reset && ./tools/db.sh test
+```
+
+It applies the same unedited migration files, seeds, and runs the 436 pgTAP
+tests as a non-superuser owner, so it cannot pass a test Cloud SQL would fail.
+`DCW_DB_BYPASSRLS=false ./tools/db.sh reset` rebuilds it with the owner denied
+row-level-security bypass, which is the open question about Cloud SQL in D143.
+To race the double-booking guard against it:
+
+```bash
+DB_CONTAINER=dcw_db DB_USER=dcw_owner ./tools/concurrency_test.sh
+```
+
 ### 5. Run an app
 
 Put the four keys in a `.env.local` at the repository root — it is gitignored, and the runner reads

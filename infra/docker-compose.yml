@@ -1,0 +1,60 @@
+# The local backend, shaped like production on Google Cloud.
+#
+#   db    Postgres 17 + PostGIS + pg_cron, standing in for Cloud SQL
+#   rest  PostgREST, standing in for the same container on Cloud Run
+#
+# Ports sit beside Supabase's (54321/54322) rather than on them, so both can
+# run while the apps move across. Driven by tools/db.sh. See DECISIONS.md D143.
+
+services:
+  db:
+    build: ./postgres
+    image: dcw-postgres:17
+    container_name: dcw_db
+    environment:
+      POSTGRES_PASSWORD: postgres
+      # Local only. Cloud SQL enforces IAM and passwords; this stack exists to
+      # prove the schema, not the network.
+      POSTGRES_HOST_AUTH_METHOD: trust
+    # pg_cron must be preloaded, and told which database owns its jobs. On
+    # Cloud SQL these are the cloudsql.enable_pg_cron and cron.database_name
+    # flags.
+    command: >
+      postgres
+        -c shared_preload_libraries=pg_cron
+        -c cron.database_name=postgres
+    ports:
+      - "54332:5432"
+    volumes:
+      - dcw_db:/var/lib/postgresql/data
+      - ../supabase/migrations:/dcw/migrations:ro
+      - ../supabase/seeds:/dcw/seeds:ro
+      - ../supabase/tests:/dcw/tests:ro
+      - ./postgres/bootstrap.sql:/dcw/bootstrap.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  rest:
+    image: postgrest/postgrest:v12.2.3
+    container_name: dcw_rest
+    environment:
+      PGRST_DB_URI: postgres://authenticator@db:5432/postgres
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: anon
+      # Where PostGIS lives, so ST_ functions resolve without a schema prefix
+      # exactly as they did behind Supabase.
+      PGRST_DB_EXTRA_SEARCH_PATH: public,extensions
+      # Locally, the well-known development secret LocalDevAuthService signs
+      # with. In production this is Firebase's JWKS instead.
+      PGRST_JWT_SECRET: super-secret-jwt-token-with-at-least-32-characters-long
+    ports:
+      - "54331:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  dcw_db:

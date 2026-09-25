@@ -15,16 +15,23 @@ trap 'rm -rf "$WORKDIR"' EXIT
 # Prefer a host psql; fall back to the Supabase container so this runs on a
 # developer Mac without libpq installed. Each invocation is its own connection
 # either way, which is what makes the race real.
-if command -v psql >/dev/null 2>&1; then
+#
+# The container is named, never guessed. This used to take the first container
+# matching `supabase_db_*`, which on a Mac running two projects' stacks is
+# whichever Docker lists first — and would seed fifty test bookings into the
+# other project's database if its schema happened to fit. DB_CONTAINER=dcw_db
+# races the production-shaped rig from tools/db.sh instead (D143).
+DB_CONTAINER="${DB_CONTAINER:-supabase_db_Daddy}"
+DB_USER="${DB_USER:-postgres}"
+if command -v psql >/dev/null 2>&1 && [[ "$DB_CONTAINER" == "supabase_db_Daddy" ]]; then
   PSQL=(psql "$DB_URL")
 else
-  CONTAINER="$(docker ps --format '{{.Names}}' | grep -m1 '^supabase_db_' || true)"
-  if [[ -z "$CONTAINER" ]]; then
-    echo "Neither psql nor a running supabase_db container was found." >&2
+  if ! docker ps --format '{{.Names}}' | grep -qx "$DB_CONTAINER"; then
+    echo "Container $DB_CONTAINER is not running." >&2
     exit 1
   fi
   # Inside the container Postgres listens on 5432, not the host-mapped port.
-  PSQL=(docker exec -i "$CONTAINER" psql "postgresql://postgres:postgres@127.0.0.1:5432/postgres")
+  PSQL=(docker exec -i "$DB_CONTAINER" psql "postgresql://$DB_USER@127.0.0.1:5432/postgres")
 fi
 
 psql_q() { "${PSQL[@]}" -v ON_ERROR_STOP=1 -qtA "$@"; }
