@@ -1,10 +1,12 @@
-import { assertEquals } from "@std/assert";
-import { createLocalJWKSet } from "jose";
+import { assert, assertEquals, assertStrictEquals } from "@std/assert";
+import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from "jose";
 import { createHandler } from "./main.ts";
 import type { Notification, Template } from "./push.ts";
 import {
   type Device,
   drain,
+  drainer,
+  type DrainResult,
   type Fcm,
   type FcmResult,
   postgrestQueue,
@@ -35,18 +37,27 @@ const notification = (
   payload: { washer_name: "Ravi", eta_minutes: 12, booking_id: "b-1" },
 });
 
-/** A queue that remembers how everything was settled. */
+/**
+ * A queue that remembers how everything was settled. Like the database's
+ * claim, it hands each notification out once; `commit` queues another, as a
+ * write landing mid-drain would.
+ */
 function fakeQueue(
   queued: Notification[],
   devices: Record<string, Device[]>,
   templates: Template[] = [template("washer_en_route")],
 ) {
+  const pool = [...queued];
   const settled: Record<string, { status: Settlement; error: string | null }> =
     {};
   const retired: string[] = [];
   let reads = 0;
+  let claims = 0;
   const queue: PushQueue = {
-    queued: () => Promise.resolve(queued),
+    claim: (limit) => {
+      claims++;
+      return Promise.resolve(pool.splice(0, limit));
+    },
     templates: () => {
       reads++;
       return Promise.resolve(new Map(templates.map((t) => [t.key, t])));
@@ -66,7 +77,32 @@ function fakeQueue(
       return Promise.resolve();
     },
   };
-  return { queue, settled, retired, reads: () => reads };
+  return {
+    queue,
+    settled,
+    retired,
+    reads: () => reads,
+    claims: () => claims,
+    commit: (n: Notification) => pool.push(n),
+  };
+}
+
+/** FCM that holds every send until released, and says when the first began. */
+function heldFcm() {
+  let release: () => void = () => {};
+  const gate = new Promise<void>((resolve) => (release = resolve));
+  let began: () => void = () => {};
+  const sending = new Promise<void>((resolve) => (began = resolve));
+  let sends = 0;
+  const fcm: Fcm = {
+    async send() {
+      began();
+      await gate;
+      sends++;
+      return { ok: true };
+    },
+  };
+  return { fcm, release, sending, sends: () => sends };
 }
 
 /** FCM that answers per token, and records what it was sent. */
@@ -162,6 +198,38 @@ Deno.test("reaching one device is enough to call it sent", async () => {
   assertEquals(q.retired, ["old"]);
 });
 
+// ---- one pass at a time ------------------------------------------------------
+
+Deno.test("asking mid-pass gets one more pass after it, shared by all who asked", async () => {
+  const q = fakeQueue([notification("n-1", "u-1")], {
+    "u-1": [{ token: "phone", locale: "en" }],
+  });
+  const f = heldFcm();
+  const send = drainer(q.queue, f.fcm);
+  const first = send();
+  await f.sending; // the first pass has claimed n-1 and is sending it
+  q.commit(notification("n-2", "u-1")); // a write committing after that claim
+  const second = send();
+  const third = send();
+  f.release();
+  const [a, b, c] = await Promise.all([first, second, third]);
+  assertEquals((a as DrainResult).sent, 1);
+  assertEquals((b as DrainResult).sent, 1, "what the first pass could not see");
+  assertStrictEquals(b, c, "the second and third share one pass");
+  assertEquals(q.claims(), 2);
+  assertEquals(f.sends(), 2);
+  assertEquals(q.settled["n-2"].status, "sent");
+});
+
+Deno.test("a pass that fails is logged and reported, never thrown", async () => {
+  const broken: PushQueue = {
+    ...fakeQueue([], {}).queue,
+    claim: () => Promise.reject(new Error("PostgREST 503 on /rpc/claim")),
+  };
+  const outcome = await drainer(broken, fakeFcm().fcm)();
+  assertEquals("error" in outcome, true);
+});
+
 // ---- the queue as PostgREST sees it ------------------------------------------
 
 Deno.test("the queue talks to PostgREST as service_role, and quotes FCM tokens", async () => {
@@ -196,16 +264,16 @@ Deno.test("the queue talks to PostgREST as service_role, and quotes FCM tokens",
       `http://127.0.0.1:${server.addr.port}`,
       () => Promise.resolve("service-token"),
     );
-    await queue.queued(200);
+    await queue.claim(200);
     const devices = await queue.devices(["u-1"]);
     await queue.settle("n-1", "sent", null);
     await queue.retire(["a:1", "b:2"]);
 
     assertEquals(seen.every((s) => s.auth === "Bearer service-token"), true);
-    assertEquals(
-      seen[0].path,
-      "/notifications?select=id,user_id,booking_id,template_key,payload&status=eq.queued&channel=eq.push&order=created_at.asc&limit=200",
-    );
+    // Claimed, not read: a read would hand two drains the same rows.
+    assertEquals(seen[0].method, "POST");
+    assertEquals(seen[0].path, "/rpc/claim_push_batch");
+    assertEquals(JSON.parse(seen[0].body), { p_limit: 200 });
     assertEquals(devices.get("u-1"), [
       { token: "a:1", locale: "hi" },
       { token: "b:2", locale: "en" },
@@ -262,26 +330,21 @@ Deno.test("with the secret, the knock drains the queue and says what it did", as
   assertEquals((await response.json()).sent, 1);
 });
 
-Deno.test("a knock during a drain waits its turn instead of sending twice", async () => {
-  let release: () => void = () => {};
-  const gate = new Promise<void>((resolve) => (release = resolve));
+Deno.test("a knock during a drain is served by the pass after it, and nothing goes out twice", async () => {
   const q = fakeQueue([notification("n-1", "u-1")], {
     "u-1": [{ token: "phone", locale: "en" }],
   });
-  const slow: Fcm = {
-    async send() {
-      await gate;
-      return { ok: true };
-    },
-  };
-  const handle = knockHandler(q.queue, slow);
+  const f = heldFcm();
+  const handle = knockHandler(q.queue, f.fcm);
   const first = handle(knock("scheduler-secret-0123456789"));
-  const second = await handle(knock("scheduler-secret-0123456789"));
-  assertEquals(second.status, 202);
-  await second.body?.cancel();
-  release();
-  assertEquals((await first).status, 200);
-  await (await first).body?.cancel();
+  await f.sending;
+  const second = handle(knock("scheduler-secret-0123456789"));
+  f.release();
+  const [a, b] = await Promise.all([first, second]);
+  assertEquals([a.status, b.status], [200, 200]);
+  assertEquals((await a.json()).sent, 1);
+  assertEquals((await b.json()).sent, 0);
+  assertEquals(f.sends(), 1);
 });
 
 Deno.test("without a sender configured, there is no knock to answer", async () => {
@@ -294,4 +357,140 @@ Deno.test("without a sender configured, there is no knock to answer", async () =
   const response = await handle(knock("anything"));
   await response.body?.cancel();
   assertEquals(response.status, 404);
+});
+
+// ---- a write's own push ------------------------------------------------------
+
+const PROJECT = "dcwash-test";
+const google = await generateKeyPair("RS256", { extractable: true });
+const jwk = { ...(await exportJWK(google.publicKey)), kid: "k1", alg: "RS256" };
+
+async function signedIn(): Promise<Record<string, string>> {
+  const now = Math.floor(Date.now() / 1000);
+  const token = await new SignJWT({
+    iss: `https://securetoken.google.com/${PROJECT}`,
+    aud: PROJECT,
+    sub: "uid-123",
+    iat: now - 10,
+    exp: now + 3000,
+    auth_time: now - 10,
+  }).setProtectedHeader({ alg: "RS256", kid: "k1" }).sign(google.privateKey);
+  return { authorization: `Bearer ${token}` };
+}
+
+/**
+ * The API in front of a stand-in PostgREST that takes every request but a
+ * write to /rpc/refuse, with the given push sender behind it.
+ */
+async function withApi(
+  push: { queue: PushQueue; fcm: Fcm; waitMs?: number },
+  test: (handle: (request: Request) => Promise<Response>) => Promise<void>,
+) {
+  const postgrest = Deno.serve({
+    port: 0,
+    hostname: "127.0.0.1",
+    onListen: () => {},
+  }, async (req) => {
+    await req.body?.cancel();
+    return new URL(req.url).pathname === "/rpc/refuse"
+      ? Response.json({ code: "P0001" }, { status: 400 })
+      : Response.json([]);
+  });
+  try {
+    await test(createHandler({
+      auth: { projectId: PROJECT, keys: createLocalJWKSet({ keys: [jwk] }) },
+      upstream: `http://127.0.0.1:${postgrest.addr.port}`,
+      secret: new Uint8Array(32),
+      ready: () => Promise.resolve(true),
+      push: { secret: "scheduler-secret-0123456789", ...push },
+    }));
+  } finally {
+    await postgrest.shutdown();
+  }
+}
+
+const api = (
+  method: string,
+  path: string,
+  headers: Record<string, string> = {},
+) =>
+  new Request(`https://api.example/rest/v1${path}`, {
+    method,
+    headers,
+    body: method === "GET" ? undefined : "{}",
+  });
+
+Deno.test("a write's push has gone out by the time the write is answered", async () => {
+  const q = fakeQueue([notification("n-1", "u-1")], {
+    "u-1": [{ token: "phone", locale: "en" }],
+  });
+  const f = fakeFcm();
+  await withApi({ queue: q.queue, fcm: f.fcm }, async (handle) => {
+    const response = await handle(
+      api("POST", "/rpc/create_booking", await signedIn()),
+    );
+    await response.body?.cancel();
+    assertEquals(response.status, 200);
+    assertEquals(f.sent.length, 1);
+    assertEquals(q.settled["n-1"].status, "sent");
+  });
+});
+
+Deno.test("a read, a refused write and a signed-out write send nothing", async () => {
+  const q = fakeQueue([notification("n-1", "u-1")], {
+    "u-1": [{ token: "phone", locale: "en" }],
+  });
+  const f = fakeFcm();
+  await withApi({ queue: q.queue, fcm: f.fcm }, async (handle) => {
+    const statuses: number[] = [];
+    for (
+      const request of [
+        api("GET", "/bookings", await signedIn()),
+        api("POST", "/rpc/refuse", await signedIn()),
+        api("POST", "/rpc/quote_booking"),
+      ]
+    ) {
+      const response = await handle(request);
+      await response.body?.cancel();
+      statuses.push(response.status);
+    }
+    assertEquals(statuses, [200, 400, 200]);
+    assertEquals(q.claims(), 0);
+    assertEquals(f.sent.length, 0);
+  });
+});
+
+Deno.test("a push that cannot go out never fails the write", async () => {
+  const broken: PushQueue = {
+    ...fakeQueue([], {}).queue,
+    claim: () => Promise.reject(new Error("PostgREST 503 on /rpc/claim")),
+  };
+  await withApi({ queue: broken, fcm: fakeFcm().fcm }, async (handle) => {
+    const response = await handle(
+      api("POST", "/rpc/accept_offer", await signedIn()),
+    );
+    await response.body?.cancel();
+    assertEquals(response.status, 200);
+  });
+});
+
+Deno.test("a slow FCM holds a write no longer than the wait, and still delivers", async () => {
+  const q = fakeQueue([notification("n-1", "u-1")], {
+    "u-1": [{ token: "phone", locale: "en" }],
+  });
+  const f = heldFcm();
+  await withApi({ queue: q.queue, fcm: f.fcm, waitMs: 50 }, async (handle) => {
+    const request = api("POST", "/rpc/create_booking", await signedIn());
+    const started = Date.now();
+    const response = await handle(request);
+    await response.body?.cancel();
+    assertEquals(response.status, 200);
+    assert(Date.now() - started < 1_000, "answered without waiting for FCM");
+    assertEquals(q.settled["n-1"], undefined);
+    // The pass carried on after the answer; the next knock waits it out.
+    f.release();
+    const knocked = await handle(knock("scheduler-secret-0123456789"));
+    await knocked.body?.cancel();
+    assertEquals(q.settled["n-1"].status, "sent");
+  });
 });

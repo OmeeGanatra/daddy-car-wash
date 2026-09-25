@@ -3,13 +3,15 @@
  * calling. One container on Cloud Run. See DECISIONS.md D144.
  *
  *   /rest/v1/*   PostgREST, exactly where supabase_flutter looks for it, so
- *                the ninety `.from()` and `.rpc()` call sites stay as they are
+ *                the ninety `.from()` and `.rpc()` call sites stay as they are.
+ *                A write answers once what it queued for push has gone out
  *   /storage/v1/object/job-photos/*
  *                job photographs, into Cloud Storage once Postgres approves
  *                them — where the storage client has always uploaded
  *   /internal/push
  *                Cloud Scheduler's knock, once a minute: sends what Postgres
- *                has queued for push. Refused without the scheduler's secret
+ *                queued with no write to send it — an offer re-made after one
+ *                lapsed. Refused without the scheduler's secret
  *   /health      200 once PostgREST can answer. Not /healthz: Cloud Run
  *                reserves paths ending in z and answers them itself, so
  *                /healthz never reaches the container at all.
@@ -36,8 +38,7 @@ import {
   uploadPhoto,
 } from "./photos.ts";
 import {
-  drain,
-  type DrainResult,
+  drainer,
   type Fcm,
   fcmV1,
   postgrestQueue,
@@ -54,11 +55,15 @@ export interface HandlerOptions {
   ready: () => Promise<boolean>;
   /** Where job photographs go. Unset, uploads answer 503. */
   photos?: PhotoStore;
-  /** The push sender. Unset, /internal/push does not exist. */
-  push?: { secret: string; queue: PushQueue; fcm: Fcm };
+  /**
+   * The push sender. Unset, /internal/push does not exist and writes send
+   * nothing. `waitMs` is how long a write waits for its push; two seconds.
+   */
+  push?: { secret: string; queue: PushQueue; fcm: Fcm; waitMs?: number };
 }
 
 const REST_PREFIX = "/rest/v1";
+const WRITES = new Set(["POST", "PATCH", "PUT", "DELETE"]);
 const OBJECT_PREFIX = "/storage/v1/object/";
 
 // Hop-by-hop headers describe one connection, not the request, and must not be
@@ -92,36 +97,38 @@ const DROP_RESPONSE_HEADERS = [
 ];
 
 export function createHandler(options: HandlerOptions) {
-  // One drain at a time per instance. A slow batch overlapping the next knock
-  // would otherwise send the same notification twice.
-  let draining: Promise<DrainResult> | null = null;
+  const push = options.push && {
+    ...options.push,
+    sendQueued: drainer(options.push.queue, options.push.fcm),
+  };
+  // What a write queued goes out before it is answered, not at the next knock:
+  // an offer lapses in 45 seconds. Waited for, because Cloud Run throttles an
+  // instance's CPU once it has answered; bounded, because nobody's booking
+  // should wait on FCM. A pass that outlasts the wait carries on, and its
+  // claim keeps anyone else from sending the same rows meanwhile (D152).
+  const afterWrite = push &&
+    (() => within(push.sendQueued(), push.waitMs ?? 2_000));
 
   return async (request: Request): Promise<Response> => {
     const url = new URL(request.url);
 
     if (
-      options.push && request.method === "POST" &&
-      url.pathname === "/internal/push"
+      push && request.method === "POST" && url.pathname === "/internal/push"
     ) {
       const presented = request.headers.get("x-scheduler-secret") ?? "";
-      if (!constantTimeEqual(presented, options.push.secret)) {
+      if (!constantTimeEqual(presented, push.secret)) {
         log("warn", "push.knock_refused", {});
         return json(401, { code: "DCW401", message: "Not the scheduler." });
       }
-      if (draining) return json(202, { busy: true });
-      const { queue, fcm } = options.push;
-      draining = drain(queue, fcm);
-      try {
-        return json(200, await draining);
-      } catch (error) {
-        log("error", "push.drain_failed", { detail: String(error) });
-        return json(502, {
+      // Waited for in full: the knock is the one request whose whole purpose
+      // is to keep this instance's CPU while the queue drains.
+      const outcome = await push.sendQueued();
+      return "error" in outcome
+        ? json(502, {
           code: "DCW502",
           message: "The push queue could not be drained.",
-        });
-      } finally {
-        draining = null;
-      }
+        })
+        : json(200, outcome);
     }
 
     if (url.pathname === "/health") {
@@ -133,7 +140,7 @@ export function createHandler(options: HandlerOptions) {
     if (
       url.pathname === REST_PREFIX || url.pathname.startsWith(`${REST_PREFIX}/`)
     ) {
-      return rest(request, url, options);
+      return rest(request, url, options, afterWrite);
     }
 
     if (request.method === "POST" && url.pathname.startsWith(OBJECT_PREFIX)) {
@@ -153,6 +160,7 @@ async function rest(
   request: Request,
   url: URL,
   options: HandlerOptions,
+  afterWrite?: () => Promise<void>,
 ): Promise<Response> {
   const caller = await identify(
     request.headers.get("authorization"),
@@ -214,6 +222,16 @@ async function rest(
     });
   }
 
+  // PostgREST has committed by the time it answers, so whatever the write's
+  // triggers queued is there to be claimed. Signed-out callers can queue
+  // nothing, and a refused write queued nothing either.
+  if (
+    afterWrite && WRITES.has(request.method) && upstream.ok &&
+    caller.kind !== "anon"
+  ) {
+    await afterWrite();
+  }
+
   const responseHeaders = new Headers(upstream.headers);
   for (const name of DROP_RESPONSE_HEADERS) responseHeaders.delete(name);
   return new Response(upstream.body, {
@@ -258,6 +276,16 @@ async function storage(
     log("error", "photos.upload_failed", { detail: String(error) });
     return storageError(502, "Internal", "The photograph could not be stored.");
   }
+}
+
+/** Waits for `work`, but never longer than `ms`. */
+async function within(work: Promise<unknown>, ms: number): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  await Promise.race([
+    work,
+    new Promise<void>((resolve) => (timer = setTimeout(resolve, ms))),
+  ]);
+  clearTimeout(timer);
 }
 
 function json(

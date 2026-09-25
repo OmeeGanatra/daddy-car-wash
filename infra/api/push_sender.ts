@@ -3,8 +3,12 @@
  *
  * Postgres decides who is told what — a booking moves, a trigger queues a row
  * in `notifications` — and never talks to FCM itself: a database that can send
- * push notifications is a database whose compromise sends them (D067). Cloud
- * Scheduler calls POST /internal/push every minute and this drains the queue.
+ * push notifications is a database whose compromise sends them (D067). The
+ * API drains the queue right after any write that may have queued something,
+ * and Cloud Scheduler knocks on POST /internal/push once a minute for what
+ * nobody's write queued — offers the database re-made after one lapsed. Every
+ * drain claims its rows first, so drains on different instances never send
+ * the same notification twice (D152).
  *
  * Ported from the send-push Edge Function when push moved off Supabase. The
  * decisions it carries are that function's: every device of the person gets
@@ -32,7 +36,11 @@ export type Settlement = "sent" | "delivered" | "failed";
 
 /** The queue and what it needs to be read and settled. */
 export interface PushQueue {
-  queued(limit: number): Promise<Notification[]>;
+  /**
+   * Up to `limit` queued pushes that no other drain holds, oldest first, now
+   * held by this one for five minutes: long enough to send and settle them.
+   */
+  claim(limit: number): Promise<Notification[]>;
   templates(): Promise<Map<string, Template>>;
   devices(userIds: string[]): Promise<Map<string, Device[]>>;
   settle(id: string, status: Settlement, error: string | null): Promise<void>;
@@ -65,16 +73,16 @@ export async function drain(
     failed: 0,
     dead_tokens: 0,
   };
-  const queued = await queue.queued(batch);
-  if (queued.length === 0) return result;
+  const claimed = await queue.claim(batch);
+  if (claimed.length === 0) return result;
 
   const templates = await queue.templates();
   const devices = await queue.devices([
-    ...new Set(queued.map((n) => n.user_id)),
+    ...new Set(claimed.map((n) => n.user_id)),
   ]);
   const dead = new Set<string>();
 
-  for (const notification of queued) {
+  for (const notification of claimed) {
     const template = templates.get(notification.template_key);
     const targets = devices.get(notification.user_id) ?? [];
 
@@ -124,6 +132,48 @@ export async function drain(
   return result;
 }
 
+/** What a pass of the drain did, or why it could not. */
+export type DrainOutcome = DrainResult | { error: string };
+
+/**
+ * Drains on demand, one pass at a time per instance.
+ *
+ * Whoever asks while a pass is running gets one more pass after it, shared
+ * with everyone else who asked meanwhile: the running pass may have claimed
+ * before their writes committed, and would not have seen what they queued.
+ * Across instances the claim keeps passes apart. Never rejects — a failed
+ * pass is logged and returned as its error — so a caller that stops waiting
+ * leaves nothing unhandled behind it.
+ */
+export function drainer(
+  queue: PushQueue,
+  fcm: Fcm,
+): () => Promise<DrainOutcome> {
+  let running: Promise<DrainOutcome> | null = null;
+  let next: Promise<DrainOutcome> | null = null;
+
+  const pass = async (): Promise<DrainOutcome> => {
+    try {
+      return await drain(queue, fcm);
+    } catch (error) {
+      log("error", "push.drain_failed", { detail: String(error) });
+      return { error: String(error) };
+    } finally {
+      running = null;
+    }
+  };
+
+  return () => {
+    if (!running) return (running = pass());
+    return (next ??= running.then(() => {
+      next = null;
+      // Someone may have started a pass between that one ending and this
+      // running; it began after they asked, so it serves them too.
+      return running ?? (running = pass());
+    }));
+  };
+}
+
 /**
  * The queue, read and written through PostgREST as service_role — which reads
  * everyone's notifications and device tokens by design, as no person may.
@@ -155,15 +205,11 @@ export function postgrestQueue(
     `in.(${values.map((v) => `"${v.replaceAll('"', "")}"`).join(",")})`;
 
   return {
-    async queued(limit) {
-      const query = new URLSearchParams({
-        select: "id,user_id,booking_id,template_key,payload",
-        status: "eq.queued",
-        channel: "eq.push",
-        order: "created_at.asc",
-        limit: String(limit),
-      });
-      return await (await call(`/notifications?${query}`)).json();
+    async claim(limit) {
+      return await (await call("/rpc/claim_push_batch", {
+        method: "POST",
+        body: JSON.stringify({ p_limit: limit }),
+      })).json();
     },
     async templates() {
       const query = new URLSearchParams({

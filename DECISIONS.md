@@ -1595,3 +1595,28 @@ listening, a minimum-instance Cloud Run service on `LISTEN`, which costs money w
 job comes in, and is a decision for when there are washers to wait on. And iPhones receive nothing
 until an APNs key is uploaded to Firebase, which only the Apple account holder can do
 (docs/RUNBOOK.md, section 5).
+
+### D152 — A write's push goes out before the write is answered — 2026-09-26
+**Decision.** Amends D151. The API drains the push queue after every successful write a signed-in
+caller makes through `/rest/v1`, and answers the write once that drain finishes or two seconds
+have passed, whichever is first. The scheduler's knock stays, for what no write queued: offers the
+database re-makes after one lapses, which `dcw-expire-offers` does once a minute. A drain claims
+its rows through `claim_push_batch` — `FOR UPDATE SKIP LOCKED`, and a five-minute lease in
+`notifications.claimed_until` — instead of reading `status = 'queued'`. Each instance runs one
+pass at a time, and whoever asks while one is running is served by one more pass after it.
+**Reason.** An offer lapses in 45 seconds and the knock comes once a minute, so under D151 a washer
+could hear of an offer after it had gone. Every event a booking turns on — the customer booking,
+a washer accepting or declining, each step of the job — is a write through the API whose
+triggers queue the notifications, and PostgREST has committed by the time it answers, so the rows
+are there to be sent. Waiting before answering is deliberate: Cloud Run throttles an instance's
+CPU once it has answered, so work left for afterwards may not run for minutes. Two seconds bounds
+what a slow FCM can cost someone's booking; the pass carries on past it. Once any write can drain,
+drains on several instances overlap, and a read of the queue would hand each of them the same
+rows; the claim gives each row to one drain, and the lease returns the rows of a drain that died
+before settling them. An always-listening instance, D151's alternative, would have cost money
+around the clock to do the same. The price here is one claim per write — a few milliseconds when
+nothing is queued. Ten simultaneous claims on a hundred queued rows took each exactly once.
+
+What is left: a re-offer after a lapse still waits for the next knock, or for the next write on
+any instance, up to a minute; and a push whose drain dies after sending but before settling goes
+out a second time when its lease runs out.

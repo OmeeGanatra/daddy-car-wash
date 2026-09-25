@@ -100,17 +100,21 @@ booking ids appear in the path.
 
 ### 5. Push
 
-Push runs on Google now (DECISIONS.md D151). `./tools/deploy-api.sh` does the server half: it
-lets the API's service account send through FCM, gives the API the scheduler's secret, and
-creates the `dcw-push` Cloud Scheduler job that knocks on `/internal/push` once a minute. The
-`push.function_url` config key and the pg_cron knock it fed are left over from Supabase and stay
-empty; `app.dispatch_push()` does nothing while they are.
+Push runs on Google now (DECISIONS.md D151, D152). The API sends what a write queued before it
+answers that write, so a booking, an accept or a step of the job reaches the other phone within
+seconds. `./tools/deploy-api.sh` does the rest of the server half: it lets the API's service
+account send through FCM, gives the API the scheduler's secret, and creates the `dcw-push` Cloud
+Scheduler job that knocks on `/internal/push` once a minute for what no write queued — an offer
+the database re-made after one lapsed. The `push.function_url` config key and the pg_cron knock
+it fed are left over from Supabase and stay empty; `app.dispatch_push()` does nothing while they
+are.
 
 What only a person can do, once per Apple team:
 
 1. developer.apple.com → Certificates, IDs & Profiles → **Keys** → **+** → tick **Apple Push
-   Notifications service (APNs)** → Register → **Download** the `.p8`. Apple lets you download it
-   exactly once; note its **Key ID**.
+   Notifications service (APNs)**. If Apple asks, choose **Sandbox & Production** and **Team
+   Scoped (All Topics)**, so one key covers both apps, test builds and the App Store. Register →
+   **Download** the `.p8`. Apple lets you download it exactly once; note its **Key ID**.
 2. Firebase console → Project settings → **Cloud Messaging** → Apple app configuration → for each
    of Daddy Car Wash and Daddy Washer, **APNs Authentication Key → Upload**: the `.p8`, its Key
    ID, and team ID `MTASJM27KG`. One key serves both apps and both environments.
@@ -156,8 +160,10 @@ with no washers in it — which the console's Zones screen shows in red.
 
 ### Push is not arriving
 
-1. `select count(*) from notifications where status = 'queued'` — piling up means the sender
-   is not being woken. Check `push.function_url`.
+1. `select count(*) from notifications where status = 'queued'` — piling up means nothing is
+   draining. `push.drain_failed` lines in the API's logs say why; if there are none, the
+   `dcw-push` job in Cloud Scheduler shows whether the knock is arriving at all. Rows with
+   `claimed_until` in the future are held by a drain; one that died holds them five minutes.
 2. All `failed` with `404` or `UNREGISTERED` means the tokens are stale; the sender invalidates
    those itself and the apps re-register on next launch.
 3. Silence with everything `sent` means the device refused permission, which the apps show on
