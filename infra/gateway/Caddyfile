@@ -1,0 +1,22 @@
+# Serves PostgREST at /rest/v1, the path supabase_flutter and supabase-js call.
+#
+# That one prefix is the whole reason the apps' data layer did not change when
+# the database left Supabase: the client, its accessToken hook and its ninety
+# .from()/.rpc() call sites all keep talking to {url}/rest/v1 as before. The
+# same file runs in front of PostgREST on Cloud Run. See DECISIONS.md D143.
+{
+	auto_https off
+	admin off
+}
+
+:8000 {
+	handle_path /rest/v1/* {
+		reverse_proxy {$DCW_REST_UPSTREAM:rest:3000}
+	}
+
+	# Anything else under the old Supabase paths is a feature that has moved
+	# to Firebase. Saying so beats a proxy error nobody can read.
+	handle {
+		respond "Not served here: auth, storage and realtime run on Firebase. See DECISIONS.md D143." 404
+	}
+}

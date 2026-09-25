@@ -1431,6 +1431,14 @@ BYPASSRLS, on tables that do not FORCE row-level security, bypasses by ownership
 434 of 436 tests pass — the two that fail assert the FORCE flag itself, not any behaviour. Which
 one production uses is decided by testing BYPASSRLS on the real instance, not by guessing.
 
+The apps did not have to change. `supabase_flutter` is a dependency of exactly one package, already
+sends the Firebase ID token on every request through its `accessToken` hook, and addresses PostgREST
+at `{url}/rest/v1`. A four-line Caddy gateway (`infra/gateway/Caddyfile`) serves PostgREST at that
+prefix, and the unmodified customer app — pointed at it — signed in, priced a Foam Wash at the same
+₹1,236 to the paisa, and created booking DCW-QSXGCT in the new database with nothing written to the
+old one. The ninety `.from()`/`.rpc()` call sites stay as they are; only the six realtime and one
+storage call site move, to Firestore and Cloud Storage.
+
 Worth recording while it is in view: `01_security_invariants_test` describes FORCE as meaning "the
 owner is not exempt". On Supabase that has never been true — BYPASSRLS overrides FORCE, and the
 design requires the owner to be exempt. The flag is set; the property its test names does not hold.

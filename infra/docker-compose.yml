@@ -56,5 +56,15 @@ services:
       db:
         condition: service_healthy
 
+  gateway:
+    image: caddy:2.8-alpine
+    container_name: dcw_gateway
+    volumes:
+      - ./gateway/Caddyfile:/etc/caddy/Caddyfile:ro
+    ports:
+      - "54330:8000"
+    depends_on:
+      - rest
+
 volumes:
   dcw_db:
