@@ -54,8 +54,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final result = await ref
         .read(profileRepositoryProvider)
         .create(
-          firebaseUid: user.uid,
-          phone: user.phone,
           fullName: name.valueOrNull!,
           role: UserRole.washer,
           email: _emailController.text.trim().isEmpty

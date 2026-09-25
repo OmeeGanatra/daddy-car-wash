@@ -8,14 +8,17 @@ abstract interface class ProfileRepository {
   /// The caller's own profile, or null if they have not completed sign-up.
   Future<Result<Profile?>> fetchMine();
 
-  /// Creates the profile row for a newly authenticated user.
+  /// Creates the profile for the signed-in user, or returns the one they
+  /// already have.
+  ///
+  /// There is no uid or phone parameter because the caller does not get to
+  /// say: the server reads both from the verified token, so a modified client
+  /// cannot sign up under someone else's number. [role] is customer or washer;
+  /// the server refuses admin.
   Future<Result<Profile>> create({
-    required String firebaseUid,
-    required String phone,
     required String fullName,
     required UserRole role,
     String? email,
-    String? referredByCode,
   });
 
   /// Updates the fields a user is permitted to change.
@@ -45,24 +48,20 @@ class SupabaseProfileRepository implements ProfileRepository {
 
   @override
   Future<Result<Profile>> create({
-    required String firebaseUid,
-    required String phone,
     required String fullName,
     required UserRole role,
     String? email,
-    String? referredByCode,
   }) => guard(() async {
-    final row = await _client
-        .from('profiles')
-        .insert({
-          'firebase_uid': firebaseUid,
-          'phone': phone,
-          'full_name': fullName,
-          'role': role.wireName,
-          'email': ?email,
-        })
-        .select()
-        .single();
+    // An RPC rather than an insert: `authenticated` has no INSERT on
+    // profiles, and should not — see 20260912120055_create_my_profile.sql.
+    final row = await _client.rpc<Map<String, dynamic>>(
+      'create_my_profile',
+      params: {
+        'p_full_name': fullName,
+        'p_role': role.wireName,
+        'p_email': ?email,
+      },
+    );
     return Profile.fromJson(row);
   });
 

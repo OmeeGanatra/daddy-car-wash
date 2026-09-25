@@ -24,9 +24,18 @@ import 'package:dcw_data/src/repositories/washer_job_repository.dart';
 /// Shipped in `lib/` rather than hidden in `test/` on purpose: both apps'
 /// tests need them, and a package cannot import another package's test folder.
 class FakeProfileRepository implements ProfileRepository {
-  FakeProfileRepository({Profile? initial}) : _profile = initial;
+  FakeProfileRepository({
+    Profile? initial,
+    this.subject = 'fake_uid',
+    this.phone = '+919876543210',
+  }) : _profile = initial;
 
   Profile? _profile;
+
+  /// What the server would read from the caller's token on [create]. The
+  /// real one never takes these from the app.
+  final String subject;
+  final String phone;
 
   /// Fails the next call to any method. Per-method hooks below are more
   /// precise: a single shared hook gets consumed by whichever call happens
@@ -56,24 +65,23 @@ class FakeProfileRepository implements ProfileRepository {
 
   @override
   Future<Result<Profile>> create({
-    required String firebaseUid,
-    required String phone,
     required String fullName,
     required UserRole role,
     String? email,
-    String? referredByCode,
   }) async {
     final failure = _take(nextCreateFailure, () => nextCreateFailure = null);
     if (failure != null) return Result.err(failure);
-    _profile = Profile(
-      id: 'fake-profile-id',
-      firebaseUid: firebaseUid,
-      phone: phone,
-      role: role,
-      fullName: fullName,
-      email: email,
+    // Like the server: an existing profile is handed back unchanged.
+    return Result.ok(
+      _profile ??= Profile(
+        id: 'fake-profile-id',
+        firebaseUid: subject,
+        phone: phone,
+        role: role,
+        fullName: fullName,
+        email: email,
+      ),
     );
-    return Result.ok(_profile!);
   }
 
   @override
