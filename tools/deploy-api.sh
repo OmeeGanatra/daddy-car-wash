@@ -4,8 +4,9 @@
 #   ./tools/deploy-api.sh
 #
 # Safe to run again: it creates only what is missing — the image repository,
-# the service's own account and that account's two permissions — then builds
-# and deploys a new revision. See DECISIONS.md D144.
+# the service's own account and what that account may do, the push secret and
+# the scheduler job that knocks for push — then builds and deploys a new
+# revision. See DECISIONS.md D144 and D151.
 
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -97,6 +98,7 @@ curl -fsS --retry 5 --retry-delay 2 --retry-all-errors "$URL/health"
 # seconds, so this is the one period that matters. Created on the first run,
 # pointed at the current URL and secret on every run after.
 step "Push schedule"
+gcloud services enable cloudscheduler.googleapis.com >/dev/null
 PUSH_SECRET="$(gcloud secrets versions access latest --secret="$PUSH_SECRET_NAME")"
 if gcloud scheduler jobs describe dcw-push --location="$REGION" >/dev/null 2>&1; then
   gcloud scheduler jobs update http dcw-push --location="$REGION" \
