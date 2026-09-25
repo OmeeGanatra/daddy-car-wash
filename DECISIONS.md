@@ -1556,3 +1556,18 @@ Postgres as the washer keeps the rule in one place, and `29_photo_upload_approva
 it — the first test to, since on Supabase the upload itself did. Dart's multipart request names
 its file part `""`, which Deno's form parser drops without a word, so the gateway reads the one
 file part itself.
+
+### D150 — The service area is Greater Mumbai, priced from a base in Malad — 2026-09-25
+**Decision.** `07_mumbai_service_area` makes all of Greater Mumbai serviceable as three nested
+zones around a base in Malad West: **Malad & nearby** (within 5 km — Goregaon to Borivali,
+₹0 travel), **Mumbai suburbs** (within 15 km — Andheri, Powai, Bandra, Mulund, Dahisar, ₹49) and
+**Mumbai** (the rest of the city — Dadar, Chembur, Colaba, ₹99), all at 1.0x surge. The three
+development rectangles from `01_catalog` are retired, not deleted, and every washer who worked one
+works all three tiers. Thane, Navi Mumbai and Mira-Bhayandar stay outside.
+**Reason.** The owner asked for the whole city with Malad as the base. The schema has no notion
+of a base, but it does price an address by the smallest serviceable zone containing it, so
+distance from the base becomes nested rings with a fee each — no schema change, and the ops
+console can move a ring or a fee later. The rectangles were development fixtures: they left Malad
+itself unserved, and South Bombay's 1.5x surge was never a pricing decision. The city outline is
+hand-drawn — generous at the coast, careful on the land borders — and covers 596 km² against
+Greater Mumbai's roughly 603; it can be sharpened when a real boundary matters.

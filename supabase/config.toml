@@ -76,6 +76,7 @@ sql_paths = [
   "./seeds/04_notifications.sql",
   "./seeds/05_notifications_hi.sql",
   "./seeds/06_catalog_hi.sql",
+  "./seeds/07_mumbai_service_area.sql",
 ]
 
 [db.network_restrictions]

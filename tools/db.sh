@@ -49,7 +49,8 @@ case "$TARGET" in
     PSQL_AS_OWNER=("${PSQL_AS_SUPER[@]}")
     PROVE=(pg_prove -h "$PROXY" -U postgres -d postgres)
     SHELL_CMD=(psql -h "$PROXY" -U postgres -d postgres)
-    # Reference data only. The seeded customers and washers have made-up
+    # Reference data only: the catalogue, notification copy and the service
+    # area. The seeded customers and washers have made-up
     # Firebase UIDs no real phone can ever sign in as, so on a hosted database
     # they would be nothing but clutter in the ops console.
     SEEDS=(
@@ -57,6 +58,7 @@ case "$TARGET" in
       supabase/seeds/04_notifications.sql
       supabase/seeds/05_notifications_hi.sql
       supabase/seeds/06_catalog_hi.sql
+      supabase/seeds/07_mumbai_service_area.sql
     )
     export CLOUDSDK_ACTIVE_CONFIG_NAME="${CLOUDSDK_ACTIVE_CONFIG_NAME:-dcw}"
     ;;
@@ -94,8 +96,10 @@ connect_cloudsql() {
     gcr.io/cloud-sql-connectors/cloud-sql-proxy:2.18.2 \
     --address 0.0.0.0 --port 5432 "$INSTANCE" >/dev/null
 
-  if [[ "$(docker inspect -f '{{.State.Running}}' "$CLIENT" 2>/dev/null)" != "true" ]]; then
-    docker rm -f "$CLIENT" >/dev/null 2>&1 || true
+  # Started again if Docker was restarted under it; made if it never existed.
+  if docker inspect "$CLIENT" >/dev/null 2>&1; then
+    docker start "$CLIENT" >/dev/null
+  else
     "${COMPOSE[@]}" build db >/dev/null
     docker run -d --name "$CLIENT" --network "$NETWORK" \
       -v "$PWD/supabase/tests:/dcw/tests:ro" \
