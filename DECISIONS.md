@@ -1620,3 +1620,23 @@ nothing is queued. Ten simultaneous claims on a hundred queued rows took each ex
 What is left: a re-offer after a lapse still waits for the next knock, or for the next write on
 any instance, up to a minute; and a push whose drain dies after sending but before settling goes
 out a second time when its lease runs out.
+
+### D153 — Android APKs: the production identity on the hosted API, signed with a debug key — 2026-10-04
+**Decision.** Both apps are registered in Firebase for Android under their production packages,
+`com.daddycarwash.customer` and `com.daddycarwash.washer` — the identity the iPhone apps already
+use — with this Mac's debug-certificate fingerprints. `tools/build-apk.sh` builds `--flavor prod`
+from the staging entry point with `.env.staging`, which now carries Android's own Firebase API key,
+and `DcwFirebase.start` picks the app id and key for the platform it runs on. The release manifests
+declare internet, location and notifications, and the customer app's root build script gives
+mapbox_maps_flutter the Kotlin plugin that `android.builtInKotlin=false` otherwise leaves it
+without.
+**Reason.** APKs were asked for, to install by hand ahead of any Play listing. The hosted backend
+is the only one and the iPhone builds already go out under the production bundle ids, so Android
+matches: one name per app, in Firebase and on the phone. A debug key is enough to install by hand
+and for Firebase to recognise the app at sign-in; Play needs an upload key, which comes with the
+store listing (D034). The internet permission is the one no debug run would have caught: Flutter's
+debug manifest adds it, so only a release APK cannot reach the API without it.
+**Not yet.** The apps say STAGING in the corner on Android as on the iPhone. The fingerprints are
+this Mac's, so an APK built elsewhere cannot sign in until that machine's are added with
+`firebase apps:android:sha:create`. Both APKs install and reach phone sign-in on an emulator;
+sign-in itself was not exercised there.

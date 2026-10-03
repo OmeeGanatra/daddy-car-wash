@@ -47,7 +47,7 @@ done < .env.staging
 # shellcheck disable=SC1091
 set -a; source .env.staging; set +a
 
-for required in DCW_SUPABASE_URL DCW_SUPABASE_PUBLISHABLE_KEY DCW_FIREBASE_PROJECT_ID DCW_FIREBASE_IOS_API_KEY; do
+for required in DCW_SUPABASE_URL DCW_SUPABASE_PUBLISHABLE_KEY DCW_FIREBASE_PROJECT_ID DCW_FIREBASE_IOS_API_KEY DCW_FIREBASE_ANDROID_API_KEY; do
   [[ -n "${!required:-}" ]] || fail "$required is not set in .env.staging."
 done
 

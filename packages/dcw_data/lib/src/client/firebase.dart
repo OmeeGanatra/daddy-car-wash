@@ -11,23 +11,34 @@ import 'package:flutter/foundation.dart';
 /// Each app's registration in the DCWash Firebase project.
 ///
 /// Identifiers, not credentials: they say which app is asking, and Firebase
-/// checks them against the bundle id the request comes from. The one value
+/// checks them against the bundle id, or on Android the package name and
+/// signing certificate, the request comes from. The one value
 /// that looks like a key, the API key, arrives through the environment like
 /// every other public key the apps carry (D019), which also keeps it out of git
 /// where a secret scanner would flag it.
 enum DcwFirebaseApp {
   customer(
     iosAppId: '1:297852058971:ios:e0a02c8d1060d8c7c0ae7e',
+    androidAppId: '1:297852058971:android:3e7d565565a93518c0ae7e',
     iosBundleId: 'com.daddycarwash.customer',
   ),
   washer(
     iosAppId: '1:297852058971:ios:a00791e605c612cfc0ae7e',
+    androidAppId: '1:297852058971:android:8da556a601644b9fc0ae7e',
     iosBundleId: 'com.daddycarwash.washer',
   );
 
-  const DcwFirebaseApp({required this.iosAppId, required this.iosBundleId});
+  const DcwFirebaseApp({
+    required this.iosAppId,
+    required this.androidAppId,
+    required this.iosBundleId,
+  });
 
   final String iosAppId;
+
+  /// Registered under the same name on Android, the production package
+  /// `--flavor prod` builds; the dev and staging packages are not registered.
+  final String androidAppId;
   final String iosBundleId;
 
   /// The project both registrations belong to.
@@ -57,18 +68,20 @@ abstract final class DcwFirebase {
         'apps are registered in ${DcwFirebaseApp.projectId}.',
       );
     }
-    if (defaultTargetPlatform != TargetPlatform.iOS) {
+    final android = defaultTargetPlatform == TargetPlatform.android;
+    if (!android && defaultTargetPlatform != TargetPlatform.iOS) {
       throw const SignInUnavailable(
-        'Only the iPhone apps are registered in Firebase so far. Add the '
-        'Android apps in the Firebase console first.',
+        'The apps are registered in Firebase for iPhone and Android only.',
       );
     }
     final FirebaseApp firebase;
     try {
       firebase = await Firebase.initializeApp(
         options: FirebaseOptions(
-          apiKey: config.firebaseIosApiKey,
-          appId: app.iosAppId,
+          apiKey: android
+              ? config.firebaseAndroidApiKey
+              : config.firebaseIosApiKey,
+          appId: android ? app.androidAppId : app.iosAppId,
           messagingSenderId: DcwFirebaseApp.messagingSenderId,
           projectId: DcwFirebaseApp.projectId,
           storageBucket: DcwFirebaseApp.storageBucket,

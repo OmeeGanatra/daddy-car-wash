@@ -158,6 +158,7 @@ void main() {
               firebaseProjectId: 'test',
               mapboxPublicToken: token,
               firebaseIosApiKey: '',
+              firebaseAndroidApiKey: '',
             ),
           ),
         ],

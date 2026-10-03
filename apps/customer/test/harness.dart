@@ -72,6 +72,7 @@ class TestDeps {
     mapboxPublicToken: '',
     // Dev builds sign in as a seeded profile and never start Firebase.
     firebaseIosApiKey: '',
+    firebaseAndroidApiKey: '',
   );
 
   List<Override> get overrides => [
