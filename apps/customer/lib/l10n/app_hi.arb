@@ -1,6 +1,6 @@
 {
   "@@locale": "hi",
-  "appTitle": "Daddy Car Wash",
+  "appTitle": "WASHIT",
   "commonContinue": "आगे बढ़ें",
   "commonTryAgain": "अपना नेटवर्क देखकर फिर कोशिश करें।",
   "commonOffline": "इंटरनेट नहीं है। नेटवर्क देखकर फिर कोशिश करें।",
@@ -202,7 +202,7 @@
   "trackAssignedTitle": "वॉशर तय हो गया",
   "trackAssignedBody": "वे थोड़ी देर में निकलेंगे।",
   "trackDoneTitle": "हो गया",
-  "trackDoneBody": "Daddy Car Wash चुनने के लिए धन्यवाद।",
+  "trackDoneBody": "WASHIT चुनने के लिए धन्यवाद।",
   "trackStepBooked": "बुक हुआ",
   "trackStepAssigned": "वॉशर तय हुआ",
   "trackStepEnRoute": "रास्ते में",

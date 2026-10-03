@@ -1,5 +1,5 @@
 name: dcw_core
-description: Domain primitives for Daddy Car Wash — money, results, enums, state machine.
+description: Domain primitives for WASHIT — money, results, enums, state machine.
 version: 0.1.0
 publish_to: none
 resolution: workspace

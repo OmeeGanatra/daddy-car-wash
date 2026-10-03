@@ -3,5 +3,5 @@
      @string/app_name and this file did not exist, so an Android build failed
      to resolve it. iOS carries the same two names in Info.plist. -->
 <resources>
-    <string name="app_name">Daddy Car Wash</string>
+    <string name="app_name">WASHIT</string>
 </resources>

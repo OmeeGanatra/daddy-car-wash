@@ -4,7 +4,7 @@
 #   ./tools/build-apk.sh            # both apps
 #   ./tools/build-apk.sh customer   # or washer
 #
-# The production identity — com.daddycarwash.customer, "Daddy Car Wash" — is
+# The production identity — com.daddycarwash.customer, "WASHIT" — is
 # the one registered in Firebase, so that is the Android flavor; the backend
 # comes from .env.staging through the staging entry point, as on the iPhone.
 # Signed with this Mac's debug key, whose fingerprints are registered in
@@ -41,8 +41,8 @@ OUT="$PWD/build/apk"
 mkdir -p "$OUT"
 for app in "${APPS[@]}"; do
   case "$app" in
-    customer) name=DaddyCarWash ;;
-    washer) name=DaddyWasher ;;
+    customer) name=WASHIT ;;
+    washer) name=WASHIT-Partner ;;
   esac
   step "Building $app"
   (cd "apps/$app" && flutter build apk --release --flavor prod \

@@ -9,7 +9,7 @@ class AppStringsEn extends AppStrings {
   AppStringsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Daddy Car Wash';
+  String get appTitle => 'WASHIT';
 
   @override
   String get commonContinue => 'Continue';
@@ -686,7 +686,7 @@ class AppStringsEn extends AppStrings {
   String get trackDoneTitle => 'All done';
 
   @override
-  String get trackDoneBody => 'Thanks for using Daddy Car Wash.';
+  String get trackDoneBody => 'Thanks for using WASHIT.';
 
   @override
   String get trackStepBooked => 'Booked';

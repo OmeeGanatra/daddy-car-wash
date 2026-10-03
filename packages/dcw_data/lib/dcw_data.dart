@@ -1,4 +1,4 @@
-/// Data layer for Daddy Car Wash.
+/// Data layer for WASHIT.
 ///
 /// Owns the Supabase client, the auth boundary and every repository. Nothing
 /// above this layer touches `Map<String, dynamic>`.

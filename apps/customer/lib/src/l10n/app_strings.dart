@@ -101,7 +101,7 @@ abstract class AppStrings {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'Daddy Car Wash'**
+  /// **'WASHIT'**
   String get appTitle;
 
   /// No description provided for @commonContinue.
@@ -1313,7 +1313,7 @@ abstract class AppStrings {
   /// No description provided for @trackDoneBody.
   ///
   /// In en, this message translates to:
-  /// **'Thanks for using Daddy Car Wash.'**
+  /// **'Thanks for using WASHIT.'**
   String get trackDoneBody;
 
   /// No description provided for @trackStepBooked.

@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "Daddy Car Wash",
+  "appTitle": "WASHIT",
   "commonContinue": "Continue",
   "commonTryAgain": "Check your connection and try again.",
   "commonOffline": "No connection. Check your network and try again.",
@@ -351,7 +351,7 @@
   "trackAssignedTitle": "Washer assigned",
   "trackAssignedBody": "They will set out shortly.",
   "trackDoneTitle": "All done",
-  "trackDoneBody": "Thanks for using Daddy Car Wash.",
+  "trackDoneBody": "Thanks for using WASHIT.",
   "trackStepBooked": "Booked",
   "trackStepAssigned": "Washer assigned",
   "trackStepEnRoute": "On the way",

@@ -6,7 +6,7 @@
 enum DcwFlavor {
   dev('dev', 'DCW Dev'),
   staging('staging', 'DCW Staging'),
-  prod('prod', 'Daddy Car Wash');
+  prod('prod', 'WASHIT');
 
   const DcwFlavor(this.key, this.displayName);
 

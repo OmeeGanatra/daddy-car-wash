@@ -1640,3 +1640,17 @@ debug manifest adds it, so only a release APK cannot reach the API without it.
 this Mac's, so an APK built elsewhere cannot sign in until that machine's are added with
 `firebase apps:android:sha:create`. Both APKs install and reach phone sign-in on an emulator;
 sign-in itself was not exercised there.
+
+### D154 — The product is WASHIT — 2026-10-04
+**Decision.** Everything a person reads says WASHIT: the customer app is "WASHIT" and the washer app
+"WASHIT Partner" — under the icon, in the permission prompts, on the splash, in the app's own copy
+in English and Hindi — and so do the ops console and the coming-soon page at www.washit.me, a
+static page in `web/landing` served by Firebase Hosting from the `daddy-car-wash-dev` project.
+Identifiers stay as they are: the `com.daddycarwash.*` bundle ids and packages, the Firebase and
+App Store Connect registrations, the Cloud resources, and the `dcw` prefix in code.
+**Reason.** The product launches as WASHIT on washit.me. An identifier is fixed once a store or
+Firebase knows it — a new bundle id is a new App Store record and a new set of Firebase apps — and
+nobody ever sees one.
+**Not changed.** Invoices print the legal entity, `app_config.legal_name`, still "Daddy Car Wash
+Private Limited" until the company's registered name says otherwise. The names App Store Connect
+shows, which are also what TestFlight shows, are changed in App Store Connect.

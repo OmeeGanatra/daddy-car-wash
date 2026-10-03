@@ -93,7 +93,7 @@ enum UserRole {
 /// How a washer is engaged, which decides who is the supplier of record and
 /// therefore how GST, TCS and TDS apply. See D010.
 enum SupplyModel {
-  /// On payroll. Daddy Car Wash invoices the customer for the full value.
+  /// On payroll. WASHIT invoices the customer for the full value.
   employee('employee'),
 
   /// Independent. The washer supplies; the platform invoices commission and

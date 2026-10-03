@@ -1,4 +1,4 @@
-/// Daddy Car Wash design system.
+/// WASHIT design system.
 ///
 /// Screens compose from here and never define their own colours or text
 /// styles — enforced by the `dcw_no_raw_color` and `dcw_no_raw_text_style`

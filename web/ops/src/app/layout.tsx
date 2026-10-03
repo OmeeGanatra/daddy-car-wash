@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Daddy Car Wash — Ops",
+  title: "WASHIT — Ops",
   description: "Internal operations console.",
 };
 

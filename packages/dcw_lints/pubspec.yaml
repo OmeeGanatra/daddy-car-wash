@@ -1,5 +1,5 @@
 name: dcw_lints
-description: Design-system discipline checks for Daddy Car Wash.
+description: Design-system discipline checks for WASHIT.
 version: 0.2.0
 publish_to: none
 resolution: workspace

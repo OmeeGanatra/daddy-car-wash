@@ -1,4 +1,4 @@
-# Daddy Car Wash
+# WASHIT
 
 On-demand, doorstep car wash marketplace for India. Customers book a wash at their own address;
 a vetted washer is dispatched with kit and water; the job is tracked live, verified with

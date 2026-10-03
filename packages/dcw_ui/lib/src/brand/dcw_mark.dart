@@ -5,7 +5,7 @@ import 'dart:ui' as ui;
 import 'package:dcw_ui/src/tokens/dcw_colors.dart';
 import 'package:flutter/painting.dart';
 
-/// The Daddy Car Wash mark: a droplet with a clean gleam cut out of it.
+/// The WASHIT mark: a droplet with a clean gleam cut out of it.
 ///
 /// One silhouette and one cut, because the size this has to survive is 40
 /// logical pixels on a home screen, where anything with three elements turns

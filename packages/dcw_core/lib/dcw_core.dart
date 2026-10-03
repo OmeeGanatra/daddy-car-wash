@@ -1,4 +1,4 @@
-/// Domain primitives shared by every Daddy Car Wash surface.
+/// Domain primitives shared by every WASHIT surface.
 ///
 /// This package is pure Dart with no Flutter, no network and no I/O. Anything
 /// that needs a plugin, a socket or a file belongs in `dcw_data` instead.

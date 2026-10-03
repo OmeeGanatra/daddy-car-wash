@@ -12,7 +12,7 @@ export default function DashboardLayout({
         aria-label="Sections"
       >
         <div className="mb-6 px-2">
-          <p className="text-lg font-bold tracking-tight">Daddy Car Wash</p>
+          <p className="text-lg font-bold tracking-tight">WASHIT</p>
           <p className="text-xs text-warm-600 dark:text-navy-200">
             Operations
           </p>
