@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation";
+import { PhoneSignIn } from "@/app/login/phone-sign-in";
+import { firebaseConfigured } from "@/lib/firebase/client";
 import {
   devSignInAllowed,
   mintDevToken,
@@ -9,11 +11,11 @@ import {
 /**
  * Admin sign-in.
  *
- * Google Workspace SSO through Firebase in production, so no admin password
- * exists to leak and access is revoked by disabling the Google account. The
- * local button below exists so the console is exercisable against a seeded
- * database before that project exists, and is compiled out of any build whose
- * flavour is not `dev`.
+ * The same Firebase phone sign-in the apps use, against the live API: no admin
+ * password exists to leak, and access is revoked by taking the admin role off
+ * the profile (D158). The local button below exists so the console is
+ * exercisable against a seeded database, and is compiled out of any build
+ * whose flavour is not `dev`.
  */
 
 const SEEDED_ADMIN_UID = "fb_seed_admin_000000000";
@@ -41,15 +43,7 @@ export default async function LoginPage() {
           Operations console
         </p>
 
-        <button
-          type="button"
-          disabled
-          className="mt-8 w-full rounded-md bg-navy-800 px-4 py-3 text-sm
-                     font-semibold text-white disabled:opacity-50
-                     dark:bg-cyan-500 dark:text-navy-900"
-        >
-          Continue with Google
-        </button>
+        {firebaseConfigured && <PhoneSignIn />}
 
         <p className="mt-4 text-xs text-warm-400">
           Restricted to WASHIT accounts.

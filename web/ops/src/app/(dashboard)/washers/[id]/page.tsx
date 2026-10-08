@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { createSessionClient } from "@/lib/supabase/session-client";
-import { reviewDocument, setWasherStatus } from "@/lib/actions/ops";
+import { approveWasher, reviewDocument, setWasherStatus } from "@/lib/actions/ops";
 import { ActionButton, ReasonAction } from "@/components/action-form";
 import {
   Failure,
@@ -54,9 +54,15 @@ type Doc = {
 };
 
 const NEXT_STATUS: Record<string, { to: string; label: string; tone: "default" | "danger" }[]> = {
-  applied: [{ to: "under_review", label: "Start review", tone: "default" }],
+  // "approve" is not a status: it verifies the washer and gives them areas and
+  // hours as well, which is what makes them dispatchable (D157).
+  applied: [
+    { to: "approve", label: "Verify and approve", tone: "default" },
+    { to: "under_review", label: "Start review", tone: "default" },
+    { to: "blocked", label: "Reject", tone: "danger" },
+  ],
   under_review: [
-    { to: "active", label: "Approve", tone: "default" },
+    { to: "approve", label: "Verify and approve", tone: "default" },
     { to: "blocked", label: "Reject", tone: "danger" },
   ],
   active: [
@@ -137,7 +143,9 @@ export default async function WasherPage({
                 label={option.label}
                 action={async () => {
                   "use server";
-                  return setWasherStatus(id, option.to, "");
+                  return option.to === "approve"
+                    ? approveWasher(id)
+                    : setWasherStatus(id, option.to, "");
                 }}
               />
             ),

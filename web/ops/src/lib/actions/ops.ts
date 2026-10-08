@@ -87,6 +87,19 @@ export async function setWasherStatus(
   );
 }
 
+/**
+ * Verify and approve in one step: active, identity verified by the admin doing
+ * it, and areas and hours if the washer has none, so they are offered jobs
+ * straight away. Setting the status alone left dispatch passing them over (D157).
+ */
+export async function approveWasher(washerId: string): Promise<ActionResult> {
+  return call(
+    "ops_approve_washer",
+    { p_washer_id: washerId },
+    `/washers/${washerId}`,
+  );
+}
+
 export async function reviewDocument(
   documentId: string,
   approve: boolean,

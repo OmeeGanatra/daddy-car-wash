@@ -86,7 +86,10 @@ export async function readSession(): Promise<OpsSession | null> {
   }
 }
 
-export async function writeSession(token: string): Promise<void> {
+export async function writeSession(
+  token: string,
+  maxAgeSeconds = 60 * 60 * 8,
+): Promise<void> {
   (await cookies()).set(COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
@@ -95,7 +98,10 @@ export async function writeSession(token: string): Promise<void> {
     // not good enough for it.
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: 60 * 60 * 8,
+    // A Firebase token lasts an hour; the cookie lasts as long as it does, so
+    // an expired session is a missing cookie and the middleware sends the
+    // browser to sign in, instead of every page rendering empty.
+    maxAge: maxAgeSeconds,
   });
 }
 

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SessionKeeper } from "@/components/session-keeper";
 import { NAV } from "@/lib/nav";
 
 export default function DashboardLayout({
@@ -6,6 +7,7 @@ export default function DashboardLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <div className="flex min-h-screen">
+      <SessionKeeper />
       <nav
         className="w-64 shrink-0 border-r border-warm-200 bg-warm-100 p-4
                    dark:border-navy-700 dark:bg-navy-800"
