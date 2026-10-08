@@ -7,7 +7,7 @@
 # --xcode stops once the archive is built and opens it in Xcode's Organizer,
 # where Distribute App uploads it under the Apple ID Xcode is signed in with.
 # No API key needed, and Xcode makes the distribution certificate itself the
-# first time. Everything that decides what the build is — the staging entry
+# first time. Everything that decides what the build is — the production entry
 # point, .env.staging, the build number — is the same either way.
 #
 # Reads .env.staging for the dart-defines the app needs — a TestFlight build

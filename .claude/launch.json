@@ -4,8 +4,24 @@
     {
       "name": "ops",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--dir", "web/ops", "dev"],
+      "runtimeArgs": [
+        "--dir",
+        "web/ops",
+        "dev"
+      ],
       "port": 3000
+    },
+    {
+      "name": "ops-live",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--dir",
+        "web/ops",
+        "start",
+        "--port",
+        "3100"
+      ],
+      "port": 3100
     }
   ]
 }
