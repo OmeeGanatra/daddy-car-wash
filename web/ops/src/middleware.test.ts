@@ -16,7 +16,7 @@ function request(pathname: string, { signedIn = false } = {}) {
   const url = new URL(`https://ops.example${pathname}`);
   return {
     nextUrl: { pathname, clone: () => new URL(url) },
-    cookies: { has: (name: string) => signedIn && name === "dcw_ops_session" },
+    cookies: { has: (name: string) => signedIn && name === "__session" },
   } as unknown as Parameters<typeof middleware>[0];
 }
 

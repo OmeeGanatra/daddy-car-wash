@@ -13,7 +13,9 @@ import { cookies } from "next/headers";
  * which tells you nothing about whether the page works. See DECISIONS.md D043.
  */
 
-const COOKIE = "dcw_ops_session";
+// The one cookie name Firebase Hosting passes through to Cloud Run; it strips
+// every other, which would sign every admin out on every request (D160).
+const COOKIE = "__session";
 
 /** Supabase's documented local secret. Used by no deployed environment. */
 const LOCAL_JWT_SECRET =

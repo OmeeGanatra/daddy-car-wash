@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { PhoneSignIn } from "@/app/login/phone-sign-in";
+import { SignInChoice } from "@/app/login/sign-in-choice";
 import { firebaseConfigured } from "@/lib/firebase/client";
 import {
   devSignInAllowed,
@@ -43,7 +43,7 @@ export default async function LoginPage() {
           Operations console
         </p>
 
-        {firebaseConfigured && <PhoneSignIn />}
+        {firebaseConfigured && <SignInChoice />}
 
         <p className="mt-4 text-xs text-warm-400">
           Restricted to WASHIT accounts.

@@ -15,7 +15,7 @@ vi.mock("next/headers", () => ({
   }),
 }));
 
-const COOKIE = "dcw_ops_session";
+const COOKIE = "__session";
 const LOCAL_SECRET = "super-secret-jwt-token-with-at-least-32-characters-long";
 
 function claimsOf(token: string): Record<string, unknown> {

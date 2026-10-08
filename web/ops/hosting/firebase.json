@@ -1,0 +1,9 @@
+{
+  "hosting": {
+    "site": "dcwash-4013f",
+    "public": "public",
+    "rewrites": [
+      { "source": "**", "run": { "serviceId": "dcw-ops", "region": "asia-south1" } }
+    ]
+  }
+}

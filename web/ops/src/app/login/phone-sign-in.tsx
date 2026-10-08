@@ -78,7 +78,7 @@ export function PhoneSignIn() {
     "mt-4 w-full rounded-md bg-navy-800 px-4 py-3 text-sm font-semibold text-white disabled:opacity-50 dark:bg-cyan-500 dark:text-navy-900";
 
   return (
-    <div className="mt-8">
+    <div className="mt-6">
       {sent ? (
         <form onSubmit={confirm}>
           <label className="text-sm font-medium" htmlFor="code">

@@ -12,7 +12,7 @@ import { NextResponse, type NextRequest } from "next/server";
  * cookie gets a console shell with no data in it.
  */
 export function middleware(request: NextRequest) {
-  const hasSession = request.cookies.has("dcw_ops_session");
+  const hasSession = request.cookies.has("__session");
   const isLogin = request.nextUrl.pathname === "/login";
 
   if (!hasSession && !isLogin) {
