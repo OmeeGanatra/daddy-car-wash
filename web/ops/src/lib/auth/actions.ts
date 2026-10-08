@@ -43,12 +43,18 @@ export async function startSession(token: string): Promise<Outcome> {
       auth: { persistSession: false, autoRefreshToken: false },
     },
   );
-  const { data, error } = await db.from("profiles").select("role").limit(1);
+  // By the token's own subject: an admin may read every profile, so "the first
+  // one I can see" is somebody else's as often as not.
+  const { data, error } = await db
+    .from("profiles")
+    .select("role")
+    .eq("firebase_uid", claims.sub)
+    .limit(1);
   if (error) {
     return { ok: false, message: "The server could not be reached. Try again." };
   }
   if (data?.[0]?.role !== "admin") {
-    return { ok: false, message: "This number does not belong to an admin." };
+    return { ok: false, message: "This account is not an admin." };
   }
 
   await writeSession(token, claims.exp - now);
