@@ -1723,3 +1723,14 @@ and publishes it with the site; `/book` is never cached, so a deploy reaches peo
 **Reason.** Asked for; the app already ran without a map, so a web build was the shortest path to
 the whole booking flow. Firebase allows phone sign-in in a browser only on authorized domains, so
 `www.washit.me` and `washit.me` must be added to DCWash's authorized domains.
+
+### D162 — Play builds are signed with an upload key kept off the repo — 2026-10-08
+**Decision.** An upload key (`~/.washit-signing/upload-keystore.jks`, alias `upload`) signs release
+builds of both apps; `apps/*/android/key.properties` names it and holds its random password and is
+git-ignored. Without that file release builds fall back to the debug key. `tools/build-aab.sh`
+builds App Bundles numbered by commit count. The upload key's fingerprints are registered on both
+Android apps in Firebase beside the debug key's.
+**Reason.** Play refuses a debug-signed bundle, and its version codes must only go up. With Play App
+Signing, Google re-signs what people download with its own key, whose SHA-1 and SHA-256 (Play
+Console → Test and release → App integrity) must also be added in Firebase, or phone sign-in fails
+for every install from Play. Lose the upload key and Play support can reset it, slowly; back it up.
