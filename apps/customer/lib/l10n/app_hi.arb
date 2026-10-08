@@ -277,7 +277,6 @@
   "addVehicleMakeHint": "होंडा",
   "addVehicleModelHint": "सिटी",
   "addVehicleModel": "मॉडल",
-  "addVehicleModelHint": "सिटी",
   "addVehicleRegistration": "गाड़ी नंबर",
   "addVehicleRegistrationHint": "MH12AB1234",
   "addVehicleRegistrationInvalid": "MH12AB1234 या 22BH1234A जैसा नंबर डालें",
@@ -351,5 +350,12 @@
   "addAddressSetOnMap": "नक़्शे पर जगह चुनें",
   "addAddressSpotSet": "नक़्शे पर जगह चुनी गई",
   "addAddressNeedsSpot": "पहले नक़्शे पर जगह चुनें।",
-  "pickLocationServed": "हम {zone} में वॉश करते हैं।"
+  "pickLocationServed": "हम {zone} में वॉश करते हैं।",
+  "accountPrivacy": "गोपनीयता नीति",
+  "accountTerms": "सेवा की शर्तें",
+  "accountDelete": "खाता हटाएं",
+  "accountDeleteTitle": "अपना खाता हटाएं?",
+  "accountDeleteKeep": "खाता रखें",
+  "accountDeleteFailed": "आपका खाता नहीं हट सका। अगर कोई धुलाई चल रही है, तो उसके पूरी होने के बाद फिर कोशिश करें।",
+  "accountDeleteBody": "आपकी आने वाली बुकिंग रद्द हो जाएंगी और आपका नाम, गाड़ियाँ और पते हमेशा के लिए हटा दिए जाएंगे। पिछली बुकिंग और बिल टैक्स कानून के कारण रखे जाते हैं। इसे वापस नहीं किया जा सकता।"
 }

@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:washer/features/account/account_actions.dart';
 import 'package:washer/router/routes.dart';
 import 'package:washer/src/l10n/app_strings.dart';
 
@@ -124,6 +125,19 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                   color: colors.textSecondary,
                 ),
                 textAlign: TextAlign.center,
+              ),
+              Wrap(
+                alignment: WrapAlignment.center,
+                children: [
+                  TextButton(
+                    onPressed: () => openPage(DcwLinks.partnerTerms),
+                    child: Text(s.accountTerms),
+                  ),
+                  TextButton(
+                    onPressed: () => openPage(DcwLinks.privacy),
+                    child: Text(s.accountPrivacy),
+                  ),
+                ],
               ),
             ],
           ),

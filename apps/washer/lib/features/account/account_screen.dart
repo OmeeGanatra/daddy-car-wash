@@ -1,8 +1,10 @@
+import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:washer/features/account/account_actions.dart';
 import 'package:washer/features/status/status_screen.dart';
 import 'package:washer/router/routes.dart';
 import 'package:washer/src/l10n/app_strings.dart';
@@ -58,7 +60,29 @@ class AccountScreen extends ConsumerWidget {
             onPressed: () => context.push(Routes.language),
             isFullWidth: true,
           ),
-          const SizedBox(height: DcwSpacing.xxxl),
+          const SizedBox(height: DcwSpacing.sm),
+          DcwButton(
+            label: s.accountHelp,
+            icon: Icons.support_agent_rounded,
+            variant: DcwButtonVariant.secondary,
+            onPressed: () => openPage(DcwLinks.support),
+            isFullWidth: true,
+          ),
+          const SizedBox(height: DcwSpacing.lg),
+          Wrap(
+            alignment: WrapAlignment.center,
+            children: [
+              TextButton(
+                onPressed: () => openPage(DcwLinks.privacy),
+                child: Text(s.accountPrivacy),
+              ),
+              TextButton(
+                onPressed: () => openPage(DcwLinks.partnerTerms),
+                child: Text(s.accountTerms),
+              ),
+            ],
+          ),
+          const SizedBox(height: DcwSpacing.xxl),
           DcwButton(
             label: s.jobsSignOut,
             icon: Icons.logout_rounded,
@@ -66,6 +90,8 @@ class AccountScreen extends ConsumerWidget {
             onPressed: () => ref.read(authServiceProvider).signOut(),
             isFullWidth: true,
           ),
+          const SizedBox(height: DcwSpacing.sm),
+          const DeleteAccountButton(),
         ],
       ),
     );

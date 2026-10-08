@@ -104,6 +104,18 @@ class FakeProfileRepository implements ProfileRepository {
     );
     return Result.ok(_profile!);
   }
+
+  /// Set to make the next [deleteMine] fail, as the server does while a wash
+  /// is under way.
+  DcwFailure? nextDeleteFailure;
+
+  @override
+  Future<Result<void>> deleteMine() async {
+    final failure = _take(nextDeleteFailure, () => nextDeleteFailure = null);
+    if (failure != null) return Result.err(failure);
+    _profile = null;
+    return const Result.ok(null);
+  }
 }
 
 class FakeAddressRepository implements AddressRepository {

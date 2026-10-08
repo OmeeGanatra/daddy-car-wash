@@ -2203,6 +2203,48 @@ abstract class AppStrings {
   /// In en, this message translates to:
   /// **'We wash in {zone}.'**
   String pickLocationServed(String zone);
+
+  /// Opens the privacy policy on the website.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get accountPrivacy;
+
+  /// Opens the terms on the website.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of service'**
+  String get accountTerms;
+
+  /// Destructive action at the bottom of the account screen, and the confirm button.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get accountDelete;
+
+  /// Title of the confirmation dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get accountDeleteTitle;
+
+  /// Cancels deleting.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep my account'**
+  String get accountDeleteKeep;
+
+  /// Shown when deleting fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account could not be deleted. If a wash is under way, try again once it is finished.'**
+  String get accountDeleteFailed;
+
+  /// What deleting does, in the confirmation dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'We cancel any upcoming bookings and permanently remove your name, cars and addresses. Past bookings and invoices are kept because tax law requires it. This cannot be undone.'**
+  String get accountDeleteBody;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

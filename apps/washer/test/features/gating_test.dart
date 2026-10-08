@@ -79,7 +79,7 @@ void main() {
       await deps.signIn(tester);
 
       expect(find.text('Application received'), findsOneWidget);
-      expect(find.textContaining('Upload your documents'), findsOneWidget);
+      expect(find.textContaining('We will call you'), findsOneWidget);
       expect(find.text('Applied'), findsOneWidget);
     });
 
@@ -123,7 +123,7 @@ void main() {
       expect(find.text('Approved to work'), findsOneWidget);
     });
 
-    testWidgets('a washer who never applied is told so, not shown an error', (
+    testWidgets('a washer who never applied is asked to, not shown an error', (
       tester,
     ) async {
       final deps = TestDeps(profile: completeProfile());
@@ -131,7 +131,23 @@ void main() {
       await tester.pumpWidget(harness(const StatusScreen(), deps: deps));
       await deps.signIn(tester);
 
-      expect(find.text('You have not applied yet'), findsOneWidget);
+      expect(find.text('Apply to wash with WASHIT'), findsOneWidget);
+    });
+
+    testWidgets('applying turns into an application received', (tester) async {
+      final deps = TestDeps(profile: completeProfile());
+      addTearDown(deps.dispose);
+      deps.washers
+        ..areas = const [ServiceArea(id: 'z1', name: 'Malad & nearby')]
+        ..applied = washerWith(WasherStatus.applied);
+      await tester.pumpWidget(harness(const StatusScreen(), deps: deps));
+      await deps.signIn(tester);
+
+      expect(find.text('Malad & nearby'), findsOneWidget);
+      await tester.tap(find.text('Apply'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Application received'), findsOneWidget);
     });
 
     testWidgets('a fetch failure offers a retry', (tester) async {

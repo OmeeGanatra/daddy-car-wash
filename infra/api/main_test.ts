@@ -203,6 +203,63 @@ Deno.test("PostgREST down is a 502, not a hang", async () => {
   await response.body?.cancel();
 });
 
+// ---- deleting an account -------------------------------------------------------
+
+function withAccounts(fail = false) {
+  const removed: string[] = [];
+  const handle = createHandler({
+    ...options,
+    accounts: {
+      remove(uid) {
+        removed.push(uid);
+        return fail
+          ? Promise.reject(new Error("Identity Toolkit 503"))
+          : Promise.resolve();
+      },
+    },
+  });
+  return { handle, removed };
+}
+
+const rpc = async (name: string, signedIn = true) =>
+  new Request(`https://api.example/rest/v1/rpc/${name}`, {
+    method: "POST",
+    headers: signedIn
+      ? { authorization: `Bearer ${await firebaseToken()}` }
+      : {},
+    body: "{}",
+  });
+
+Deno.test("deleting your account deletes your Firebase sign-in too", async () => {
+  const { handle, removed } = withAccounts();
+  const response = await handle(await rpc("delete_my_account"));
+  await response.body?.cancel();
+  assertEquals(response.status, 200);
+  assertEquals(removed, ["uid-123"]);
+});
+
+Deno.test("no other call, and nobody signed out, deletes a sign-in", async () => {
+  const { handle, removed } = withAccounts();
+  for (
+    const request of [
+      await rpc("create_booking"),
+      await rpc("delete_my_account", false),
+    ]
+  ) {
+    const response = await handle(request);
+    await response.body?.cancel();
+  }
+  assertEquals(removed, []);
+});
+
+Deno.test("Firebase failing to delete the sign-in does not undo the answer", async () => {
+  const { handle, removed } = withAccounts(true);
+  const response = await handle(await rpc("delete_my_account"));
+  await response.body?.cancel();
+  assertEquals(response.status, 200);
+  assertEquals(removed, ["uid-123"]);
+});
+
 // Closes the stand-in server once every test above has run.
 Deno.test({
   name: "(shut down the stand-in PostgREST)",

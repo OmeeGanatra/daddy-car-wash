@@ -6,12 +6,12 @@
 FROM denoland/deno:2.9.7 AS gateway
 WORKDIR /src
 COPY deno.json deno.lock ./
-COPY auth.ts google.ts main.ts multipart.ts photos.ts push.ts push_sender.ts ./
+COPY accounts.ts auth.ts google.ts main.ts multipart.ts photos.ts push.ts push_sender.ts ./
 # The network it may reach, and nothing else: its own two ports, Google's
 # signing keys, the metadata server for the service account's token, Cloud
 # Storage for job photographs, and FCM for push.
 RUN deno compile --frozen \
-      --allow-net=0.0.0.0,127.0.0.1,www.googleapis.com,metadata.google.internal,storage.googleapis.com,fcm.googleapis.com \
+      --allow-net=0.0.0.0,127.0.0.1,www.googleapis.com,metadata.google.internal,storage.googleapis.com,fcm.googleapis.com,identitytoolkit.googleapis.com \
       --allow-env \
       --allow-run=/usr/local/bin/postgrest \
       --output /out/api main.ts

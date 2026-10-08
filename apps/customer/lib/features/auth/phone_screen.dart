@@ -1,4 +1,6 @@
 import 'dart:async';
+
+import 'package:customer/features/account/account_actions.dart';
 import 'package:customer/router/routes.dart';
 import 'package:customer/src/l10n/app_strings.dart';
 import 'package:dcw_core/dcw_core.dart';
@@ -123,6 +125,19 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                   color: colors.textSecondary,
                 ),
                 textAlign: TextAlign.center,
+              ),
+              Wrap(
+                alignment: WrapAlignment.center,
+                children: [
+                  TextButton(
+                    onPressed: () => openPage(DcwLinks.terms),
+                    child: Text(s.accountTerms),
+                  ),
+                  TextButton(
+                    onPressed: () => openPage(DcwLinks.privacy),
+                    child: Text(s.accountPrivacy),
+                  ),
+                ],
               ),
             ],
           ),

@@ -1188,4 +1188,27 @@ class AppStringsEn extends AppStrings {
   String pickLocationServed(String zone) {
     return 'We wash in $zone.';
   }
+
+  @override
+  String get accountPrivacy => 'Privacy policy';
+
+  @override
+  String get accountTerms => 'Terms of service';
+
+  @override
+  String get accountDelete => 'Delete account';
+
+  @override
+  String get accountDeleteTitle => 'Delete your account?';
+
+  @override
+  String get accountDeleteKeep => 'Keep my account';
+
+  @override
+  String get accountDeleteFailed =>
+      'Your account could not be deleted. If a wash is under way, try again once it is finished.';
+
+  @override
+  String get accountDeleteBody =>
+      'We cancel any upcoming bookings and permanently remove your name, cars and addresses. Past bookings and invoices are kept because tax law requires it. This cannot be undone.';
 }

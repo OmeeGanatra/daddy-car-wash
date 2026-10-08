@@ -32,6 +32,12 @@ abstract interface class ProfileRepository {
     String? avatarUrl,
     String? locale,
   });
+
+  /// Deletes the caller's account: upcoming bookings are cancelled, personal
+  /// details, cars and addresses removed, and the API deletes the Firebase
+  /// sign-in in the same call. Refused while a wash is under way. The caller
+  /// signs out afterwards; there is nobody left to be signed in as.
+  Future<Result<void>> deleteMine();
 }
 
 class SupabaseProfileRepository implements ProfileRepository {
@@ -83,5 +89,10 @@ class SupabaseProfileRepository implements ProfileRepository {
         .select()
         .single();
     return Profile.fromJson(row);
+  });
+
+  @override
+  Future<Result<void>> deleteMine() => guard(() async {
+    await _client.rpc<void>('delete_my_account');
   });
 }

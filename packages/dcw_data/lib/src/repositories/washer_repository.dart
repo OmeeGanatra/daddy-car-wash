@@ -1,20 +1,45 @@
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/src/models/washer_profile.dart';
 import 'package:dcw_data/src/repositories/error_mapping.dart';
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Reads the signed-in washer's working profile.
+/// What a washer travels to jobs on.
+enum WasherVehicle {
+  bike('bike'),
+  scooter('scooter'),
+  van('van');
+
+  const WasherVehicle(this.wireName);
+  final String wireName;
+}
+
+/// One of the areas we serve, as a washer chooses where to work.
+@immutable
+class ServiceArea {
+  const ServiceArea({required this.id, required this.name});
+
+  final String id;
+  final String name;
+}
+
+/// The signed-in washer's working profile, and their application for one.
 ///
-/// There is no create or update here on purpose: status, KYC state and
-/// capabilities are set by ops, and a washer promoting themselves to active
-/// would defeat the point of vetting. The database enforces it too.
-// A one-method interface today, deliberately. It is the repository boundary
-// the washer app is written against, and it gains documents, shifts and
-// availability in M4 — collapsing it to a function now only to expand it back
-// later would churn every call site.
-// ignore: one_member_abstracts
+/// Status, KYC state and capabilities are still set by ops alone — a washer
+/// promoting themselves to active would defeat the point of vetting, and the
+/// database enforces it. What a washer can do is apply (D157).
 abstract interface class WasherRepository {
   Future<Result<WasherProfile?>> fetchMine();
+
+  /// The areas we serve, for the application form.
+  Future<Result<List<ServiceArea>>> serviceAreas();
+
+  /// Applies to work: recorded as applied, for ops to approve. Applying again
+  /// returns the application already made.
+  Future<Result<WasherProfile>> apply({
+    required WasherVehicle vehicle,
+    required List<String> areaIds,
+  });
 }
 
 class SupabaseWasherRepository implements WasherRepository {
@@ -27,6 +52,31 @@ class SupabaseWasherRepository implements WasherRepository {
     final rows = await _client.from('washer_profiles').select().limit(1);
     if (rows.isEmpty) return null;
     return WasherProfile.fromJson(rows.first);
+  });
+
+  @override
+  Future<Result<List<ServiceArea>>> serviceAreas() => guard(() async {
+    final rows = await _client
+        .from('zones')
+        .select('id, name')
+        .eq('is_serviceable', true)
+        .order('name');
+    return [
+      for (final row in rows)
+        ServiceArea(id: row['id'] as String, name: row['name'] as String),
+    ];
+  });
+
+  @override
+  Future<Result<WasherProfile>> apply({
+    required WasherVehicle vehicle,
+    required List<String> areaIds,
+  }) => guard(() async {
+    final row = await _client.rpc<Map<String, dynamic>>(
+      'apply_as_washer',
+      params: {'p_vehicle_type': vehicle.wireName, 'p_zone_ids': areaIds},
+    );
+    return WasherProfile.fromJson(row);
   });
 }
 
@@ -45,5 +95,26 @@ class FakeWasherRepository implements WasherRepository {
     nextFailure = null;
     if (failure != null) return Result.err(failure);
     return Result.ok(profile);
+  }
+
+  List<ServiceArea> areas = const [];
+
+  /// The application [apply] records, for a test to supply.
+  WasherProfile? applied;
+
+  @override
+  Future<Result<List<ServiceArea>>> serviceAreas() async => Result.ok(areas);
+
+  @override
+  Future<Result<WasherProfile>> apply({
+    required WasherVehicle vehicle,
+    required List<String> areaIds,
+  }) async {
+    final failure = nextFailure;
+    nextFailure = null;
+    if (failure != null) return Result.err(failure);
+    profile ??= applied;
+    if (profile == null) return const Result.err(NotFoundFailure('washer'));
+    return Result.ok(profile!);
   }
 }

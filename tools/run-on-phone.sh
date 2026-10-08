@@ -34,7 +34,9 @@ DEFINES=()
 
 if [[ "$MODE" == "--staging" ]]; then
   [[ -f .env.staging ]] || fail "No .env.staging. Copy .env.staging.example and fill it in."
-  ENTRY=lib/main_staging.dart
+  # The production entry point: the hosted API without the STAGING ribbon
+  # (D156).
+  ENTRY=lib/main_prod.dart
   while IFS='=' read -r key value; do
     [[ "$key" =~ ^DCW_ ]] || continue
     DEFINES+=("--dart-define=$key=$value")

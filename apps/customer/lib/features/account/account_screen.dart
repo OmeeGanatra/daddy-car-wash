@@ -1,5 +1,7 @@
+import 'package:customer/features/account/account_actions.dart';
 import 'package:customer/router/routes.dart';
 import 'package:customer/src/l10n/app_strings.dart';
+import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
 import 'package:flutter/material.dart';
@@ -68,6 +70,17 @@ class AccountScreen extends ConsumerWidget {
             label: s.homeHelp,
             onTap: () => context.push(Routes.support),
           ),
+          const SizedBox(height: DcwSpacing.lg),
+          _Row(
+            icon: Icons.privacy_tip_outlined,
+            label: s.accountPrivacy,
+            onTap: () => openPage(DcwLinks.privacy),
+          ),
+          _Row(
+            icon: Icons.description_outlined,
+            label: s.accountTerms,
+            onTap: () => openPage(DcwLinks.terms),
+          ),
           const SizedBox(height: DcwSpacing.xxxl),
           DcwButton(
             label: s.homeSignOut,
@@ -76,6 +89,8 @@ class AccountScreen extends ConsumerWidget {
             onPressed: () => ref.read(authServiceProvider).signOut(),
             isFullWidth: true,
           ),
+          const SizedBox(height: DcwSpacing.sm),
+          const DeleteAccountButton(),
         ],
       ),
     );

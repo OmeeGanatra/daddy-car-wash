@@ -56,6 +56,9 @@ gcloud storage buckets add-iam-policy-binding "gs://$PHOTO_BUCKET" \
 gcloud services enable fcm.googleapis.com >/dev/null
 gcloud projects add-iam-policy-binding "$PROJECT" --condition=None \
   --member="serviceAccount:$ACCOUNT" --role=roles/firebasecloudmessaging.admin >/dev/null
+# Deleting an account deletes its Firebase sign-in too (D155).
+gcloud projects add-iam-policy-binding "$PROJECT" --condition=None \
+  --member="serviceAccount:$ACCOUNT" --role=roles/firebaseauth.admin >/dev/null
 # Generated once, kept only in Secret Manager. Cloud Run reads it into the API;
 # the scheduler job below is given the same value.
 if ! gcloud secrets describe "$PUSH_SECRET_NAME" >/dev/null 2>&1; then
@@ -66,7 +69,7 @@ if ! gcloud secrets describe "$PUSH_SECRET_NAME" >/dev/null 2>&1; then
 fi
 gcloud secrets add-iam-policy-binding "$PUSH_SECRET_NAME" \
   --member="serviceAccount:$ACCOUNT" --role=roles/secretmanager.secretAccessor >/dev/null
-echo "$ACCOUNT: cloudsql.client, its two secrets, create in gs://$PHOTO_BUCKET, send through FCM"
+echo "$ACCOUNT: cloudsql.client, its two secrets, create in gs://$PHOTO_BUCKET, send through FCM, delete sign-ins"
 
 step "Building $IMAGE"
 gcloud builds submit infra/api --tag="$IMAGE"

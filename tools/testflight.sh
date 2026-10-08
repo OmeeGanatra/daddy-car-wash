@@ -79,8 +79,11 @@ step "Building"
 BUILT=0
 (
   cd "apps/$APP"
+  # The production entry point: the same hosted API as staging (.env.staging
+  # is the only hosted environment), without the STAGING ribbon that App
+  # Review and every customer would otherwise see (D156).
   flutter build ipa \
-    -t lib/main_staging.dart \
+    -t lib/main_prod.dart \
     --release \
     --build-name="$VERSION" \
     --build-number="$BUILD_NUMBER" \

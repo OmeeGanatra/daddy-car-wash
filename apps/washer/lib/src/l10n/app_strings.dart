@@ -923,7 +923,7 @@ abstract class AppStrings {
   /// No description provided for @statusAppliedBody.
   ///
   /// In en, this message translates to:
-  /// **'Upload your documents so we can verify you.'**
+  /// **'We will call you to verify your identity. You can start taking jobs as soon as you are approved.'**
   String get statusAppliedBody;
 
   /// No description provided for @statusUnderReviewTitle.
@@ -1039,6 +1039,108 @@ abstract class AppStrings {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 change still to upload — waiting for signal} other{{count} changes still to upload — waiting for signal}}'**
   String gateUploadsPending(int count);
+
+  /// Opens the privacy policy on the website.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get accountPrivacy;
+
+  /// Opens the terms on the website.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of service'**
+  String get accountTerms;
+
+  /// Destructive action at the bottom of the account screen, and the confirm button.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get accountDelete;
+
+  /// Title of the confirmation dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get accountDeleteTitle;
+
+  /// Cancels deleting.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep my account'**
+  String get accountDeleteKeep;
+
+  /// Shown when deleting fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account could not be deleted. If a wash is under way, try again once it is finished.'**
+  String get accountDeleteFailed;
+
+  /// Opens the support page on the website.
+  ///
+  /// In en, this message translates to:
+  /// **'Help and support'**
+  String get accountHelp;
+
+  /// What deleting does, in the confirmation dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'You stop receiving jobs, and your name and details are permanently removed. Records of the jobs you did and your earnings are kept because tax law requires it. This cannot be undone.'**
+  String get accountDeleteBody;
+
+  /// Heading of the washer application form.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply to wash with WASHIT'**
+  String get applyTitle;
+
+  /// What applying involves.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us how you travel and where you want to work. We will verify your identity and tell you here once you are approved.'**
+  String get applyBody;
+
+  /// Label above the vehicle choices.
+  ///
+  /// In en, this message translates to:
+  /// **'You travel on'**
+  String get applyVehicleLabel;
+
+  /// Vehicle choice.
+  ///
+  /// In en, this message translates to:
+  /// **'Bike'**
+  String get applyVehicleBike;
+
+  /// Vehicle choice.
+  ///
+  /// In en, this message translates to:
+  /// **'Scooter'**
+  String get applyVehicleScooter;
+
+  /// Vehicle choice.
+  ///
+  /// In en, this message translates to:
+  /// **'Van'**
+  String get applyVehicleVan;
+
+  /// Label above the area choices.
+  ///
+  /// In en, this message translates to:
+  /// **'Areas you want to work in'**
+  String get applyAreasLabel;
+
+  /// Sends the application.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get applySubmit;
+
+  /// Shown when applying fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Your application could not be sent. Check your connection and try again.'**
+  String get applyFailed;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

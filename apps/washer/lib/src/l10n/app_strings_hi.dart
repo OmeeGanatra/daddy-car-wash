@@ -505,7 +505,7 @@ class AppStringsHi extends AppStrings {
 
   @override
   String get statusAppliedBody =>
-      'अपने दस्तावेज़ अपलोड करें ताकि हम सत्यापन कर सकें।';
+      'आपकी पहचान की पुष्टि के लिए हम आपको कॉल करेंगे। मंज़ूरी मिलते ही आप काम लेना शुरू कर सकते हैं।';
 
   @override
   String get statusUnderReviewTitle => 'हम आपके दस्तावेज़ देख रहे हैं';
@@ -608,4 +608,59 @@ class AppStringsHi extends AppStrings {
     );
     return '$_temp0';
   }
+
+  @override
+  String get accountPrivacy => 'गोपनीयता नीति';
+
+  @override
+  String get accountTerms => 'सेवा की शर्तें';
+
+  @override
+  String get accountDelete => 'खाता हटाएं';
+
+  @override
+  String get accountDeleteTitle => 'अपना खाता हटाएं?';
+
+  @override
+  String get accountDeleteKeep => 'खाता रखें';
+
+  @override
+  String get accountDeleteFailed =>
+      'आपका खाता नहीं हट सका। अगर कोई धुलाई चल रही है, तो उसके पूरी होने के बाद फिर कोशिश करें।';
+
+  @override
+  String get accountHelp => 'मदद और सहायता';
+
+  @override
+  String get accountDeleteBody =>
+      'आपको काम मिलना बंद हो जाएगा और आपका नाम और जानकारी हमेशा के लिए हटा दी जाएगी। आपके किए गए काम और कमाई का रिकॉर्ड टैक्स कानून के कारण रखा जाता है। इसे वापस नहीं किया जा सकता।';
+
+  @override
+  String get applyTitle => 'WASHIT के साथ काम करने के लिए आवेदन करें';
+
+  @override
+  String get applyBody =>
+      'बताएं कि आप कैसे आते-जाते हैं और कहाँ काम करना चाहते हैं। हम आपकी पहचान की पुष्टि करेंगे और मंज़ूरी मिलते ही यहीं बताएंगे।';
+
+  @override
+  String get applyVehicleLabel => 'आप किससे आते-जाते हैं';
+
+  @override
+  String get applyVehicleBike => 'बाइक';
+
+  @override
+  String get applyVehicleScooter => 'स्कूटर';
+
+  @override
+  String get applyVehicleVan => 'वैन';
+
+  @override
+  String get applyAreasLabel => 'आप किन इलाकों में काम करना चाहते हैं';
+
+  @override
+  String get applySubmit => 'आवेदन करें';
+
+  @override
+  String get applyFailed =>
+      'आपका आवेदन नहीं भेजा जा सका। अपना कनेक्शन जांचें और फिर कोशिश करें।';
 }

@@ -22,6 +22,7 @@
  * secret — there is no key to leak, rotate or store.
  */
 
+import { type FirebaseAccounts, identityToolkitAccounts } from "./accounts.ts";
 import {
   type AuthConfig,
   constantTimeEqual,
@@ -55,6 +56,8 @@ export interface HandlerOptions {
   ready: () => Promise<boolean>;
   /** Where job photographs go. Unset, uploads answer 503. */
   photos?: PhotoStore;
+  /** Firebase sign-ins, deleted with the account. Unset, they are left. */
+  accounts?: FirebaseAccounts;
   /**
    * The push sender. Unset, /internal/push does not exist and writes send
    * nothing. `waitMs` is how long a write waits for its push; two seconds.
@@ -232,6 +235,27 @@ async function rest(
     await afterWrite();
   }
 
+  // An account deleted in Postgres is deleted in Firebase too, or the person
+  // could go on signing in to an account that no longer exists (D155). A
+  // failure here leaves the data deleted and is logged with the uid, so the
+  // sign-in can be removed by hand.
+  if (
+    options.accounts && request.method === "POST" && upstream.ok &&
+    caller.kind === "user" &&
+    url.pathname === `${REST_PREFIX}/rpc/delete_my_account`
+  ) {
+    const uid = String(caller.claims.sub);
+    try {
+      await options.accounts.remove(uid);
+      log("info", "account.deleted", {});
+    } catch (error) {
+      log("error", "account.firebase_delete_failed", {
+        uid,
+        detail: String(error),
+      });
+    }
+  }
+
   const responseHeaders = new Headers(upstream.headers);
   for (const name of DROP_RESPONSE_HEADERS) responseHeaders.delete(name);
   return new Response(upstream.body, {
@@ -402,6 +426,10 @@ async function main() {
     upstream: "http://127.0.0.1:3000",
     secret,
     ready,
+    accounts: identityToolkitAccounts(
+      required("DCW_FIREBASE_PROJECT_ID"),
+      serviceAccountToken(),
+    ),
     photos: Deno.env.get("DCW_PHOTO_BUCKET")
       ? cloudStoragePhotoStore(Deno.env.get("DCW_PHOTO_BUCKET")!)
       : undefined,

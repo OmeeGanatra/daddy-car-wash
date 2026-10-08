@@ -3,6 +3,7 @@ import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:washer/features/status/apply_form.dart';
 import 'package:washer/features/status/washer_status_label.dart';
 import 'package:washer/src/l10n/app_strings.dart';
 
@@ -71,11 +72,7 @@ class StatusScreen extends ConsumerWidget {
           message: s.statusLoadFailedBody,
           onRetry: () => ref.invalidate(myWasherProfileProvider),
         ),
-        empty: (context) => DcwEmptyState(
-          title: s.statusNotAppliedTitle,
-          message: s.statusNotAppliedBody,
-          icon: Icons.badge_outlined,
-        ),
+        empty: (context) => const ApplyForm(),
         loaded: (context) {
           final profile = washer.value!;
           final (headline, detail) = blockedCopy(s, profile.status);

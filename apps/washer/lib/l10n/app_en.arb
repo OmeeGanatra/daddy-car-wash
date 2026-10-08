@@ -299,7 +299,7 @@
   "statusApprovedToWork": "Approved to work",
   "statusRefresh": "Refresh",
   "statusAppliedTitle": "Application received",
-  "statusAppliedBody": "Upload your documents so we can verify you.",
+  "statusAppliedBody": "We will call you to verify your identity. You can start taking jobs as soon as you are approved.",
   "statusUnderReviewTitle": "We are reviewing your documents",
   "statusUnderReviewBody": "This usually takes a working day. We will notify you.",
   "statusPausedTitle": "Your account is paused",
@@ -363,5 +363,73 @@
         "type": "int"
       }
     }
+  },
+  "accountPrivacy": "Privacy policy",
+  "@accountPrivacy": {
+    "description": "Opens the privacy policy on the website."
+  },
+  "accountTerms": "Terms of service",
+  "@accountTerms": {
+    "description": "Opens the terms on the website."
+  },
+  "accountDelete": "Delete account",
+  "@accountDelete": {
+    "description": "Destructive action at the bottom of the account screen, and the confirm button."
+  },
+  "accountDeleteTitle": "Delete your account?",
+  "@accountDeleteTitle": {
+    "description": "Title of the confirmation dialog."
+  },
+  "accountDeleteKeep": "Keep my account",
+  "@accountDeleteKeep": {
+    "description": "Cancels deleting."
+  },
+  "accountDeleteFailed": "Your account could not be deleted. If a wash is under way, try again once it is finished.",
+  "@accountDeleteFailed": {
+    "description": "Shown when deleting fails."
+  },
+  "accountHelp": "Help and support",
+  "@accountHelp": {
+    "description": "Opens the support page on the website."
+  },
+  "accountDeleteBody": "You stop receiving jobs, and your name and details are permanently removed. Records of the jobs you did and your earnings are kept because tax law requires it. This cannot be undone.",
+  "@accountDeleteBody": {
+    "description": "What deleting does, in the confirmation dialog."
+  },
+  "applyTitle": "Apply to wash with WASHIT",
+  "@applyTitle": {
+    "description": "Heading of the washer application form."
+  },
+  "applyBody": "Tell us how you travel and where you want to work. We will verify your identity and tell you here once you are approved.",
+  "@applyBody": {
+    "description": "What applying involves."
+  },
+  "applyVehicleLabel": "You travel on",
+  "@applyVehicleLabel": {
+    "description": "Label above the vehicle choices."
+  },
+  "applyVehicleBike": "Bike",
+  "@applyVehicleBike": {
+    "description": "Vehicle choice."
+  },
+  "applyVehicleScooter": "Scooter",
+  "@applyVehicleScooter": {
+    "description": "Vehicle choice."
+  },
+  "applyVehicleVan": "Van",
+  "@applyVehicleVan": {
+    "description": "Vehicle choice."
+  },
+  "applyAreasLabel": "Areas you want to work in",
+  "@applyAreasLabel": {
+    "description": "Label above the area choices."
+  },
+  "applySubmit": "Apply",
+  "@applySubmit": {
+    "description": "Sends the application."
+  },
+  "applyFailed": "Your application could not be sent. Check your connection and try again.",
+  "@applyFailed": {
+    "description": "Shown when applying fails."
   }
 }

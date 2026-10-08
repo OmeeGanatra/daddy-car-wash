@@ -1654,3 +1654,41 @@ nobody ever sees one.
 **Not changed.** Invoices print the legal entity, `app_config.legal_name`, still "Daddy Car Wash
 Private Limited" until the company's registered name says otherwise. The names App Store Connect
 shows, which are also what TestFlight shows, are changed in App Store Connect.
+
+### D155 — People delete their own account, in the app — 2026-10-08
+**Decision.** Account → Delete account, in both apps, calls `delete_my_account`. It cancels the
+customer's upcoming bookings through `cancel_booking` (slot released, refund opened), stops a
+washer being dispatched to, deletes push tokens, preferences, and the cars and addresses no booking
+used, soft-deletes the rest, and blanks the profile's name, email and photo. It refuses while a
+wash is under way. When that call succeeds through the API, the gateway deletes the caller's
+Firebase sign-in with the service account (`roles/firebaseauth.admin`), so the app makes one call.
+**Reason.** App Store guideline 5.1.1(v) and the DPDP Act both require it, and the schema already
+had the soft delete nothing used. Bookings, payments and invoices stay with the phone number that
+ties them together, because GST law requires them; the privacy policy says so.
+
+### D156 — Store builds use the production entry point — 2026-10-08
+**Decision.** `testflight.sh`, `build-apk.sh` and `run-on-phone.sh --staging` build `main_prod.dart`
+against `.env.staging`, the one hosted environment. The staging entry point remains for a separate
+environment should one exist.
+**Reason.** The only difference was the STAGING ribbon, which App Review and every customer would
+have seen on every screen.
+
+### D157 — Washers apply in the app; ops approve in one step — 2026-10-08
+**Decision.** A washer who has no application sees a form: the vehicle they travel on and the areas
+they want. `apply_as_washer` records it as applied, in those areas (or all served areas), available
+every day 07:00–21:00. In the console, "Verify and approve" calls `ops_approve_washer`: active,
+identity verified by the approving admin (on the audit log), with areas and hours if they had none.
+**Reason.** The app told new washers to speak to an area manager, and nothing could create the
+application; every washer was made by hand in SQL. The console's old Approve only set the status,
+while dispatch also needs verified identity, areas and hours, so an approved washer was never
+offered a job. The pgTAP test ends on exactly that: applied, approved, offered.
+
+### D158 — The ops console signs in by phone, against the live API — 2026-10-08
+**Decision.** The console's login is Firebase phone sign-in from the "WASHIT Ops" web app in the
+DCWash project, the same sign-in the apps use. The ID token becomes the session cookie for as long
+as it is valid, the server action admits only profiles with the admin role, and an open tab swaps
+in each hourly refresh. `tools/make-admin.sh` gives a number an admin profile, refusing one that is
+already a customer or washer. `.env.production.local` points a production build at the live API.
+**Reason.** The disabled "Continue with Google" was the only way in to the live data, and Google
+sign-in is not enabled for the project; phone sign-in is, for localhost and the project's web.app
+domain already. Admin rights stay a database fact that the API checks on every query.

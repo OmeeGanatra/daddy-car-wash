@@ -509,7 +509,8 @@ class AppStringsEn extends AppStrings {
   String get statusAppliedTitle => 'Application received';
 
   @override
-  String get statusAppliedBody => 'Upload your documents so we can verify you.';
+  String get statusAppliedBody =>
+      'We will call you to verify your identity. You can start taking jobs as soon as you are approved.';
 
   @override
   String get statusUnderReviewTitle => 'We are reviewing your documents';
@@ -611,4 +612,59 @@ class AppStringsEn extends AppStrings {
     );
     return '$_temp0';
   }
+
+  @override
+  String get accountPrivacy => 'Privacy policy';
+
+  @override
+  String get accountTerms => 'Terms of service';
+
+  @override
+  String get accountDelete => 'Delete account';
+
+  @override
+  String get accountDeleteTitle => 'Delete your account?';
+
+  @override
+  String get accountDeleteKeep => 'Keep my account';
+
+  @override
+  String get accountDeleteFailed =>
+      'Your account could not be deleted. If a wash is under way, try again once it is finished.';
+
+  @override
+  String get accountHelp => 'Help and support';
+
+  @override
+  String get accountDeleteBody =>
+      'You stop receiving jobs, and your name and details are permanently removed. Records of the jobs you did and your earnings are kept because tax law requires it. This cannot be undone.';
+
+  @override
+  String get applyTitle => 'Apply to wash with WASHIT';
+
+  @override
+  String get applyBody =>
+      'Tell us how you travel and where you want to work. We will verify your identity and tell you here once you are approved.';
+
+  @override
+  String get applyVehicleLabel => 'You travel on';
+
+  @override
+  String get applyVehicleBike => 'Bike';
+
+  @override
+  String get applyVehicleScooter => 'Scooter';
+
+  @override
+  String get applyVehicleVan => 'Van';
+
+  @override
+  String get applyAreasLabel => 'Areas you want to work in';
+
+  @override
+  String get applySubmit => 'Apply';
+
+  @override
+  String get applyFailed =>
+      'Your application could not be sent. Check your connection and try again.';
 }

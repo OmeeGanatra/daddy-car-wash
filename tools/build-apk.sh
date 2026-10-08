@@ -6,7 +6,8 @@
 #
 # The production identity — com.daddycarwash.customer, "WASHIT" — is
 # the one registered in Firebase, so that is the Android flavor; the backend
-# comes from .env.staging through the staging entry point, as on the iPhone.
+# comes from .env.staging through the production entry point, which hides
+# the STAGING ribbon, as the App Store build does (D156).
 # Signed with this Mac's debug key, whose fingerprints are registered in
 # Firebase for phone sign-in: fine for installing by hand, not for the Play
 # Store (DECISIONS.md D034). The APKs land in build/apk/.
@@ -46,7 +47,7 @@ for app in "${APPS[@]}"; do
   esac
   step "Building $app"
   (cd "apps/$app" && flutter build apk --release --flavor prod \
-    -t lib/main_staging.dart "${DEFINES[@]}")
+    -t lib/main_prod.dart "${DEFINES[@]}")
   version="$(grep '^version:' "apps/$app/pubspec.yaml" | awk '{print $2}' | tr '+' '-')"
   cp "apps/$app/build/app/outputs/flutter-apk/app-prod-release.apk" "$OUT/$name-$version.apk"
   printf '%s\n' "$OUT/$name-$version.apk"

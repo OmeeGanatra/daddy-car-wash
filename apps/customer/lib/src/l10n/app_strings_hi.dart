@@ -1183,4 +1183,27 @@ class AppStringsHi extends AppStrings {
   String pickLocationServed(String zone) {
     return 'हम $zone में वॉश करते हैं।';
   }
+
+  @override
+  String get accountPrivacy => 'गोपनीयता नीति';
+
+  @override
+  String get accountTerms => 'सेवा की शर्तें';
+
+  @override
+  String get accountDelete => 'खाता हटाएं';
+
+  @override
+  String get accountDeleteTitle => 'अपना खाता हटाएं?';
+
+  @override
+  String get accountDeleteKeep => 'खाता रखें';
+
+  @override
+  String get accountDeleteFailed =>
+      'आपका खाता नहीं हट सका। अगर कोई धुलाई चल रही है, तो उसके पूरी होने के बाद फिर कोशिश करें।';
+
+  @override
+  String get accountDeleteBody =>
+      'आपकी आने वाली बुकिंग रद्द हो जाएंगी और आपका नाम, गाड़ियाँ और पते हमेशा के लिए हटा दिए जाएंगे। पिछली बुकिंग और बिल टैक्स कानून के कारण रखे जाते हैं। इसे वापस नहीं किया जा सकता।';
 }
