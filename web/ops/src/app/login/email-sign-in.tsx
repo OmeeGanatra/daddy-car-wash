@@ -4,6 +4,7 @@ import { sendPasswordResetEmail, signInWithEmailAndPassword } from "firebase/aut
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { startSession } from "@/lib/auth/actions";
+import { explainSignInFailure } from "@/lib/auth/sign-in-errors";
 import { firebaseAuth } from "@/lib/firebase/client";
 
 /**
@@ -36,8 +37,9 @@ export function EmailSignIn() {
       }
       await firebaseAuth().signOut();
       setNote({ error: true, text: outcome.message });
-    } catch {
-      setNote({ error: true, text: "That email and password do not match." });
+    } catch (error) {
+      const text = explainSignInFailure(error, "That email and password do not match.");
+      if (text) setNote({ error: true, text });
     } finally {
       setBusy(false);
     }

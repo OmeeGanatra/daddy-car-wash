@@ -8,6 +8,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { startSession } from "@/lib/auth/actions";
+import { explainSignInFailure } from "@/lib/auth/sign-in-errors";
 import { firebaseAuth } from "@/lib/firebase/client";
 
 /**
@@ -65,8 +66,9 @@ export function PhoneSignIn() {
       setSent(null);
       setCode("");
       setError(outcome.message);
-    } catch {
-      setError("That code is not right, or it has expired.");
+    } catch (error) {
+      const text = explainSignInFailure(error, "That code is not right, or it has expired.");
+      if (text) setError(text);
     } finally {
       setBusy(false);
     }
