@@ -134,6 +134,20 @@ void main() {
       expect(find.text('Apply to wash with WASHIT'), findsOneWidget);
     });
 
+    testWidgets('a customer number is told it cannot apply here', (
+      tester,
+    ) async {
+      final deps = TestDeps(
+        profile: completeProfile().copyWith(role: UserRole.customer),
+      );
+      addTearDown(deps.dispose);
+      await tester.pumpWidget(harness(const StatusScreen(), deps: deps));
+      await deps.signIn(tester);
+
+      expect(find.text('This number is a customer account'), findsOneWidget);
+      expect(find.text('Apply'), findsNothing);
+    });
+
     testWidgets('applying turns into an application received', (tester) async {
       final deps = TestDeps(profile: completeProfile());
       addTearDown(deps.dispose);

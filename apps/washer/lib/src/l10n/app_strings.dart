@@ -1141,6 +1141,18 @@ abstract class AppStrings {
   /// In en, this message translates to:
   /// **'Your application could not be sent. Check your connection and try again.'**
   String get applyFailed;
+
+  /// Shown when a customer's number signs in to the washer app.
+  ///
+  /// In en, this message translates to:
+  /// **'This number is a customer account'**
+  String get statusCustomerNumberTitle;
+
+  /// Shown when a customer's number signs in to the washer app.
+  ///
+  /// In en, this message translates to:
+  /// **'Each number can be either a customer or a washer. To work with WASHIT, sign out and use a different number. This one keeps working in the WASHIT app.'**
+  String get statusCustomerNumberBody;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

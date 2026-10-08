@@ -431,5 +431,13 @@
   "applyFailed": "Your application could not be sent. Check your connection and try again.",
   "@applyFailed": {
     "description": "Shown when applying fails."
+  },
+  "statusCustomerNumberTitle": "This number is a customer account",
+  "@statusCustomerNumberTitle": {
+    "description": "Shown when a customer's number signs in to the washer app."
+  },
+  "statusCustomerNumberBody": "Each number can be either a customer or a washer. To work with WASHIT, sign out and use a different number. This one keeps working in the WASHIT app.",
+  "@statusCustomerNumberBody": {
+    "description": "Shown when a customer's number signs in to the washer app."
   }
 }

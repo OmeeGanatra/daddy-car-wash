@@ -663,4 +663,11 @@ class AppStringsHi extends AppStrings {
   @override
   String get applyFailed =>
       'आपका आवेदन नहीं भेजा जा सका। अपना कनेक्शन जांचें और फिर कोशिश करें।';
+
+  @override
+  String get statusCustomerNumberTitle => 'यह नंबर ग्राहक खाते का है';
+
+  @override
+  String get statusCustomerNumberBody =>
+      'हर नंबर या तो ग्राहक का होता है या वॉशर का। WASHIT के साथ काम करने के लिए साइन आउट करें और दूसरा नंबर इस्तेमाल करें। यह नंबर WASHIT ऐप में चलता रहेगा।';
 }

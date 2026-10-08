@@ -72,7 +72,17 @@ class StatusScreen extends ConsumerWidget {
           message: s.statusLoadFailedBody,
           onRetry: () => ref.invalidate(myWasherProfileProvider),
         ),
-        empty: (context) => const ApplyForm(),
+        // One number is one account with one role (D006). A customer's number
+        // signed in here can never apply; say so rather than offer a form the
+        // server will refuse.
+        empty: (context) =>
+            ref.watch(myProfileProvider).value?.role == UserRole.customer
+            ? DcwEmptyState(
+                title: s.statusCustomerNumberTitle,
+                message: s.statusCustomerNumberBody,
+                icon: Icons.person_off_outlined,
+              )
+            : const ApplyForm(),
         loaded: (context) {
           final profile = washer.value!;
           final (headline, detail) = blockedCopy(s, profile.status);

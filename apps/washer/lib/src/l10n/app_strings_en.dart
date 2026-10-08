@@ -667,4 +667,11 @@ class AppStringsEn extends AppStrings {
   @override
   String get applyFailed =>
       'Your application could not be sent. Check your connection and try again.';
+
+  @override
+  String get statusCustomerNumberTitle => 'This number is a customer account';
+
+  @override
+  String get statusCustomerNumberBody =>
+      'Each number can be either a customer or a washer. To work with WASHIT, sign out and use a different number. This one keeps working in the WASHIT app.';
 }

@@ -207,7 +207,7 @@ Profile completeProfile() => const Profile(
   id: 'p1',
   firebaseUid: 'fb_test_0000000000000000',
   phone: '+919876543210',
-  role: UserRole.customer,
+  role: UserRole.washer,
   fullName: 'Asha Menon',
 );
 
