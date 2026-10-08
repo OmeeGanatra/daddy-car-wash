@@ -1,0 +1,3 @@
+# The customer web app, built into place by tools/deploy-web.sh.
+/public/book/
+.firebase/

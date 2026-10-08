@@ -38,6 +38,7 @@ Future<void> _run(DcwFlavor flavor) async {
     firebaseAndroidApiKey: const String.fromEnvironment(
       'DCW_FIREBASE_ANDROID_API_KEY',
     ),
+    firebaseWebApiKey: const String.fromEnvironment('DCW_FIREBASE_WEB_API_KEY'),
   );
 
   FlutterError.onError = (details) {

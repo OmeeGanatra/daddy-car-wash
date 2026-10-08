@@ -50,6 +50,7 @@ class DcwConfig {
     required this.mapboxPublicToken,
     required this.firebaseIosApiKey,
     required this.firebaseAndroidApiKey,
+    required this.firebaseWebApiKey,
   });
 
   /// Reads the compile-time environment.
@@ -65,6 +66,7 @@ class DcwConfig {
     firebaseAndroidApiKey: const String.fromEnvironment(
       'DCW_FIREBASE_ANDROID_API_KEY',
     ),
+    firebaseWebApiKey: const String.fromEnvironment('DCW_FIREBASE_WEB_API_KEY'),
   );
 
   final DcwFlavor flavor;
@@ -85,6 +87,24 @@ class DcwConfig {
   /// Google restricts to the two Android apps and the certificates that sign
   /// them. Public in the same way as the iPhone one.
   final String firebaseAndroidApiKey;
+
+  /// The browser key, for the customer app's web build only (D161). Phone
+  /// builds do without it, so it is not part of [isComplete]; a web build
+  /// without it says so on its first screen.
+  final String firebaseWebApiKey;
+
+  /// A copy with no map, for the web build: the Mapbox plugin has no web
+  /// implementation, and every screen already works without a map (D106).
+  DcwConfig withoutMaps() => DcwConfig(
+    flavor: flavor,
+    supabaseUrl: supabaseUrl,
+    supabasePublishableKey: supabasePublishableKey,
+    firebaseProjectId: firebaseProjectId,
+    mapboxPublicToken: '',
+    firebaseIosApiKey: firebaseIosApiKey,
+    firebaseAndroidApiKey: firebaseAndroidApiKey,
+    firebaseWebApiKey: firebaseWebApiKey,
+  );
 
   /// Whether this build signs in through Firebase rather than as a seeded
   /// local profile.

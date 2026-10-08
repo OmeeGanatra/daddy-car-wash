@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/src/auth/auth_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:meta/meta.dart';
+import 'package:flutter/foundation.dart';
 
 /// Phone OTP through Firebase, the provider D001 chose.
 ///
@@ -28,9 +28,24 @@ class FirebaseAuthService implements AuthService {
 
   @override
   Future<Result<OtpChallenge>> sendOtp(String phoneE164) {
+    if (kIsWeb) return _sendOnWeb(phoneE164);
     final send = OtpSend(phoneE164);
     unawaited(_verify(phoneE164, send));
     return send.result;
+  }
+
+  /// The browser has no verifyPhoneNumber: Firebase sends the code after an
+  /// invisible reCAPTCHA, and the confirmation's verification id checks the
+  /// code exactly as the phone's does in [verifyOtp] (D161).
+  Future<Result<OtpChallenge>> _sendOnWeb(String phoneE164) async {
+    try {
+      final confirmation = await _auth.signInWithPhoneNumber(phoneE164);
+      return Result.ok(
+        OtpChallenge(token: confirmation.verificationId, phone: phoneE164),
+      );
+    } on FirebaseAuthException catch (error) {
+      return Result.err(authFailureFor(error));
+    }
   }
 
   Future<void> _verify(String phoneE164, OtpSend send) async {

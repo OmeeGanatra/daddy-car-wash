@@ -159,6 +159,7 @@ void main() {
               mapboxPublicToken: token,
               firebaseIosApiKey: '',
               firebaseAndroidApiKey: '',
+              firebaseWebApiKey: '',
             ),
           ),
         ],

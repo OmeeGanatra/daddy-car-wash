@@ -3,6 +3,7 @@ import 'package:customer/router/app_router.dart';
 import 'package:customer/src/l10n/app_strings.dart';
 import 'package:dcw_data/dcw_data.dart';
 import 'package:dcw_ui/dcw_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -52,13 +53,33 @@ class CustomerApp extends ConsumerWidget {
       supportedLocales: const [Locale('en', 'IN'), Locale('hi', 'IN')],
       builder: (context, child) {
         if (child == null) return const SizedBox.shrink();
-        if (!config.flavor.showsEnvironmentBanner) return child;
+        // In a desktop browser the app is a phone-width column, not a phone
+        // layout stretched across a monitor (D161).
+        final framed = kIsWeb ? _WebFrame(child: child) : child;
+        if (!config.flavor.showsEnvironmentBanner) return framed;
         return Banner(
           message: config.flavor.key.toUpperCase(),
           location: BannerLocation.topEnd,
-          child: child,
+          child: framed,
         );
       },
     );
   }
+}
+
+class _WebFrame extends StatelessWidget {
+  const _WebFrame({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: context.colors.surfaceSunken,
+    child: Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 480),
+        child: child,
+      ),
+    ),
+  );
 }

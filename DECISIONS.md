@@ -1692,3 +1692,34 @@ already a customer or washer. `.env.production.local` points a production build 
 **Reason.** The disabled "Continue with Google" was the only way in to the live data, and Google
 sign-in is not enabled for the project; phone sign-in is, for localhost and the project's web.app
 domain already. Admin rights stay a database fact that the API checks on every query.
+
+### D159 — Admins can sign in to the console with email and password — 2026-10-08
+**Decision.** The console's login offers Email (the default) or Phone. Email is Firebase
+email/password on the same Firebase account as the admin's phone: `tools/make-admin.sh … --email`
+prompts for a password without echoing it and adds both to that account. Customers and washers
+still sign in by phone only.
+**Reason.** Asked for, to save admins waiting for a code at a desk. Customers stay on phone sign-in
+because the number is the identity the whole service hangs on (D006): one number, one profile, and
+the number washers and invoices are tied to. Email sign-in must be enabled in the Firebase console
+(Authentication → Sign-in method).
+
+### D160 — The ops console runs on Cloud Run behind dcwash-4013f.web.app — 2026-10-08
+**Decision.** `tools/deploy-ops.sh` builds `web/ops` as a standalone Next.js server on Cloud Build,
+runs it as `dcw-ops` on Cloud Run under its own account with no Google Cloud permissions, and
+points Firebase Hosting's default DCWash site at it. The session cookie is `__session`, the one
+cookie Firebase Hosting forwards; server actions allow the Hosting origins and share an encryption
+key from Secret Manager.
+**Reason.** That domain is already authorized for Firebase sign-in, so the console works online
+without touching Firebase settings, and everything the console does still goes through the API as
+the signed-in admin.
+
+### D161 — Customers can book on the web at www.washit.me/book — 2026-10-08
+**Decision.** The customer app's Flutter web build is served at `/book` on the washit.me site, from
+the "WASHIT Web" Firebase app. On the web it sends the sign-in code with `signInWithPhoneNumber`
+(an invisible reCAPTCHA) and checks it as the phones do, has no push, and has no map: the address
+form falls back to the pincode and tracking to distance and time, as they always could without a
+Mapbox token (D106). In a desktop browser it is a phone-width column. `tools/deploy-web.sh` builds
+and publishes it with the site; `/book` is never cached, so a deploy reaches people at once.
+**Reason.** Asked for; the app already ran without a map, so a web build was the shortest path to
+the whole booking flow. Firebase allows phone sign-in in a browser only on authorized domains, so
+`www.washit.me` and `washit.me` must be added to DCWash's authorized domains.

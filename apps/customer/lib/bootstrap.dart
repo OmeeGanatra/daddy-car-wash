@@ -5,6 +5,7 @@ import 'package:customer/features/settings/locale_controller.dart';
 import 'package:customer/router/app_router.dart';
 import 'package:dcw_core/dcw_core.dart';
 import 'package:dcw_data/dcw_data.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -30,7 +31,7 @@ Future<void> bootstrap(DcwFlavor flavor) async {
 Future<void> _run(DcwFlavor flavor) async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  final config = DcwConfig(
+  final built = DcwConfig(
     flavor: flavor,
     supabaseUrl: const String.fromEnvironment('DCW_SUPABASE_URL'),
     supabasePublishableKey: const String.fromEnvironment(
@@ -42,7 +43,12 @@ Future<void> _run(DcwFlavor flavor) async {
     firebaseAndroidApiKey: const String.fromEnvironment(
       'DCW_FIREBASE_ANDROID_API_KEY',
     ),
+    firebaseWebApiKey: const String.fromEnvironment('DCW_FIREBASE_WEB_API_KEY'),
   );
+  // The web build at washit.me/book has no map: the Mapbox plugin has no web
+  // implementation, and the address and tracking screens already work without
+  // one (D106, D161).
+  final config = kIsWeb ? built.withoutMaps() : built;
 
   // Errors inside the framework and errors escaping our own async work reach
   // different places by default. Both are routed here so neither can be lost.

@@ -73,6 +73,7 @@ class TestDeps {
     // Dev builds sign in as a seeded profile and never start Firebase.
     firebaseIosApiKey: '',
     firebaseAndroidApiKey: '',
+    firebaseWebApiKey: '',
   );
 
   List<Override> get overrides => [

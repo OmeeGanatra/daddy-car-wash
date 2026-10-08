@@ -21,6 +21,7 @@ enum DcwFirebaseApp {
     iosAppId: '1:297852058971:ios:e0a02c8d1060d8c7c0ae7e',
     androidAppId: '1:297852058971:android:3e7d565565a93518c0ae7e',
     iosBundleId: 'com.daddycarwash.customer',
+    webAppId: '1:297852058971:web:0f7305e02be59c61c0ae7e',
   ),
   washer(
     iosAppId: '1:297852058971:ios:a00791e605c612cfc0ae7e',
@@ -32,6 +33,7 @@ enum DcwFirebaseApp {
     required this.iosAppId,
     required this.androidAppId,
     required this.iosBundleId,
+    this.webAppId,
   });
 
   final String iosAppId;
@@ -40,6 +42,10 @@ enum DcwFirebaseApp {
   /// `--flavor prod` builds; the dev and staging packages are not registered.
   final String androidAppId;
   final String iosBundleId;
+
+  /// The customer app's web build at washit.me/book (D161). The washer app has
+  /// no web build.
+  final String? webAppId;
 
   /// The project both registrations belong to.
   static const projectId = 'dcwash-4013f';
@@ -68,6 +74,7 @@ abstract final class DcwFirebase {
         'apps are registered in ${DcwFirebaseApp.projectId}.',
       );
     }
+    if (kIsWeb) return _startOnWeb(config, app);
     final android = defaultTargetPlatform == TargetPlatform.android;
     if (!android && defaultTargetPlatform != TargetPlatform.iOS) {
       throw const SignInUnavailable(
@@ -98,12 +105,47 @@ abstract final class DcwFirebase {
   }
 }
 
+/// The browser: sign-in only. Push in a browser needs a service worker and a
+/// VAPID key for a feature the web build does not need tonight, so it has none
+/// and the app runs as it does when push is declined (D161).
+Future<DcwFirebaseServices> _startOnWeb(
+  DcwConfig config,
+  DcwFirebaseApp app,
+) async {
+  final appId = app.webAppId;
+  if (appId == null || config.firebaseWebApiKey.isEmpty) {
+    throw const SignInUnavailable(
+      'This app has no web build configured: DCW_FIREBASE_WEB_API_KEY.',
+    );
+  }
+  final FirebaseApp firebase;
+  try {
+    firebase = await Firebase.initializeApp(
+      options: FirebaseOptions(
+        apiKey: config.firebaseWebApiKey,
+        appId: appId,
+        messagingSenderId: DcwFirebaseApp.messagingSenderId,
+        projectId: DcwFirebaseApp.projectId,
+        storageBucket: DcwFirebaseApp.storageBucket,
+        authDomain: '${DcwFirebaseApp.projectId}.firebaseapp.com',
+      ),
+    );
+  } on FirebaseException catch (error) {
+    throw SignInUnavailable('Firebase would not start: ${error.message}');
+  }
+  return DcwFirebaseServices(
+    auth: FirebaseAuthService(FirebaseAuth.instanceFor(app: firebase)),
+  );
+}
+
 /// What Firebase gives a build: phone sign-in and push.
 class DcwFirebaseServices {
-  const DcwFirebaseServices({required this.auth, required this.push});
+  const DcwFirebaseServices({required this.auth, this.push});
 
   final AuthService auth;
-  final PushService push;
+
+  /// None on the web (D161).
+  final PushService? push;
 }
 
 /// This build cannot sign anyone in, and [message] says why.
