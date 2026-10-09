@@ -24,7 +24,8 @@ export function explainSignInFailure(
   wrongMessage: string,
 ): string | null {
   if (error instanceof FirebaseError) {
-    if (WRONG_CREDENTIALS.has(error.code)) return wrongMessage;
+    // The code goes on the end, so a report of "it says wrong" says which.
+    if (WRONG_CREDENTIALS.has(error.code)) return `${wrongMessage} (${error.code})`;
     if (error.code === "auth/too-many-requests") {
       return "Too many attempts. Wait a few minutes and try again.";
     }
@@ -39,5 +40,6 @@ export function explainSignInFailure(
     window.location.reload();
     return null;
   }
-  return "Something went wrong. Reload the page and try again.";
+  const code = error instanceof FirebaseError ? ` (${error.code})` : "";
+  return `Something went wrong. Reload the page and try again.${code}`;
 }
