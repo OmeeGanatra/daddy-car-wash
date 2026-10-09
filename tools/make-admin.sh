@@ -3,6 +3,7 @@
 #
 #   ./tools/make-admin.sh +919876543210 "Your Name"
 #   ./tools/make-admin.sh +919876543210 "Your Name" --email you@example.com
+#   ./tools/make-admin.sh +919876543210 "Your Name" --convert
 #
 # With --email it asks for a password (not echoed) and puts the email and
 # password on the same Firebase account, so the console takes either sign-in
@@ -13,9 +14,9 @@
 # with the number and the code Firebase texts to it (D158).
 #
 # One number is one profile with one role (D006): a number that already
-# belongs to a customer or a washer is refused rather than converted, since the
-# person would lose that account. Use another number — a Firebase test number
-# works too.
+# belongs to a customer or a washer is refused, since the person would lose
+# that account — unless --convert says that is what you want. Otherwise use
+# another number; a Firebase test number works too.
 
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -27,10 +28,18 @@ fail() { printf '\n\033[31m%s\033[0m\n' "$1" >&2; exit 1; }
 PHONE="${1:-}"
 NAME="${2:-}"
 EMAIL=""
-[[ "${3:-}" == "--email" ]] && EMAIL="${4:-}"
-[[ "$PHONE" =~ ^\+91[6-9][0-9]{9}$ ]] || fail "usage: $0 +91XXXXXXXXXX \"Full Name\" [--email you@example.com]"
+CONVERT=false
+shift 2 || true
+while (( $# )); do
+  case "$1" in
+    --email) EMAIL="${2:-}"; shift 2 || true ;;
+    --convert) CONVERT=true; shift ;;
+    *) fail "Unknown option: $1" ;;
+  esac
+done
+[[ "$PHONE" =~ ^\+91[6-9][0-9]{9}$ ]] || fail "usage: $0 +91XXXXXXXXXX \"Full Name\" [--email you@example.com] [--convert]"
 [[ -n "$NAME" ]] || fail "Give the admin's name as the second argument."
-if [[ "${3:-}" == "--email" ]]; then
+if [[ -n "$EMAIL" ]]; then
   [[ "$EMAIL" =~ ^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$ ]] || fail "That is not an email address."
   read -r -s -p "Password for $EMAIL (8 or more characters): " PASSWORD; echo
   read -r -s -p "Again: " AGAIN; echo
@@ -70,18 +79,22 @@ DCW_DB_TARGET=cloudsql ./tools/db.sh migrate >/dev/null
 PGPASSWORD="$(gcloud secrets versions access latest --secret=dcw-db-postgres-password)" \
   docker exec -i -e PGPASSWORD dcw_cloudsql_client \
   psql -h dcw_cloudsql_proxy -U postgres -d postgres -X -q -v ON_ERROR_STOP=1 \
-  -v uid="$UID_" -v phone="$PHONE" -v name="$NAME" <<'SQL'
--- An aggregate always returns a row, so \gset always sets both.
-select count(*) > 0 as taken, coalesce(max(role::text), '') as taken_role
+  -v uid="$UID_" -v phone="$PHONE" -v name="$NAME" -v convert="$CONVERT" <<'SQL'
+-- An aggregate always returns a row, so \gset always sets both. Any live
+-- profile on the number or the sign-in that is not already an admin counts,
+-- whichever Firebase account holds it.
+select count(*) > 0 and not :convert as taken, coalesce(max(role::text), '') as taken_role
   from profiles
- where phone = :'phone' and deleted_at is null and firebase_uid <> :'uid' \gset
+ where (phone = :'phone' or firebase_uid = :'uid')
+   and deleted_at is null and role <> 'admin' \gset
 \if :taken
-  \echo 'That number already belongs to a' :taken_role 'account. Use another number.'
+  \echo 'That number already belongs to a' :taken_role 'account. Use another number, or --convert to make that account the admin.'
   do $$ begin raise exception 'number in use'; end $$;
 \endif
 insert into profiles (firebase_uid, phone, full_name, role)
 values (:'uid', :'phone', :'name', 'admin')
-on conflict (firebase_uid) do update set role = 'admin', full_name = excluded.full_name
+on conflict (firebase_uid) do update
+  set role = 'admin', full_name = excluded.full_name, phone = excluded.phone
 returning full_name, role;
 SQL
 echo "Done. Sign in to the ops console with $PHONE${EMAIL:+ or $EMAIL}."
